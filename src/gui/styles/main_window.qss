@@ -32,5 +32,5 @@ QLabel#hd_boardTitle {
 
 QPushButton:hover {
   background-color: #31511E;
-  iconSize: 50px;
+  icon-size: 50px;
 }
