@@ -15,6 +15,8 @@ Specific instructions may be different depending on your shell
 
 After activating it, execute the command:
   'pip install -r requirements.txt' (you must be at the root directory)
+                    or
+  'pip install -r {path\to\requirements.txt}'
 
 Congratulations, you can now run src/main.py!
 
@@ -32,3 +34,5 @@ If you are sure that the library will be used, update the requirements.txt by:
 If a problem occurs due to imports, try updating your VENV using:
   'cd {path\to\root}'
   'pip install requirements.txt'
+              or
+  'pip install -r {path\to\requirements.txt}'
