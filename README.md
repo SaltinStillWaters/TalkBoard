@@ -4,7 +4,7 @@
 Environments will be ignored by git.
 
 However, you should still create one using:
-  'python -m venv {directory_name}' (exclude the brackets)
+  'py -m venv {directory_name}' (exclude the brackets)
 
 The environment directory MUST end in: 'env', 'ENV', or '.env'
 
@@ -14,7 +14,7 @@ After creating the virtual environment (venv), activate it using:
 Specific instructions may be different depending on your shell
 
 After activating it, execute the command:
-  'pip install requirements.txt' (you must be at the root directory)
+  'pip install -r requirements.txt' (you must be at the root directory)
 
 Congratulations, you can now run src/main.py!
 
