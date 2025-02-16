@@ -1,6 +1,6 @@
 import sys
 from PyQt5 import QtCore, QtGui, QtWidgets
-from PyQt5.QtWidgets import QWidget, QFrame, QLabel, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy
+from PyQt5.QtWidgets import QWidget, QFrame, QLabel, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy, QScrollArea
 from res import get_icon, set_iconSize
 from gui.styles import load_stylesheet, add_frameShadow
 from logic import BoardFile, mic_event, undo_event, redo_event, save_event, export_event, zoom_in_event, zoom_out_event
@@ -35,10 +35,37 @@ class UI_BoardWindow(QWidget):
         self.show_body()
 
         self.main_layout.addWidget(self.frm_header)
-        self.main_layout.addWidget(self.frm_body, 1)
+        
+        self.scroll_body = QScrollArea()
+        self.scroll_body.setWidget(self.frm_body)
+        self.scroll_body.setWidgetResizable(True)
+        self.main_layout.addWidget(self.scroll_body)
+        
+        self.show_toolbar()
+        
         self.frm_header.raise_()
-
+    
         self.centralwidget.setLayout(self.main_layout)
+
+        self.toolbar.setFixedSize(400, 100)
+
+        self.positionToolbar()
+    
+    def positionToolbar(self):
+        toolbar_width = self.toolbar.width()
+        toolbar_height = self.toolbar.height()
+        self.toolbar.setGeometry(
+            (self.width() - toolbar_width) // 2,  # Center horizontally
+            self.height() - toolbar_height - 50,  # Bottom of the window
+            toolbar_width,
+            toolbar_height
+        )
+        
+        
+    def resizeEvent(self, event):
+        self.positionToolbar()
+        super().resizeEvent(event)
+
 
     def show_header(self):
         self.frm_header = QFrame(self.centralwidget)
@@ -107,13 +134,13 @@ class UI_BoardWindow(QWidget):
         self.lyt_body.addWidget(self.board_file, 1)
 
         # Toolbar
-        self.show_toolbar()
-        self.lyt_body.addWidget(self.toolbar, alignment=QtCore.Qt.AlignCenter)
+        # self.show_toolbar()
+        # self.lyt_body.addWidget(self.toolbar, alignment=QtCore.Qt.AlignCenter)
 
         self.frm_body.setLayout(self.lyt_body)
 
     def show_toolbar(self):
-        self.toolbar = QWidget(self.frm_body)
+        self.toolbar = QWidget(self)
         self.toolbar.setObjectName("toolbar")
         self.toolbar.setContentsMargins(20, 0, 20, 0)
         self.toolbar.setGraphicsEffect(add_frameShadow(5, 0, 0, 0, 0, 0, 100))
