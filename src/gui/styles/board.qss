@@ -16,7 +16,7 @@ QPushButton {
 
 QPushButton:hover {
   background-color: #D5ED9F;
-  iconSize: 50px;
+  icon-size: 50px;
 }
 
 
