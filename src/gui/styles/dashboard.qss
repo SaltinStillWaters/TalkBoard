@@ -1,0 +1,75 @@
+/*
+    -------------------------------------
+    GENERAL STYLING
+    -------------------------------------
+*/
+
+QMainWindow {
+    background-color: #FFFFFF;
+}
+
+QWidget {
+    background-color: #FFFFFF;
+}
+
+QPushButton {
+  border-radius: 5px;
+  padding: 10px 10px 10px 10px;
+}
+
+QPushButton:hover {
+  iconSize: 50px;
+  background-color: #D5ED9F;
+}
+
+/*
+    -------------------------------------
+    NAVBAR STYLING
+    -------------------------------------
+*/
+
+QFrame#frm_nav {
+    background-color: #FFFFFF;
+}
+
+QFrame#nav_searchBar {
+    background-color: #FFFFFF;
+    border: 1px solid #00712d;
+    border-radius: 20px
+}
+
+QLineEdit#nav_searchField {
+    background-color: #FFFFFF;
+    border: none;
+    margin-left:20px;
+    font-size: 15px;
+}
+
+
+/*
+    -------------------------------------
+    HEADER STYLING
+    -------------------------------------
+*/
+
+QLabel#lbl_header {
+    font-size: 45px;
+    font-weight: bold;
+    color: #00712d;
+}
+
+QFrame#hdr_lineSeparator {
+    background-color: #00712d;
+}
+
+
+/*
+    -------------------------------------
+    DASHBOARD STYLING
+    -------------------------------------
+*/
+
+QPushButton#btn_createBoard {
+    border: 1px solid #00712d;
+    margin-right: 30px;
+}

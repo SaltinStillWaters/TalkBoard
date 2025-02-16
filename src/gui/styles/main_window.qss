@@ -1,0 +1,36 @@
+/*
+  background_color: #F6FCDF
+  background_white: #EEEEEE
+  foreground_lgreen: #859F3D
+  foreground_dgreen: #31511E
+  foreground_black: #1A1A19
+
+*/
+
+/*
+  header1: 25px
+  header2: 20px
+  header3: 16px
+  normal : 16px
+*/
+
+QWidget {
+  background-color: #F6FCDF;
+  color: white;
+}
+
+QPushButton {
+  border-radius: 5px;
+  padding: 10px 15px;
+}
+
+QLabel#hd_boardTitle {
+  font-size: 30px;
+  color: #1A1A19;
+  font-weight: bold;
+}
+
+QPushButton:hover {
+  background-color: #31511E;
+  iconSize: 50px;
+}

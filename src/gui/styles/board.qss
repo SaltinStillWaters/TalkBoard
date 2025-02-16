@@ -1,0 +1,62 @@
+/*
+    -------------------------------------
+    GENERAL STYLING
+    -------------------------------------
+*/
+
+QWidget {
+  background-color: #FFFFFF;
+  color: #1A1A19;
+}
+
+QPushButton {
+  border-radius: 5px;
+  padding: 10px 10px 10px 10px;
+}
+
+QPushButton:hover {
+  background-color: #D5ED9F;
+  iconSize: 50px;
+}
+
+
+
+/*
+    -------------------------------------
+    HEADER STYLING
+    -------------------------------------
+*/
+
+QLabel#lbl_boardTitle {
+    font-size: 40px;
+    font-weight: bold;
+    color: #00712d;
+}
+
+QFrame#hdr_lineSeparator {
+    background-color: #00712d;
+}
+
+QFrame#hdr_vlineSeparator {
+    background-color: #00712d;
+}
+
+
+/*
+    -------------------------------------
+    TOOLBAR STYLING
+    -------------------------------------
+*/
+
+QWidget#toolbar {
+    background: #FFFFFF;
+    border: 1px solid #00712d;
+    border-radius: 20px;
+}
+
+
+/*
+    -------------------------------------
+    BODY STYLING
+    -------------------------------------
+*/
