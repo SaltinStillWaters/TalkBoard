@@ -1,29 +1,5 @@
 /*
     -------------------------------------
-    GENERAL STYLING
-    -------------------------------------
-*/
-
-QMainWindow {
-    background-color: #FFFFFF;
-}
-
-QWidget {
-    background-color: #FFFFFF;
-}
-
-QPushButton {
-  border-radius: 5px;
-  padding: 10px 10px 10px 10px;
-}
-
-QPushButton:hover {
-  icon-size: 50px;
-  background-color: #D5ED9F;
-}
-
-/*
-    -------------------------------------
     NAVBAR STYLING
     -------------------------------------
 */
