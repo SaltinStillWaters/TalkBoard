@@ -7,7 +7,8 @@ from num2words import num2words
 
 def generate_nums():
     """
-    Generates a list of numbers in worded format. Modify this function as needed
+    Generates a list of numbers in worded format. Modify this function as needed.
+    Primarily for generating vosk grammar
 
     Returns:
         list: List of worded numbers
@@ -88,7 +89,7 @@ def to_json_string(lists=[[]], dicts=[[]], final_element='[unk]'):
                                 in the context of vosk. Defaults to '[unk]'.
 
     Returns:
-        _type_: _description_
+        str: _description_
     """
     result = '['
     
@@ -105,5 +106,16 @@ def to_json_string(lists=[[]], dicts=[[]], final_element='[unk]'):
     return result
 
 
-with open("vosk_grammar.txt", 'w', encoding='utf-8') as f:
-    f.write(to_json_string(dicts=[file_to_dict('spacy_patterns.txt')]))
+# Example use case
+# specify where to write
+def generate_patterns(output_grammar_file, input_spacy_file):
+    """
+    Generates grammar for vosk using a spacy entities file
+
+    Args:
+        output_grammar_file (str): output file to write the grammar to
+        input_spacy_file (str): input file where spacy entities are defined. 
+        Must follow specific format
+    """
+    with open(output_grammar_file, 'w', encoding='utf-8') as f:
+        f.write(to_json_string(dicts=[file_to_dict(input_spacy_file)]))
