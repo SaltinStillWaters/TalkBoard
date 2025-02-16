@@ -1,0 +1,14 @@
+VARIABLE
+x y z a b c i j k
+
+
+OPERATION
+plus add minus subtract over times equals equal
+
+
+NUMBER
+zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million
+
+
+EXPONENT
+squared cube

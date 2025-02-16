@@ -9,7 +9,7 @@ class EquationLabel(QLabel):
         self.setAlignment(Qt.AlignCenter) 
   
   def getId(self):
-       return self.id;
+       return self.id
     
   def delete_self(self):
         """Delete this label from its parent."""

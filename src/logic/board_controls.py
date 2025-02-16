@@ -3,7 +3,8 @@ from PyQt5.QtWidgets import QWidget, QSizePolicy, QVBoxLayout
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPainter, QColor, QFont, QImage
 from .equation import EquationLabel
-
+from voice.grammar_test import get_voice_input
+ 
 class BoardFile(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -98,7 +99,8 @@ class BoardFile(QWidget):
 
 # Control functions
 def mic_event(board):
-    board.add_equation_label("Mic Activated")
+    input = get_voice_input()
+    board.add_equation_label(input)
 
 def undo_event(board):
     board.undo()
