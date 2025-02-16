@@ -3,7 +3,7 @@ from PyQt5.QtWidgets import QWidget, QSizePolicy, QVBoxLayout
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPainter, QColor, QFont, QImage
 from .equation import EquationLabel
-from src.voice.voice_input import get_voice_input
+from voice.voice_input import get_voice_input
  
 class BoardFile(QWidget):
     def __init__(self, parent=None):
