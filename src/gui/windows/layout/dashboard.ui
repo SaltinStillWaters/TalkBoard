@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1091</width>
+    <width>1085</width>
     <height>600</height>
    </rect>
   </property>
@@ -225,6 +225,16 @@
        <string>PushButton</string>
       </property>
      </widget>
+     <widget class="QMdiArea" name="mdiArea">
+      <property name="geometry">
+       <rect>
+        <x>0</x>
+        <y>0</y>
+        <width>1081</width>
+        <height>391</height>
+       </rect>
+      </property>
+     </widget>
     </widget>
    </widget>
   </widget>
@@ -233,7 +243,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>1091</width>
+     <width>1085</width>
      <height>21</height>
     </rect>
    </property>

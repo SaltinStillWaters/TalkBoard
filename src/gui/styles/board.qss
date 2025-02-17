@@ -1,44 +1,13 @@
 /*
     -------------------------------------
-    GENERAL STYLING
-    -------------------------------------
-*/
-
-QWidget {
-  background-color: #FFFFFF;
-  color: #1A1A19;
-}
-
-QPushButton {
-  border-radius: 5px;
-  padding: 10px 10px 10px 10px;
-}
-
-QPushButton:hover {
-  background-color: #D5ED9F;
-  icon-size: 50px;
-}
-
-
-
-/*
-    -------------------------------------
     HEADER STYLING
     -------------------------------------
 */
 
-QLabel#lbl_boardTitle {
+QLabel#lbl_board_title {
     font-size: 40px;
     font-weight: bold;
     color: #00712d;
-}
-
-QFrame#hdr_lineSeparator {
-    background-color: #00712d;
-}
-
-QFrame#hdr_vlineSeparator {
-    background-color: #00712d;
 }
 
 
