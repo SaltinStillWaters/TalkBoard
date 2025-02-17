@@ -1,5 +1,5 @@
 from PyQt5.QtWidgets import QWidget, QFrame, QLabel, QLineEdit, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, QRect
 from res import get_icon, get_pixmap, set_iconSize
 from gui.styles import load_stylesheet, add_frameShadow
 
@@ -18,14 +18,14 @@ class UI_TrashWindow(QWidget):
         self.setStyleSheet(gen_stylesheet + "\n" + spec_stylesheet) # Loads the styles
 
         # For setting up the layouts and elements of the window.
-        self.setupUi()
+        self.setup_ui()
 
-    def setupUi(self):
-        self.centralwidget = self
-        self.centralwidget.setObjectName("centralwidget")
+    def setup_ui(self):
+        self.central_widget = self
+        self.central_widget.setObjectName("central_widget")
 
         # Main Layout (Vertical Stack)
-        self.main_layout = QVBoxLayout(self.centralwidget)
+        self.main_layout = QVBoxLayout(self.central_widget)
         self.main_layout.setContentsMargins(0, 0, 0, 0)  # Remove margins to use full space
         self.main_layout.setSpacing(0)  # Remove spacing for a cleaner look
 
@@ -40,11 +40,11 @@ class UI_TrashWindow(QWidget):
         self.main_layout.addWidget(self.frm_trashbin, 1)  # Add Trashbin with expanding policy
 
         # Sets the layout of this window.
-        self.centralwidget.setLayout(self.main_layout)
+        self.central_widget.setLayout(self.main_layout)
 
     def show_navbar(self):
         # For the Nav Bar section
-        self.frm_nav = QFrame(self.centralwidget)
+        self.frm_nav = QFrame(self.central_widget)
         self.frm_nav.setObjectName("frm_nav")
         self.frm_nav.setFixedHeight(65)
             # Adds a shadow for depth effect
@@ -62,56 +62,57 @@ class UI_TrashWindow(QWidget):
         self.nav_software.setFixedHeight(50)
 
         # Logo Section Layout
-        self.lyt_navSoftware = QHBoxLayout(self.nav_software)
+        self.lyt_nav_software = QHBoxLayout(self.nav_software)
 
         # The Icon of the system
-        self.nav_swLogo = QLabel(self.nav_software)
-        self.nav_swLogo.setObjectName("nav_swLogo")
+        self.nav_sw_logo = QLabel(self.nav_software)
+        self.nav_sw_logo.setObjectName("nav_sw_logo")
             # Sets the image's aspect ratio as it is.
-        self.nav_swLogo.setPixmap(get_pixmap("Talkboard_Icon.png").scaledToHeight(30, Qt.SmoothTransformation))
-        self.nav_swLogo.setScaledContents(False)
+        self.nav_sw_logo.setPixmap(get_pixmap("Talkboard_Icon.png").scaledToHeight(30, Qt.SmoothTransformation))
+        self.nav_sw_logo.setScaledContents(False)
 
         # The name of the system
-        self.nav_swName = QLabel(self.nav_software)    
-        self.nav_swName.setObjectName("nav_swName")
+        self.nav_sw_name = QLabel(self.nav_software)    
+        self.nav_sw_name.setObjectName("nav_sw_name")
             # Sets the image's aspect ratio as it is.
-        self.nav_swName.setPixmap(get_pixmap("Talkboard_Logo.png").scaledToHeight(30, Qt.SmoothTransformation))
-        self.nav_swName.setScaledContents(False)
+        self.nav_sw_name.setPixmap(get_pixmap("Talkboard_Logo.png").scaledToHeight(30, Qt.SmoothTransformation))
+        self.nav_sw_name.setScaledContents(False)
 
-        # Adding the elements to lyt_navSoftware
-        self.lyt_navSoftware.addWidget(self.nav_swLogo)
-        self.lyt_navSoftware.addWidget(self.nav_swName)
-        self.nav_software.setLayout(self.lyt_navSoftware)
+        # Adding the elements to lyt_nav_software
+        self.lyt_nav_software.addWidget(self.nav_sw_logo)
+        self.lyt_nav_software.addWidget(self.nav_sw_name)
+        self.nav_software.setLayout(self.lyt_nav_software)
 
         # --------------------------------------------------------------------------------------
         # Nav Bar - Search Bar
-        self.nav_searchBar = QFrame(self.frm_nav)
-        self.nav_searchBar.setObjectName("nav_searchBar")
-        self.nav_searchBar.setFixedHeight(40)
-        self.nav_searchBar.setGraphicsEffect(add_frameShadow(5, 0, 0, 0, 0, 0, 50))
+        self.nav_search_bar = QFrame(self.frm_nav)
+        self.nav_search_bar.setObjectName("nav_search_bar")
+        self.nav_search_bar.setFixedHeight(40)
+            # Adds a shadow for depth effect
+        self.nav_search_bar.setGraphicsEffect(add_frameShadow(5, 0, 0, 0, 0, 0, 50))
             # For responsive feature
-        self.nav_searchBar.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        self.nav_search_bar.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
 
         # Search Bar Layout
-        self.lyt_searchbar = QHBoxLayout(self.nav_searchBar)
+        self.lyt_searchbar = QHBoxLayout(self.nav_search_bar)
         self.lyt_searchbar.setContentsMargins(5, 3, 5, 5)  # Set margins (left, top, right, bottom)
         self.lyt_searchbar.setSpacing(10)  # Space between widgets
 
         # Input Field
-        self.nav_searchField = QLineEdit(self.nav_searchBar)
-        self.nav_searchField.setObjectName("nav_searchField")
-        self.nav_searchField.setFixedHeight(30)
+        self.nav_search_field = QLineEdit(self.nav_search_bar)
+        self.nav_search_field.setObjectName("nav_search_field")
+        self.nav_search_field.setFixedHeight(30)
 
         # Search Button
-        self.btn_search = QPushButton(self.nav_searchBar)
+        self.btn_search = QPushButton(self.nav_search_bar)
         self.btn_search.setObjectName("btn_search")
         self.btn_search.setIcon(get_icon("search.png"))
         self.btn_search.setIconSize(set_iconSize(20, 20))
         
         # Adding the elements to lyt_searchbar
-        self.lyt_searchbar.addWidget(self.nav_searchField)
+        self.lyt_searchbar.addWidget(self.nav_search_field)
         self.lyt_searchbar.addWidget(self.btn_search)
-        self.nav_searchBar.setLayout(self.lyt_searchbar)
+        self.nav_search_bar.setLayout(self.lyt_searchbar)
 
         # --------------------------------------------------------------------------------------
         # Nav Bar Essential Buttons
@@ -120,9 +121,9 @@ class UI_TrashWindow(QWidget):
         self.nav_buttons.setFixedHeight(65)
 
         # Essential Button Section Layout
-        self.lyt_navButtons = QHBoxLayout(self.nav_buttons)
-        self.lyt_navButtons.setContentsMargins(5, 5, 5, 5)  # Set margins (left, top, right, bottom)
-        self.lyt_navButtons.setSpacing(5)  # Space between widgets
+        self.lyt_nav_buttons = QHBoxLayout(self.nav_buttons)
+        self.lyt_nav_buttons.setContentsMargins(5, 5, 5, 5)  # Set margins (left, top, right, bottom)
+        self.lyt_nav_buttons.setSpacing(5)  # Space between widgets
 
         # Help Button
         self.btn_help = QPushButton(self.nav_buttons)
@@ -144,17 +145,17 @@ class UI_TrashWindow(QWidget):
         self.btn_settings.setIcon(get_icon("settings.png"))
         self.btn_settings.setIconSize(set_iconSize(25, 25))
         
-        # Adding the elements to lyt_navButtons
-        self.lyt_navButtons.addWidget(self.btn_help)
-        self.lyt_navButtons.addWidget(self.btn_home)
-        self.lyt_navButtons.addWidget(self.btn_settings)
-        self.nav_buttons.setLayout(self.lyt_navButtons)
+        # Adding the elements to lyt_nav_buttons
+        self.lyt_nav_buttons.addWidget(self.btn_help)
+        self.lyt_nav_buttons.addWidget(self.btn_home)
+        self.lyt_nav_buttons.addWidget(self.btn_settings)
+        self.nav_buttons.setLayout(self.lyt_nav_buttons)
 
         # --------------------------------------------------------------------------------------
         # Adding the elements to lyt_navbar
         # And sets the overall layout for the navigation bar
         self.lyt_navbar.addWidget(self.nav_software)
-        self.lyt_navbar.addWidget(self.nav_searchBar)
+        self.lyt_navbar.addWidget(self.nav_search_bar)
         self.lyt_navbar.addWidget(self.nav_buttons)
         self.frm_nav.setLayout(self.lyt_navbar)
 
@@ -171,9 +172,9 @@ class UI_TrashWindow(QWidget):
 
         # Top Row Layout (Buttons + Title)
         # We add another layout to allow a horizontal line to be displayed.
-        self.lyt_hdrContent = QHBoxLayout()
-        self.lyt_hdrContent.setContentsMargins(10, 40, 10, 0)
-        self.lyt_hdrContent.setSpacing(10)
+        self.lyt_hdr_content = QHBoxLayout()
+        self.lyt_hdr_content.setContentsMargins(10, 40, 10, 0)
+        self.lyt_hdr_content.setSpacing(10)
 
         # Back Button - To Dashboard
         self.btn_back = QPushButton(self.frm_header)
@@ -188,26 +189,33 @@ class UI_TrashWindow(QWidget):
         self.lbl_trashbin.setObjectName("lbl_header")
         self.lbl_trashbin.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)  # Expands dynamically   
         
-        # For Sorting the boards in the trash bin
-        self.btn_sort = QPushButton(self.frm_header)
-        self.btn_sort.setObjectName("btn_sort")
-        self.btn_sort.setIcon(get_icon("sort.png"))
-        self.btn_sort.setIconSize(set_iconSize(30, 30))
+        # For Restoring all the boards in the Trashbin
+        self.btn_restore = QPushButton(self.frm_header)
+        self.btn_restore.setObjectName("btn_restore")
+        self.btn_restore.setIcon(get_icon("undo.png"))
+        self.btn_restore.setIconSize(set_iconSize(30, 30))
+
+        # For Deleting all the boards in the Trashbin
+        self.btn_delete = QPushButton(self.frm_header)
+        self.btn_delete.setObjectName("btn_delete")
+        self.btn_delete.setIcon(get_icon("trash.png"))
+        self.btn_delete.setIconSize(set_iconSize(30, 30))
         
-        # Add each element into the lyt_hdrContent
-        self.lyt_hdrContent.addWidget(self.btn_back)
-        self.lyt_hdrContent.addWidget(self.lbl_trashbin)
-        self.lyt_hdrContent.addWidget(self.btn_sort)
+        # Add each element into the lyt_hdr_content
+        self.lyt_hdr_content.addWidget(self.btn_back)
+        self.lyt_hdr_content.addWidget(self.lbl_trashbin)
+        self.lyt_hdr_content.addWidget(self.btn_restore)
+        self.lyt_hdr_content.addWidget(self.btn_delete)
 
         # Horizontal Line Below Header
         self.line_separator = QFrame(self.frm_header)
-        self.line_separator.setObjectName("hdr_lineSeparator")
+        self.line_separator.setObjectName("hdr_line_separator")
         self.line_separator.setFixedHeight(2)  # Thickness of the line
         
         self.frm_nav.raise_() # Allow the nav bar/section to be placed in front of all.
         
         # Add Top Layout and the Line Separator to Header Layout
-        self.lyt_header.addLayout(self.lyt_hdrContent)
+        self.lyt_header.addLayout(self.lyt_hdr_content)
         self.lyt_header.addWidget(self.line_separator)
         self.frm_header.setLayout(self.lyt_header)
 
@@ -221,6 +229,8 @@ class UI_TrashWindow(QWidget):
         self.lyt_trashbin = QVBoxLayout(self.frm_trashbin)
         self.lyt_trashbin.setContentsMargins(10, 10, 10, 10)  # Add margins
         self.lyt_trashbin.setSpacing(0)
+
+        # self.add_boards()
 
         # Sets the layout for the Trash Bin Section
         self.frm_trashbin.setLayout(self.lyt_trashbin)

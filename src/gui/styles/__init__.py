@@ -3,7 +3,7 @@ import os
 from PyQt5.QtWidgets import QGraphicsDropShadowEffect
 from PyQt5.QtGui import QColor
 
-def load_stylesheet(style_name="mainWin.qss"):
+def load_stylesheet(style_name="general.qss"):
     """
         This function looks and returns the stylesheet (.qss) inside the styles folder.
     """

@@ -19,11 +19,11 @@ class UI_BoardWindow(QWidget):
         self.setStyleSheet(gen_stylesheet + "\n" + spec_stylesheet) # Loads the styles
 
         # For setting up the layouts and elements of the window.
-        self.setupUi()
+        self.setup_ui()
 
-    def setupUi(self):
-        self.centralwidget = self
-        self.centralwidget.setObjectName("centralwidget")
+    def setup_ui(self):
+        self.central_widget = self
+        self.central_widget.setObjectName("central_widget")
 
         # Main Layout
         self.main_layout = QVBoxLayout(self)
@@ -41,11 +41,11 @@ class UI_BoardWindow(QWidget):
         self.frm_header.raise_() # Allow the header section to be placed in front of all.
         
         # Sets the layout of this window.
-        self.centralwidget.setLayout(self.main_layout)
+        self.central_widget.setLayout(self.main_layout)
 
     def show_header(self):
         # For the Header Section (Name of the window)
-        self.frm_header = QFrame(self.centralwidget)
+        self.frm_header = QFrame(self.central_widget)
         self.frm_header.setObjectName("frm_header")
         self.frm_header.setFixedHeight(100)
             # Adds a shadow for depth effect
@@ -70,22 +70,22 @@ class UI_BoardWindow(QWidget):
         # self.vline_separator.setFixedWidth(2)  # Thickness of the line
 
         # Board Title
-        self.lbl_boardTitle = QLabel(self.frm_header)
-        self.lbl_boardTitle.setObjectName("lbl_boardTitle")
-        self.lbl_boardTitle.setText(self.board_title)
-        self.lbl_boardTitle.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred) # Expands dynamically 
+        self.lbl_board_title = QLabel(self.frm_header)
+        self.lbl_board_title.setObjectName("lbl_board_title")
+        self.lbl_board_title.setText(self.board_title)
+        self.lbl_board_title.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred) # Expands dynamically 
         
         # Board Settings Button
-        self.btn_boardSettings = QPushButton(self.frm_header)
-        self.btn_boardSettings.setObjectName("btn_boardSettings")
-        self.btn_boardSettings.setIcon(get_icon("more.png"))
-        self.btn_boardSettings.setIconSize(set_iconSize(25, 25))
+        self.btn_board_settings = QPushButton(self.frm_header)
+        self.btn_board_settings.setObjectName("btn_board_settings")
+        self.btn_board_settings.setIcon(get_icon("more.png"))
+        self.btn_board_settings.setIconSize(set_iconSize(25, 25))
         
-        # Add each element into the lyt_hdrContent
+        # Add each element into the lyt_hdr_content
         self.lyt_header.addWidget(self.btn_home)
         # self.lyt_header.addWidget(self.vline_separator)
-        self.lyt_header.addWidget(self.lbl_boardTitle)
-        self.lyt_header.addWidget(self.btn_boardSettings)
+        self.lyt_header.addWidget(self.lbl_board_title)
+        self.lyt_header.addWidget(self.btn_board_settings)
 
         self.frm_header.setLayout(self.lyt_header)
 
