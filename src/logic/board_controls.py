@@ -35,8 +35,8 @@ class BoardFile(QWidget):
         equation_label = EquationSnapshot(text, self)
         self.layout.addWidget(equation_label, stretch = 0)
 
-        # self.undo_stack.append(equation_label)
-        # self.redo_stack.clear()
+        self.undo_stack.append(equation_label)
+        self.redo_stack.clear()
 
     def undo(self):
         """ Undo the last added EquationLabel. """
