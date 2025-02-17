@@ -39,6 +39,10 @@ operator_to_symbol = {
         'times': '*',
         'raised': '**',
         'raise': '**',
+        'square': '** 2',
+        'squared': '** 2',
+        'cube': '** 3',
+        'cubed': '** 3',
     }
 
 """
