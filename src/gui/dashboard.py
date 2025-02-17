@@ -241,6 +241,7 @@ class UI_DashboardWindow(QMainWindow):
 
     def add_boards(self):
         self.create_board_instance()
+        self.lyt_dashboard.setContentsMargins(50, 20, 50, 30)
         self.lyt_dashboard.addWidget(self.wid_board_instance)
 
     def create_board_instance(self):
