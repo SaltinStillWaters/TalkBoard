@@ -47,14 +47,14 @@ def result_catcher(rec):
     last_num = -1
     
     for x in result.split(' '):
-        try:
+        try: #try because word_to_num generated exception if arg is not a num
             curr = w2n.word_to_num(x)
             curr_count = get_count(curr)
             last_num_count = get_count(last_num)
             
-            if last_num_count == 2 and curr_count == 1:
+            if last_num_count == 2 and curr_count == 1: #makes '20 1' into '21'
                 aggregate += curr
-            elif aggregate >= 0:
+            elif aggregate >= 0: 
                 aggregate_count = get_count(aggregate)
                 if aggregate_count == curr_count:
                     aggregate *= math.pow(10, aggregate_count)
@@ -62,21 +62,27 @@ def result_catcher(rec):
                 elif curr_count == 1:
                     aggregate *= 10
                     aggregate += curr
-            else:
+            else: #means x is the first number in a number sequence
                 aggregate = curr
             
             last_num = curr
             
-        except ValueError:
+        except ValueError: #enters except if x is not a num
             if not aggregate == -1:
                 converted += ' ' + str(aggregate)
             
             try:
                 converted += ' ' + operator_to_symbol[x]
-            except KeyError:
-                converted += ' ' + x
                 
+            except KeyError: 
+                #means the last aggregate is a number and the next char sequence is a variable
+                if last_num >= 0:
+                    converted += ' * ' + x
+                else:
+                    converted += ' ' + x
+                                
             aggregate = -1
+            last_num = -1 #reset as last_num is not a number
 
     try:
         if not aggregate == -1:
