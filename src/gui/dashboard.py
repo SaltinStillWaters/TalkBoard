@@ -240,14 +240,15 @@ class UI_DashboardWindow(QMainWindow):
         self.frm_dashboard.setLayout(self.lyt_dashboard)
 
     def add_boards(self):
-        board = self.create_board_instance()
-        self.lyt_dashboard.addWidget(board)
+        self.create_board_instance()
+        self.lyt_dashboard.addWidget(self.wid_board_instance)
 
     def create_board_instance(self):
         board_title = "Untitled Board"
         self.wid_board_instance = QWidget(self)
-        self.wid_board_instance.setGeometry(70, 180, 200, 300)
+        # self.wid_board_instance.setGeometry(70, 180, 200, 300)
         self.wid_board_instance.setObjectName("wid_board_instance")
+        self.wid_board_instance.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
             # Adds a shadow for depth effect
         self.wid_board_instance.setGraphicsEffect(add_frameShadow(15, 0, 0, 0, 113, 45, 100))
         self.wid_board_instance.setCursor(Qt.PointingHandCursor)  # Change cursor to indicate clickability

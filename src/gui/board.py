@@ -46,7 +46,7 @@ class UI_BoardWindow(QWidget):
         
         self.frm_header.raise_()
     
-        self.centralwidget.setLayout(self.main_layout)
+        self.central_widget.setLayout(self.main_layout)
 
         self.toolbar.setFixedSize(400, 100)
 
