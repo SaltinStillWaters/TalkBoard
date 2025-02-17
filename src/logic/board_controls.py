@@ -100,9 +100,13 @@ class BoardFile(QWidget):
 
 # Control functions
 def mic_event(board):
-    # input = get_voice_input()
-    board.add_equation_label("2**x+1")
-
+    input = get_voice_input()
+    print('input: ', input)
+    try:
+        board.add_equation_label(input)
+    except:
+        print('cant do it')
+        
 def undo_event(board):
     board.undo()
 
