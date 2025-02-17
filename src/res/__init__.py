@@ -1,5 +1,5 @@
 import os
-from PyQt5.QtGui import QIcon, QPixmap, QFontDatabase, QFont
+from PyQt5.QtGui import QIcon, QPixmap, QFontDatabase
 from PyQt5 import QtCore
 import json
 
@@ -48,7 +48,6 @@ def set_iconSize(width, length):
     """
     return QtCore.QSize(width, length)
 
-# Loading the fonts to be used.
 def load_fonts():
     """
     Loads all font files (.otf, .ttf) from the 'fonts' directory.
@@ -80,8 +79,6 @@ def load_fonts():
 
     return font_ids  # List of loaded font IDs
 
-    
-
 def load_json(filename):
     """
     Load a JSON file from the res directory.
@@ -98,4 +95,4 @@ def load_json(filename):
     with open(json_path, "r") as f:
         return json.load(f)
 
-__all__ = ["get_icon", "get_pixmap", "set_iconSize", "load_json"]
+__all__ = ["get_icon", "get_pixmap", "set_iconSize", "load_fonts", "load_json"]

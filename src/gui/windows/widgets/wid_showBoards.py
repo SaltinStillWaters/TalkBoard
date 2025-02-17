@@ -1,3 +1,5 @@
+# SAMPLE ONLY...
+
 from PyQt5.QtWidgets import QApplication, QWidget, QVBoxLayout, QPushButton, QMenu
 
 class MyWindow(QWidget):

@@ -5,32 +5,33 @@ from res import get_icon, set_iconSize
 from gui.styles import load_stylesheet, add_frameShadow
 from logic import BoardFile, mic_event, undo_event, redo_event, save_event, export_event, zoom_in_event, zoom_out_event
 
-from PyQt5.QtWidgets import QGraphicsDropShadowEffect
-from PyQt5.QtGui import QColor
-
 class UI_BoardWindow(QWidget):
-    def __init__(self, window_manager, board_title = "Untitled Board"):
+    # Accept window_manager and a parameter for window title
+    # If window title is not supplied, then default will be untitle board.
+    def __init__(self, window_manager, board_title = "Untitled Board"): 
         super().__init__()
         self.board_title = board_title
         self.setWindowTitle("TalkBoard - " + board_title)
         self.window_manager = window_manager  # Store reference to Main Window Manager
 
-        # Load stylesheets
-        stylesheet = load_stylesheet("board.qss")
-        self.setStyleSheet(stylesheet)
+        # Applying Styles
+        gen_stylesheet = load_stylesheet("general.qss")             # Loads the style sheets
+        spec_stylesheet = load_stylesheet("board.qss")          # Loads the style sheets
+        self.setStyleSheet(gen_stylesheet + "\n" + spec_stylesheet) # Loads the styles
 
-        self.setupUi()
+        # For setting up the layouts and elements of the window.
+        self.setup_ui()
 
-    def setupUi(self):
-        self.centralwidget = self
-        self.centralwidget.setObjectName("centralwidget")
+    def setup_ui(self):
+        self.central_widget = self
+        self.central_widget.setObjectName("central_widget")
 
         # Main Layout
         self.main_layout = QVBoxLayout(self)
         self.main_layout.setContentsMargins(0, 0, 0, 0)
         self.main_layout.setSpacing(0)
 
-        # Create header & body
+        # Draws and displays each section in the window.
         self.show_header()
         self.show_body()
 
@@ -45,7 +46,7 @@ class UI_BoardWindow(QWidget):
         
         self.frm_header.raise_()
     
-        self.centralwidget.setLayout(self.main_layout)
+        self.central_widget.setLayout(self.main_layout)
 
         self.toolbar.setFixedSize(400, 100)
 
@@ -68,63 +69,54 @@ class UI_BoardWindow(QWidget):
 
 
     def show_header(self):
-        self.frm_header = QFrame(self.centralwidget)
+        # For the Header Section (Name of the window)
+        self.frm_header = QFrame(self.central_widget)
         self.frm_header.setObjectName("frm_header")
         self.frm_header.setFixedHeight(100)
+            # Adds a shadow for depth effect
         self.frm_header.setGraphicsEffect(add_frameShadow(15, 0, 0, 0, 0, 0, 100))
 
-
         # Layout for Header
-        self.lyt_header = QVBoxLayout(self.frm_header)  # Use Vertical Layout to stack elements
-        self.lyt_header.setContentsMargins(50, 20, 50, 5)  # Set margins (left, top, right, bottom)
-        self.lyt_header.setSpacing(10)
+        self.lyt_header = QHBoxLayout(self.frm_header)  # Use Vertical Layout to stack elements
+        self.lyt_header.setContentsMargins(25, 20, 25, 20)  # Set margins (left, top, right, bottom)
+        self.lyt_header.setSpacing(10) # Space between widgets
 
-        # Top Row Layout (Buttons + Title)
-        self.lyt_hdrContent = QHBoxLayout()
-        self.lyt_hdrContent.setContentsMargins(10, 0, 10, 0)
-        self.lyt_hdrContent.setSpacing(10)
-
-        # Back button
+        # Back button - To Dashboard
         self.btn_home = QPushButton(self.frm_header)
         self.btn_home.setObjectName("btn_home")
         self.btn_home.setIcon(get_icon("back.png"))
         self.btn_home.setIconSize(set_iconSize(35, 35))
+            # Allow to switch back and display the dashboard.
         self.btn_home.clicked.connect(self.window_manager.show_dashboard)
-        self.lyt_hdrContent.addWidget(self.btn_home)
 
-        # **Horizontal Line Below Header**
-        self.vline_separator = QFrame(self.frm_header)
-        self.vline_separator.setObjectName("hdr_vlineSeparator")
-        self.vline_separator.setFixedHeight(2)  # Thickness of the line
-        self.lyt_hdrContent.addWidget(self.vline_separator)
+        # Horizontal Line Below Header
+        # self.vline_separator = QFrame(self.frm_header)
+        # self.vline_separator.setObjectName("hdr_vlineSeparator")
+        # self.vline_separator.setFixedWidth(2)  # Thickness of the line
 
         # Board Title
-        self.lbl_boardTitle = QLabel(self.frm_header)
-        self.lbl_boardTitle.setObjectName("lbl_boardTitle")
-        self.lbl_boardTitle.setText(self.board_title)
-        self.lbl_boardTitle.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
-        self.lyt_hdrContent.addWidget(self.lbl_boardTitle)
-
+        self.lbl_board_title = QLabel(self.frm_header)
+        self.lbl_board_title.setObjectName("lbl_board_title")
+        self.lbl_board_title.setText(self.board_title)
+        self.lbl_board_title.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred) # Expands dynamically 
+        
         # Board Settings Button
-        self.btn_boardSettings = QPushButton(self.frm_header)
-        self.btn_boardSettings.setObjectName("btn_boardSettings")
-        self.btn_boardSettings.setIcon(get_icon("more.png"))
-        self.btn_boardSettings.setIconSize(set_iconSize(25, 25))
-        self.lyt_hdrContent.addWidget(self.btn_boardSettings)
-
-        # Add Top Layout to Header Layout
-        self.lyt_header.addLayout(self.lyt_hdrContent)
-
-        # # **Horizontal Line Below Header**
-        # self.line_separator = QFrame(self.frm_header)
-        # self.line_separator.setObjectName("hdr_lineSeparator")
-        # self.line_separator.setFixedHeight(2)  # Thickness of the line
-        # self.lyt_header.addWidget(self.line_separator)
+        self.btn_board_settings = QPushButton(self.frm_header)
+        self.btn_board_settings.setObjectName("btn_board_settings")
+        self.btn_board_settings.setIcon(get_icon("more.png"))
+        self.btn_board_settings.setIconSize(set_iconSize(25, 25))
+        
+        # Add each element into the lyt_hdr_content
+        self.lyt_header.addWidget(self.btn_home)
+        # self.lyt_header.addWidget(self.vline_separator)
+        self.lyt_header.addWidget(self.lbl_board_title)
+        self.lyt_header.addWidget(self.btn_board_settings)
 
         self.frm_header.setLayout(self.lyt_header)
 
 
     def show_body(self):
+        # Body Section
         self.frm_body = QWidget(self)
         self.lyt_body = QVBoxLayout(self.frm_body)
 
@@ -137,13 +129,17 @@ class UI_BoardWindow(QWidget):
         # self.show_toolbar()
         # self.lyt_body.addWidget(self.toolbar, alignment=QtCore.Qt.AlignCenter)
 
+        # Sets the layout for the Equation Section
         self.frm_body.setLayout(self.lyt_body)
 
     def show_toolbar(self):
         self.toolbar = QWidget(self)
         self.toolbar.setObjectName("toolbar")
         self.toolbar.setContentsMargins(20, 0, 20, 0)
+            # Adds a shadow for depth effect
         self.toolbar.setGraphicsEffect(add_frameShadow(5, 0, 0, 0, 0, 0, 100))
+        
+        # Tool Bar Layout
         self.lyt_toolbar = QHBoxLayout(self.toolbar)
 
         # Toolbar Buttons
