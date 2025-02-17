@@ -3,7 +3,7 @@ x y z a b c i j k
 
 
 OPERATION
-plus add minus subtract over times equals equal
+plus add minus subtract over times equals equal raised raise
 
 
 NUMBER
