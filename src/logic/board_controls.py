@@ -3,6 +3,7 @@ from PyQt5.QtWidgets import QWidget, QSizePolicy, QVBoxLayout
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPainter, QColor, QFont, QImage
 from .equation import EquationLabel
+from .equation_snapshot import EquationSnapshot
 from voice.voice_input import get_voice_input
  
 class BoardFile(QWidget):
@@ -31,8 +32,8 @@ class BoardFile(QWidget):
 
     def add_equation_label(self, text):
         """ Adds a new EquationLabel and stores it in the undo stack. """
-        equation_label = EquationLabel(text, self)
-        self.layout.addWidget(equation_label)
+        equation_label = EquationSnapshot(text, self)
+        self.layout.addWidget(equation_label, stretch = 0)
 
         self.undo_stack.append(equation_label)
         self.redo_stack.clear()
@@ -99,8 +100,8 @@ class BoardFile(QWidget):
 
 # Control functions
 def mic_event(board):
-    input = get_voice_input()
-    board.add_equation_label(input)
+    # input = get_voice_input()
+    board.add_equation_label("2**x+1")
 
 def undo_event(board):
     board.undo()
