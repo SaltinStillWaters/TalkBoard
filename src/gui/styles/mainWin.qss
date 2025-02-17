@@ -1,29 +1,5 @@
 /*
     -------------------------------------
-    GENERAL STYLING
-    -------------------------------------
-*/
-
-QMainWindow {
-    background-color: #FFFFFF;
-}
-
-QWidget {
-    background-color: #FFFFFF;
-}
-
-QPushButton {
-  border-radius: 5px;
-  padding: 10px 10px 10px 10px;
-}
-
-QPushButton:hover {
-  icon-size: 50px;
-  background-color: #D5ED9F;
-}
-
-/*
-    -------------------------------------
     NAVBAR STYLING
     -------------------------------------
 */
@@ -32,13 +8,13 @@ QFrame#frm_nav {
     background-color: #FFFFFF;
 }
 
-QFrame#nav_searchBar {
+QFrame#nav_search_bar {
     background-color: #FFFFFF;
     border: 1px solid #00712d;
     border-radius: 20px
 }
 
-QLineEdit#nav_searchField {
+QLineEdit#nav_search_field {
     background-color: #FFFFFF;
     border: none;
     margin-left:20px;
@@ -58,10 +34,9 @@ QLabel#lbl_header {
     color: #00712d;
 }
 
-QFrame#hdr_lineSeparator {
+QFrame#hdr_line_separator {
     background-color: #00712d;
 }
-
 
 /*
     -------------------------------------
@@ -69,7 +44,33 @@ QFrame#hdr_lineSeparator {
     -------------------------------------
 */
 
-QPushButton#btn_createBoard {
+QPushButton#btn_create_board {
     border: 1px solid #00712d;
     margin-right: 30px;
+}
+
+
+/*
+    -------------------------------------
+    BOARD INSTANCE STYLING
+    -------------------------------------
+*/
+
+QWidget#wid_board_instance {
+    border: 1px solid black;
+    border-radius: 10px;
+}
+
+QLabel#lbl_board_title {
+    font-size: 20px;
+    font-style: bold;
+    color: #00712d;
+}
+
+QLabel#lbl_date_created {
+    font-size: 12px;
+}
+
+QLabel#lbl_date_modified {
+    font-size: 12px;
 }
