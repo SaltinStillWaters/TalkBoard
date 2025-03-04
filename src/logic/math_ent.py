@@ -1,9 +1,24 @@
+import sympy
+
 class MathEnt:
     def __init__(self):
         self._history = []
         
-    def is_expr(string: str) -> bool:
-        return "=" not in string
+    def is_expr(expression: str) -> bool:
+        if "=" in expression:
+            return False
+        try:
+            sympy.sympify(expression, evaluate = False)
+            return True
+        except:
+            return False
     
-    def is_eq(string: str) -> bool:
-        return "=" in string
+    def is_eq(equation: str) -> bool:
+        if "=" not in equation:
+            return False
+        try:
+            equation = equation.split("=")
+            sympy.Eq(sympy.sympify(equation[0], evaluate = False), sympy.sympify(equation[1], evaluate = False))
+            return True
+        except:
+            return False
