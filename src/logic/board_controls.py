@@ -2,9 +2,11 @@ import json
 from PyQt5.QtWidgets import QWidget, QSizePolicy, QVBoxLayout
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPainter, QColor, QFont, QImage
-from .equation import EquationLabel
 from .equation_snapshot import EquationSnapshot
 from voice.voice_input import get_voice_input
+from .math_ent import MathEnt
+from .equation import Equation
+from .expression import Expression
  
 class BoardFile(QWidget):
     def __init__(self, parent=None):
@@ -18,6 +20,7 @@ class BoardFile(QWidget):
         self.layout = QVBoxLayout(self)
         self.layout.setContentsMargins(10, 10, 10, 10)
         self.layout.setSpacing(5)
+        self.setLayout(self.layout)
 
         # Undo/Redo Stacks
         self.undo_stack = []  
@@ -32,8 +35,12 @@ class BoardFile(QWidget):
 
     def add_equation_label(self, text):
         """ Adds a new EquationLabel and stores it in the undo stack. """
-        equation_label = EquationSnapshot(text, self)
-        self.layout.addWidget(equation_label, stretch = 0)
+        if MathEnt.is_eq(text):
+            equation_label = EquationSnapshot(Equation(text), self)
+        elif MathEnt.is_expr(text):
+            equation_label = EquationSnapshot(Expression(text), self)
+            
+        self.layout.addWidget(equation_label, stretch = 1, alignment=Qt.AlignmentFlag.AlignTop)
 
         self.undo_stack.append(equation_label)
         self.redo_stack.clear()

@@ -1,36 +1,38 @@
 from PyQt5.QtGui import QFont
-from PyQt5.QtWidgets import QWidget, QTextEdit, QVBoxLayout, QSizePolicy
+from PyQt5.QtWidgets import QWidget, QLineEdit, QVBoxLayout, QSizePolicy
 from PyQt5.QtSvg import QSvgWidget
 from sympy import sympify, latex
 import matplotlib.pyplot as plt
+import matplotlib.font_manager
 import io
 import svgutils
 import os
+from .math_ent import MathEnt
+from .equation import Equation
+from .expression import Expression
 
 class EquationSnapshot(QWidget):
-    def __init__(self, equation_text: str = '', parent = None):
-        # __eq_text is the normal notation (x**2 + 2)
-        # __eq_latex is the latex notation (\(x^2 + 2\))
+    def __init__(self, math_ent, parent = None):
         super().__init__(parent)
-        self.__eq_text = equation_text
-        self.__eq_latex = latex(sympify(self.__eq_text))
+        self.__math_ent = math_ent
         
         self.__svg_latex = QSvgWidget(self)
         self.__svg_latex.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         
-        self.__txte_equation = QTextEdit(self)
+        self.__txte_equation = QLineEdit(self)
         
-        font = QFont("Arial", 30)
-        self.__txte_equation.setText(self.__eq_text)
+        font = QFont("Times New Roman", 30)
+        self.__txte_equation.setText(str(self.__math_ent))
         self.__txte_equation.setFont(font)
-        self.__txte_equation.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
-        self.__txte_equation.setSizeAdjustPolicy(QTextEdit.AdjustToContents)
+        self.__txte_equation.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         self.__txte_equation.setMaximumHeight(100)
         self.__txte_equation.hide()
         
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+
         layout = QVBoxLayout(self)
-        layout.addWidget(self.__svg_latex)
-        layout.addWidget(self.__txte_equation)
+        layout.addWidget(self.__svg_latex, stretch=0)
+        layout.addWidget(self.__txte_equation, stretch=1)
         self.setLayout(layout)
         
         self.__render_latex()
@@ -39,11 +41,14 @@ class EquationSnapshot(QWidget):
         self.__txte_equation.focusOutEvent = self.exit_edit_mode
         
     def __render_latex(self):
+        plt.rcParams.update({
+            "mathtext.fontset": 'stix',
+        })
         fig = plt.figure()
-        plt.text(0.5, 0.5, f'${self.__eq_latex}$', fontsize=300, ha='center', va='center')
+        plt.text(0.5, 0.5, f'${self.__math_ent.latexify()}$', fontsize=300, ha='center', va='center')
         plt.axis('off')
 
-        plt.savefig('latex-temp.svg', format='svg', dpi = 300, bbox_inches='tight', pad_inches = 0.1)
+        plt.savefig('latex-temp.svg', format='svg', dpi = 300, bbox_inches='tight', pad_inches = 1)
     
         svg = svgutils.transform.fromfile('latex-temp.svg')
         orig_svg = svgutils.compose.SVG('latex-temp.svg')
@@ -62,6 +67,7 @@ class EquationSnapshot(QWidget):
         os.remove('latex-temp.svg')
         
         self.__svg_latex.load(bytearray(buffer.read(), encoding='utf-8'))
+        self.__svg_latex.adjustSize()
     
     def enter_edit_mode(self, event):
         self.__svg_latex.hide()
@@ -70,8 +76,14 @@ class EquationSnapshot(QWidget):
 
     def exit_edit_mode(self, event):
         self.__txte_equation.hide()
-        self.__eq_text = self.__txte_equation.toPlainText()
-        self.__eq_latex = latex(sympify(self.__eq_text))
-        self.__svg_latex.show()
+        text = self.__txte_equation.text()
+        
+        if MathEnt.is_eq(text):
+            self.__math_ent = Equation(text)
+        elif MathEnt.is_expr(text):
+            self.__math_ent = Expression(text)
+        
+        self.__txte_equation.setText(str(self.__math_ent))
         self.__render_latex()
+        self.__svg_latex.show()
         
