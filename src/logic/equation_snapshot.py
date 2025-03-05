@@ -12,9 +12,10 @@ from .equation import Equation
 from .expression import Expression
 
 class EquationSnapshot(QWidget):
-    def __init__(self, math_ent, parent = None):
+    def __init__(self, math_ent, index, parent = None):
         super().__init__(parent)
         self.__math_ent = math_ent
+        self.__index = index
         
         self.__svg_latex = QSvgWidget(self)
         self.__svg_latex.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
@@ -22,7 +23,7 @@ class EquationSnapshot(QWidget):
         self.__txte_equation = QLineEdit(self)
         
         font = QFont("Times New Roman", 30)
-        self.__txte_equation.setText(str(self.__math_ent))
+        self.__txte_equation.setText(self.__math_ent.get_text_hist(self.__index))
         self.__txte_equation.setFont(font)
         self.__txte_equation.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         self.__txte_equation.setMaximumHeight(100)
@@ -45,7 +46,7 @@ class EquationSnapshot(QWidget):
             "mathtext.fontset": 'stix',
         })
         fig = plt.figure()
-        plt.text(0.5, 0.5, f'${self.__math_ent.latexify()}$', fontsize=300, ha='center', va='center')
+        plt.text(0.5, 0.5, f'${self.__math_ent.latexify(self.__index)}$', fontsize=300, ha='center', va='center')
         plt.axis('off')
 
         plt.savefig('latex-temp.svg', format='svg', dpi = 300, bbox_inches='tight', pad_inches = 1)

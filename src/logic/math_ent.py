@@ -22,3 +22,9 @@ class MathEnt:
             return True
         except:
             return False
+    
+    def get_history_len(self) -> int:
+        return self._history.length
+
+    def get_text_hist(self, index : int):
+        return self._history[index]

@@ -25,6 +25,10 @@ class BoardFile(QWidget):
         # Undo/Redo Stacks
         self.undo_stack = []  
         self.redo_stack = []  
+        # math_ent_list contains MathEnt objs
+        self.math_ent_list = []
+        # math_ent_seq contains tuple of index from math_ent_list (i) and index in history (j) - [i, j]
+        self.math_ent_seq = []
 
     def paintEvent(self, event):
         painter = QPainter(self)
@@ -33,12 +37,12 @@ class BoardFile(QWidget):
         painter.setBrush(self.background_color)
         #painter.drawRect(self.rect())
 
-    def add_equation_label(self, text):
+    def add_math_ent(self, text):
         """ Adds a new EquationLabel and stores it in the undo stack. """
         if MathEnt.is_eq(text):
-            equation_label = EquationSnapshot(Equation(text), self)
+            equation_label = EquationSnapshot(Equation(text), 0, self)
         elif MathEnt.is_expr(text):
-            equation_label = EquationSnapshot(Expression(text), self)
+            equation_label = EquationSnapshot(Expression(text), 0, self)
             
         self.layout.addWidget(equation_label, stretch = 1, alignment=Qt.AlignmentFlag.AlignTop)
 
@@ -86,7 +90,7 @@ class BoardFile(QWidget):
 
             # Retrieve equations
             for text in data.get("equations", []):
-                self.add_equation_label(text)
+                self.add_math_ent(text)
 
         except FileNotFoundError:
             print("No saved board found.")
@@ -107,12 +111,13 @@ class BoardFile(QWidget):
 
 # Control functions
 def mic_event(board):
-    input = get_voice_input()
-    print('input: ', input)
-    try:
-        board.add_equation_label(input)
-    except:
-        print('cant do it')
+    # input = get_voice_input()
+    # print('input: ', input)
+    # try:
+    #     board.add_math_ent(input)
+    # except:
+    #     print('cant do it')
+    board.add_math_ent("2*x**3+3*x/2+4=2")
         
 def undo_event(board):
     board.undo()

@@ -6,9 +6,13 @@ class Equation(MathEnt):
         super().__init__()
         equation = equation.split("=")
         self._eq = sympy.Eq(sympy.sympify(equation[0], evaluate = False), sympy.sympify(equation[1], evaluate = False))
+        self._history = [str(self)]
         
-    def latexify(self) -> str:
-        return sympy.latex(self._eq)
+    def latexify(self, index : int = -1) -> str:
+        if index < 0:
+            return sympy.latex(self._eq)
+        else:
+            return sympy.latex(Equation(self._history[index])._eq)
     
     def __str__(self):
         return str(self._eq.lhs) + " = " + str(self._eq.rhs)
