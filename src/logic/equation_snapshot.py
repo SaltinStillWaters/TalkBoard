@@ -10,11 +10,12 @@ import os
 from .math_ent import MathEnt
 from .equation import Equation
 from .expression import Expression
+from .math_ent_wrapper import MathEntWrapper
 
 class EquationSnapshot(QWidget):
-    def __init__(self, math_ent, index, parent = None):
+    def __init__(self, math_ent_wrapper : MathEntWrapper, index, parent = None):
         super().__init__(parent)
-        self.__math_ent = math_ent
+        self.__math_ent_wrapper = math_ent_wrapper
         self.__index = index
         
         self.__svg_latex = QSvgWidget(self)
@@ -23,7 +24,7 @@ class EquationSnapshot(QWidget):
         self.__txte_equation = QLineEdit(self)
         
         font = QFont("Times New Roman", 30)
-        self.__txte_equation.setText(self.__math_ent.get_text_hist(self.__index))
+        self.__txte_equation.setText(self.__math_ent_wrapper.math_ent.get_text_hist(self.__index))
         self.__txte_equation.setFont(font)
         self.__txte_equation.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         self.__txte_equation.setMaximumHeight(100)
@@ -46,7 +47,7 @@ class EquationSnapshot(QWidget):
             "mathtext.fontset": 'stix',
         })
         fig = plt.figure()
-        plt.text(0.5, 0.5, f'${self.__math_ent.latexify(self.__index)}$', fontsize=300, ha='center', va='center')
+        plt.text(0.5, 0.5, f'${self.__math_ent_wrapper.math_ent.latexify(self.__index)}$', fontsize=300, ha='center', va='center')
         plt.axis('off')
 
         plt.savefig('latex-temp.svg', format='svg', dpi = 300, bbox_inches='tight', pad_inches = 1)
@@ -80,11 +81,11 @@ class EquationSnapshot(QWidget):
         text = self.__txte_equation.text()
         
         if MathEnt.is_eq(text):
-            self.__math_ent = Equation(text)
+            self.__math_ent_wrapper.math_ent = Equation(text)
         elif MathEnt.is_expr(text):
-            self.__math_ent = Expression(text)
+            self.__math_ent_wrapper.math_ent = Expression(text)
         
-        self.__txte_equation.setText(str(self.__math_ent))
+        self.__txte_equation.setText(str(self.__math_ent_wrapper.math_ent))
         self.__render_latex()
         self.__svg_latex.show()
         

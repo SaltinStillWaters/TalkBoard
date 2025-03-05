@@ -15,3 +15,10 @@ class Expression(MathEnt):
     
     def __str__(self) -> str:
         return str(self._expr)
+    
+    def to_dict(self):
+        return {
+            "type": "Expression",
+            "current_eq": str(self),
+            "history": self._history
+        }

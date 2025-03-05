@@ -7,6 +7,8 @@ from voice.voice_input import get_voice_input
 from .math_ent import MathEnt
 from .equation import Equation
 from .expression import Expression
+from .math_ent_wrapper import MathEntWrapper
+from .board_data import BoardData
  
 class BoardFile(QWidget):
     def __init__(self, parent=None):
@@ -21,14 +23,13 @@ class BoardFile(QWidget):
         self.layout.setContentsMargins(10, 10, 10, 10)
         self.layout.setSpacing(5)
         self.setLayout(self.layout)
+        
+        self.board_data = BoardData()
 
         # Undo/Redo Stacks
         self.undo_stack = []  
         self.redo_stack = []  
-        # math_ent_list contains MathEnt objs
-        self.math_ent_list = []
-        # math_ent_seq contains tuple of index from math_ent_list (i) and index in history (j) - [i, j]
-        self.math_ent_seq = []
+        
 
     def paintEvent(self, event):
         painter = QPainter(self)
@@ -40,14 +41,19 @@ class BoardFile(QWidget):
     def add_math_ent(self, text):
         """ Adds a new EquationLabel and stores it in the undo stack. """
         if MathEnt.is_eq(text):
-            equation_label = EquationSnapshot(Equation(text), 0, self)
+            wrapper = MathEntWrapper(Equation(text))
         elif MathEnt.is_expr(text):
-            equation_label = EquationSnapshot(Expression(text), 0, self)
-            
+            wrapper = MathEntWrapper(Expression(text))
+        
+        equation_label = EquationSnapshot(wrapper, 0, self)
+        
+        # add the math_ent to the board_data
+        self.board_data.math_ent_list.append(wrapper)
+        self.board_data.math_ent_seq.append((self.board_data.get_math_ent_no()-1, 0))
+        print(self.board_data.math_ent_list)
+        print(self.board_data.math_ent_seq)
+        
         self.layout.addWidget(equation_label, stretch = 1, alignment=Qt.AlignmentFlag.AlignTop)
-
-        self.undo_stack.append(equation_label)
-        self.redo_stack.clear()
 
     def undo(self):
         """ Undo the last added EquationLabel. """

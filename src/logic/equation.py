@@ -16,3 +16,15 @@ class Equation(MathEnt):
     
     def __str__(self):
         return str(self._eq.lhs) + " = " + str(self._eq.rhs)
+    
+    def to_dict(self):
+        return {
+            "type": "Equation",
+            "current_eq": str(self),
+            "history": self._history
+        }
+    
+    def from_dict(data):
+        obj = Equation(data["current_eq"])
+        obj._history = data["history"]
+        return obj
