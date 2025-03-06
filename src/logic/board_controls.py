@@ -25,6 +25,7 @@ class BoardFile(QWidget):
         self.layout.setSpacing(5)
         self.setLayout(self.layout)
         
+        self.board_history = []
         self.board_data = BoardData()
 
         # Undo/Redo Stacks
@@ -51,7 +52,10 @@ class BoardFile(QWidget):
         # add the math_ent to the board_data
         self.board_data.math_ent_list.append(wrapper)
         self.board_data.math_ent_seq.append((self.board_data.get_math_ent_no()-1, 0))
+        
         self.layout.addWidget(equation_label, stretch = 1, alignment=Qt.AlignmentFlag.AlignTop)
+        self.undo_stack.append(equation_label)
+        
 
     def undo(self):
         """ Undo the last added EquationLabel. """
@@ -65,7 +69,7 @@ class BoardFile(QWidget):
         """ Redo the last undone EquationLabel. """
         if self.redo_stack:
             label = self.redo_stack.pop()  
-            self.layout.addWidget(label)
+            self.layout.addWidget(label, stretch = 1, alignment=Qt.AlignmentFlag.AlignTop)
             label.show()
             self.undo_stack.append(label)
     
@@ -102,16 +106,19 @@ class BoardFile(QWidget):
                 self.board_data = BoardData.from_dict(json.load(file))
         
         self.clear_board()
-        for i, j in self.board_data.math_ent_seq:
-            snapshot = EquationSnapshot(self.board_data.math_ent_list[i], j, self)
-            self.layout.addWidget(snapshot, stretch = 1, alignment=Qt.AlignmentFlag.AlignTop)
+        self.gen_board()
     
     def clear_board(self):
         while self.layout.count():
             child = self.layout.takeAt(0)
             if child.widget():
                 child.widget().deleteLater()
-
+                
+    def gen_board(self):
+        for i, j in self.board_data.math_ent_seq:
+            snapshot = EquationSnapshot(self.board_data.math_ent_list[i], j, self)
+            self.layout.addWidget(snapshot, stretch = 1, alignment=Qt.AlignmentFlag.AlignTop)
+    
     def get_content_as_qimage(self):
         image = QImage(self.size(), QImage.Format_ARGB32)
         image.fill(self.background_color)
