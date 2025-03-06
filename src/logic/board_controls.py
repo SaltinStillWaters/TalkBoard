@@ -1,5 +1,6 @@
 import json
-from PyQt5.QtWidgets import QWidget, QSizePolicy, QVBoxLayout
+import os
+from PyQt5.QtWidgets import QWidget, QSizePolicy, QVBoxLayout, QFileDialog
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPainter, QColor, QFont, QImage
 from .equation_snapshot import EquationSnapshot
@@ -50,9 +51,6 @@ class BoardFile(QWidget):
         # add the math_ent to the board_data
         self.board_data.math_ent_list.append(wrapper)
         self.board_data.math_ent_seq.append((self.board_data.get_math_ent_no()-1, 0))
-        print(self.board_data.math_ent_list)
-        print(self.board_data.math_ent_seq)
-        
         self.layout.addWidget(equation_label, stretch = 1, alignment=Qt.AlignmentFlag.AlignTop)
 
     def undo(self):
@@ -73,35 +71,46 @@ class BoardFile(QWidget):
     
     def save_board(self, filename="board.json"):
         """ Saves the current board content to a JSON file. """
-        data = {
-            "equations": [label.text() for label in self.undo_stack]
-        }
-        with open(filename, "w", encoding="utf-8") as file:
-            json.dump(data, file, indent=4)
+        save_folder = "saved_files"
+        os.makedirs(save_folder, exist_ok=True)
 
-    def load_board(self, filename="board.json"):
+        options = QFileDialog.Options()
+        file_path, _ = QFileDialog.getSaveFileName(
+            self, "Save Board", os.path.join(save_folder, "untitled.json"),
+            "JSON Files (.json)", options=options
+        )
+        
+        self.board_data.update_date_modified()
+
+        if file_path:
+            with open(file_path, "w", encoding="utf-8") as file:
+                file.write(json.dumps(self.board_data.to_dict(), indent=4))
+
+    def load_board(self):
         """ Loads board content from a JSON file. """
-        try:
-            with open(filename, "r", encoding="utf-8") as file:
-                data = json.load(file)
+        save_folder = "saved_files"
+        os.makedirs(save_folder, exist_ok=True)
 
-            # Clear current board
-            while self.undo_stack:
-                label = self.undo_stack.pop()
-                self.layout.removeWidget(label)
-                label.deleteLater()
+        options = QFileDialog.Options()
+        file_path, _ = QFileDialog.getSaveFileName(
+            self, "Save Board", os.path.join(save_folder, "untitled.json"),
+            "JSON Files (.json)", options=options
+        )
 
-            # Clear redo stack
-            self.redo_stack.clear()
-
-            # Retrieve equations
-            for text in data.get("equations", []):
-                self.add_math_ent(text)
-
-        except FileNotFoundError:
-            print("No saved board found.")
-        except json.JSONDecodeError:
-            print("Error loading JSON file.")
+        if file_path:
+            with open(file_path, "r", encoding="utf-8") as file:
+                self.board_data = BoardData.from_dict(json.load(file))
+        
+        self.clear_board()
+        for i, j in self.board_data.math_ent_seq:
+            snapshot = EquationSnapshot(self.board_data.math_ent_list[i], j, self)
+            self.layout.addWidget(snapshot, stretch = 1, alignment=Qt.AlignmentFlag.AlignTop)
+    
+    def clear_board(self):
+        while self.layout.count():
+            child = self.layout.takeAt(0)
+            if child.widget():
+                child.widget().deleteLater()
 
     def get_content_as_qimage(self):
         image = QImage(self.size(), QImage.Format_ARGB32)

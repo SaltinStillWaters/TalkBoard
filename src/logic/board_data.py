@@ -1,21 +1,29 @@
 import json
+from datetime import date
 
 class BoardData:
-    def __init__(self, math_ent_list = [], math_ent_seq = []):
+    def __init__(self, math_ent_list = [], math_ent_seq = [], date_created = str(date.today()), date_modified = str(date.today())):
         # math_ent_list contains MathEnt objs
         self.math_ent_list = math_ent_list
         # math_ent_seq contains tuple of index from math_ent_list (i) and index in history (j) - [i, j]
         self.math_ent_seq = math_ent_seq
+        self.__date_created = date_created
+        self.__date_modified = date_modified
         
     def get_math_ent_no(self):
         return len(self.math_ent_list)  
     
     def to_dict(self):
         return {
+            "date_created": self.__date_created,
+            "date_modified": self.__date_modified,
             "math_ent_list": [math_ent.to_dict() for math_ent in self.math_ent_list],
             "math_ent_seq": self.math_ent_seq
             }
         
     def from_dict(data):
-        obj = BoardData(data["math_ent_list"], data["math_ent_seq"])
+        obj = BoardData(data["math_ent_list"], data["math_ent_seq"], data["date_created"], data["date_modified"])
         return obj
+    
+    def update_date_modified(self):
+        self.__date_modified = str(date.today())

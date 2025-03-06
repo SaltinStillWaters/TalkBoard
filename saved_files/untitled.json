@@ -1,0 +1,47 @@
+{
+    "date_created": "2025-03-06",
+    "date_modified": "2025-03-06",
+    "math_ent_list": [
+        {
+            "math_ent": {
+                "type": "Equation",
+                "current_eq": "2*x**3 + 3*x/2 + 4 = 2",
+                "history": [
+                    "2*x**3 + 3*x/2 + 4 = 2"
+                ]
+            }
+        },
+        {
+            "math_ent": {
+                "type": "Equation",
+                "current_eq": "2*x**3 + 3*x/2 + 4 = 2",
+                "history": [
+                    "2*x**3 + 3*x/2 + 4 = 2"
+                ]
+            }
+        },
+        {
+            "math_ent": {
+                "type": "Equation",
+                "current_eq": "2*x**3 + 3*x/2 + 4 = 2",
+                "history": [
+                    "2*x**3 + 3*x/2 + 4 = 2"
+                ]
+            }
+        }
+    ],
+    "math_ent_seq": [
+        [
+            0,
+            0
+        ],
+        [
+            1,
+            0
+        ],
+        [
+            2,
+            0
+        ]
+    ]
+}
