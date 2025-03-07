@@ -1,9 +1,9 @@
 VARIABLE
-x y z a b c i j k
+x y z
 
 
 OPERATION
-plus add minus subtract over times equals equal raised raise
+plus add positive minus subtract negative over times equals equal raised raise point dot
 
 
 NUMBER
