@@ -34,7 +34,11 @@ operator_to_symbol = {
         'equal': '=', 
         'equals': '=',
         'plus': '+',
+        'add': '+',
+        'positive': '+',
         'minus': '-',
+        'subtract': '-',
+        'negative': '-',
         'over': '/',
         'times': '*',
         'raised': '**',
@@ -43,116 +47,116 @@ operator_to_symbol = {
         'squared': '** 2',
         'cube': '** 3',
         'cubed': '** 3',
+        'dot': '.',
+        'point': '.',
     }
+
+supported_nums = {
+    "zero": True,
+    "one": True,
+    "two": True,
+    "three": True,
+    "four": True,
+    "five": True,
+    "six": True,
+    "seven": True,
+    "eight": True,
+    "nine": True,
+    "ten": True,
+    "eleven": True,
+    "twelve": True,
+    "thirteen": True,
+    "fourteen": True,
+    "fifteen": True,
+    "sixteen": True,
+    "seventeen": True,
+    "eighteen": True,
+    "nineteen": True,
+    "twenty": True,
+    "thirty": True,
+    "forty": True,
+    "fifty": True,
+    "sixty": True,
+    "seventy": True,
+    "eighty": True,
+    "ninety": True,
+    "hundred": True,
+    "thousand": True,
+    "million": True,
+}
 
 """
     dict for words that precedes 'to'
     example: 'raised to'
     used a dict so it could find the words in O(1) time
 """
-to_preceders = {
+is_preceders = {
     'raised' : True, 
     'raise': True,
     'equal' : True,
 }
 
-def result_catcher(rec):
-    result = json.loads(rec)['text'].strip()
+def result_catcher(raw_input):
+    voice_input = json.loads(raw_input)['text'].strip()
+    print('input: ', voice_input)
     
-    #holds the result of the function
-    converted = ''
+    #value to return by func
+    result = ''
+    #last number sequence
+    number_seqeunce = ''
+    #if word is preceded by an entry in is_preceders
+    is_preceded = False
     
-    #aggregate for consecutive numbers (since 241 is actually 'two hundred-forty-one')
-    aggregate = -1 
-    
-    last_num = -1
-    last_word = ''
-    
-    for x in result.split(' '):
-        try: #try because word_to_num generated exception if x is not a num
-            curr = w2n.word_to_num(x)
-            curr_count = get_count(curr)
-            last_num_count = get_count(last_num)
+    for word in voice_input.split():
+        print('curr word: ', word)
+        #executes if word is a number defined in supported_nums
+        try:
+            if word.strip() == 'two' and is_preceded:
+                print('-> num seq = two and is preceded')
+                continue
+            #purpose is to produce a KeyError if word is not num
+            supported_nums[word]
+            number_seqeunce += ' ' + word
             
-            #makes '20 1' into '21'
-            if last_num_count == 2 and curr_count == 1: 
-                aggregate += curr
+        #executes if word is not num
+        except KeyError:
+            if word == '[unk]':
+                print('uknown word')
+                continue
             
-            #means the last word is a number
-            elif aggregate >= 0: 
-                aggregate_count = get_count(aggregate)
-                
-                #example: 'twenty-twenty' becomes 2020
-                if aggregate_count == curr_count:
-                    aggregate *= math.pow(10, aggregate_count)
-                    aggregate += curr
-                
-                #example: 'one-two' becomes 12
-                elif curr_count == 1:
-                    aggregate *= 10
-                    aggregate += curr
-                
-                #im thinking of making this throw an exception
-                #possible conditions: 'twenty-three-hundred'
-                else:
-                    pass
-                
-            #means x is the first number in a number sequence
-            else: 
+            #converts the number_sequence to a number
+            if not number_seqeunce == '':
                 try:
-                    print('trying raised')
-                    to_preceders[last_word]
-                    print('passed')
-                    if curr == 2:
-                        print('curr is 2')
-                        last_num = -1
-                        last_word = ''
-                        aggregate = -1
-                        continue
-                    
-                except KeyError:
-                    print('not raised')
-                    print('last word: ', last_word)
-                    aggregate = curr
-            
-            last_num = curr
-            last_word = ''
-            
-        #enters except if x is not a num
-        except ValueError: 
-            if x == '[unk]':
-                print('UNK')
-                # continue
-            
-            #means last input sequence is a number, so convert add it to converted as is
-            if not aggregate == -1:
-                converted += ' ' + str(aggregate)
+                    result += ' ' + str(w2n.word_to_num(number_seqeunce))
+                except:
+                    print('error in w2n')
+                    print('number_seq: ', number_seqeunce)
+            try:
+                is_preceders[word]
+                is_preceded = True
+            except KeyError:
+                is_preceded = False
             
             try:
-                converted += ' ' + operator_to_symbol[x]
-                
-            except KeyError: 
-                #means the last aggregate is a number and the next char sequence is a variable
-                if last_num >= 0:
-                    converted += ' * ' + x
+                result += ' ' + operator_to_symbol[word]
+            except KeyError:
+                if not number_seqeunce == '':
+                    result += ' * ' + word
                 else:
-                    converted += ' ' + x
+                    result += ' ' + word
             
-            last_word = x          
-            aggregate = -1
-            last_num = -1 #reset as last_num is not a number
-
-    try:
-        if not aggregate == -1:
-            converted += ' ' + str(aggregate)
-    except:
-        converted += x
+            number_seqeunce = ''
+        print('result aggregate: ', result)
+        print('============================')
+    if not number_seqeunce == '':
+        print('-> number sequence: ', number_seqeunce)
+        result += ' ' + str(w2n.word_to_num(number_seqeunce))
     
-    return converted
-    # print('original:', result)
-    # print('new:', converted)
-    # print('------------>\n')
-
+    result = result.replace(' ', '')
+    return result
+            
+            
+    
 
 def get_voice_input():
     with sd.RawInputStream(samplerate=16000, blocksize=8000, dtype='int16', channels=1, callback=callback):
