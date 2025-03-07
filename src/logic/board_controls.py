@@ -82,7 +82,7 @@ class BoardFile(QWidget):
         options = QFileDialog.Options()
         file_path, _ = QFileDialog.getSaveFileName(
             self, "Save Board", os.path.join(save_folder, "untitled.json"),
-            "JSON Files (.json)", options=options
+            "All Files ()", options=options
         )
         
         self.board_data.update_date_modified()
@@ -99,7 +99,7 @@ class BoardFile(QWidget):
         options = QFileDialog.Options()
         file_path, _ = QFileDialog.getSaveFileName(
             self, "Save Board", os.path.join(save_folder, "untitled.json"),
-            "JSON Files (.json)", options=options
+            "All Files ()", options=options
         )
 
         if file_path:
