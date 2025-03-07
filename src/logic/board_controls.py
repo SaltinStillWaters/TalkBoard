@@ -1,3 +1,4 @@
+import copy
 import json
 import os
 from PyQt5.QtWidgets import QWidget, QSizePolicy, QVBoxLayout, QFileDialog
@@ -25,11 +26,8 @@ class BoardFile(QWidget):
         self.layout.setSpacing(5)
         self.setLayout(self.layout)
         
-        self.board_history = []
         self.board_data = BoardData()
-
-        # Undo/Redo Stacks
-        self.undo_stack = []  
+        self.undo_stack = [copy.deepcopy(self.board_data)]
         self.redo_stack = []  
         
 
@@ -52,26 +50,29 @@ class BoardFile(QWidget):
         # add the math_ent to the board_data
         self.board_data.math_ent_list.append(wrapper)
         self.board_data.math_ent_seq.append((self.board_data.get_math_ent_no()-1, 0))
+        self.board_data_changed()
         
         self.layout.addWidget(equation_label, stretch = 1, alignment=Qt.AlignmentFlag.AlignTop)
-        self.undo_stack.append(equation_label)
-        
 
     def undo(self):
         """ Undo the last added EquationLabel. """
-        if self.undo_stack:
-            label = self.undo_stack.pop()  
-            self.layout.removeWidget(label)
-            label.hide()
-            self.redo_stack.append(label)
+        if len(self.undo_stack) > 1:
+            self.redo_stack.append(self.undo_stack.pop())
+            self.board_data = copy.deepcopy(self.undo_stack[-1])
+            self.clear_board()
+            self.gen_board()
 
     def redo(self):
         """ Redo the last undone EquationLabel. """
         if self.redo_stack:
-            label = self.redo_stack.pop()  
-            self.layout.addWidget(label, stretch = 1, alignment=Qt.AlignmentFlag.AlignTop)
-            label.show()
-            self.undo_stack.append(label)
+            self.board_data = copy.deepcopy(self.redo_stack[-1])
+            self.undo_stack.append(self.redo_stack.pop())
+            self.clear_board()
+            self.gen_board()    
+    
+    def board_data_changed(self):
+        self.undo_stack.append(copy.deepcopy(self.board_data))
+        self.redo_stack = []
     
     def save_board(self, filename="board.json"):
         """ Saves the current board content to a JSON file. """
@@ -118,6 +119,9 @@ class BoardFile(QWidget):
         for i, j in self.board_data.math_ent_seq:
             snapshot = EquationSnapshot(self.board_data.math_ent_list[i], j, self)
             self.layout.addWidget(snapshot, stretch = 1, alignment=Qt.AlignmentFlag.AlignTop)
+    
+    def action_done(self):
+        self.undo_stack.append(copy.deepcopy(self.board_data))
     
     def get_content_as_qimage(self):
         image = QImage(self.size(), QImage.Format_ARGB32)

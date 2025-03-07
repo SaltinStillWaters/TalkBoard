@@ -1,9 +1,7 @@
 from PyQt5.QtGui import QFont
 from PyQt5.QtWidgets import QWidget, QLineEdit, QVBoxLayout, QSizePolicy
 from PyQt5.QtSvg import QSvgWidget
-from sympy import sympify, latex
 import matplotlib.pyplot as plt
-import matplotlib.font_manager
 import io
 import svgutils
 import os
@@ -13,8 +11,9 @@ from .expression import Expression
 from .math_ent_wrapper import MathEntWrapper
 
 class EquationSnapshot(QWidget):
-    def __init__(self, math_ent_wrapper : MathEntWrapper, index, parent = None):
+    def __init__(self, math_ent_wrapper : MathEntWrapper, index, parent):
         super().__init__(parent)
+        self.parent = parent
         self.__math_ent_wrapper = math_ent_wrapper
         self.__index = index
         
@@ -81,11 +80,16 @@ class EquationSnapshot(QWidget):
         text = self.__txte_equation.text()
         
         if MathEnt.is_eq(text):
-            self.__math_ent_wrapper.math_ent = Equation(text)
+            temp = Equation(text)
         elif MathEnt.is_expr(text):
-            self.__math_ent_wrapper.math_ent = Expression(text)
+            temp = Expression(text)
+        
+        if(str(self.__math_ent_wrapper.math_ent) != str(temp)):
+            self.__math_ent_wrapper.math_ent = temp
+            self.parent.board_data_changed()
         
         self.__txte_equation.setText(str(self.__math_ent_wrapper.math_ent))
         self.__render_latex()
         self.__svg_latex.show()
+        
         

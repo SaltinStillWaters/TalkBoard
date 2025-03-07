@@ -17,3 +17,6 @@ class MathEntWrapper:
         elif data["math_ent"]["type"] == "Expression":
             obj = MathEntWrapper(Expression.from_dict(data["math_ent"]))
         return obj
+    
+    def __str__(self):
+        return str(self.math_ent)
