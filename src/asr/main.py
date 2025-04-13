@@ -5,25 +5,9 @@ import json
 from vosk import KaldiRecognizer, Model
 from pathlib import Path
 from utils.text_utils import *
+from .initialize import *
 
-def initModel(model, samplerate=16000, is_verbose=False, grammar=None):
-    model_args = [model, samplerate]
-    if grammar:
-        model_args.append(grammar)
-    
-    rec = KaldiRecognizer(*model_args)    
-    rec.SetWords(False) #simplifies output to transcribed text only
-    q = queue.Queue()
-    
-    return rec, q
-
-
-ASR_DIR = Path(__file__).resolve().parent
-model = Model(str(ASR_DIR / 'models/en-us-0.22-lgraph'))
-
-grammar = read_file(str(ASR_DIR / 'vosk_grammar.txt'))
-rec, q = initModel(model, grammar=grammar)
-
+rec, q = init_VOSK(grammar_filename='vosk_grammar.txt')
 
 def callback(indata, frames, time, status):
     if status:
@@ -38,11 +22,17 @@ def get_voice_unli():
             data = q.get()
             if not is_start:
                 is_start = listen_for_start(data)
+                if is_start:
+                    # apparently this is needed for the 'start' audio to not be carried over 
+                    continue
             elif rec.AcceptWaveform(data):
                 res = rec.Result()
-                print(res)
+                res = json.loads(res).get('text', '').strip()
+                print(f'>: {res}')
                 rec.Reset()
-                is_start = False
+                
+                if res or not res == "[unk]":
+                    is_start = False
 
 def listen_for_start(data):
     if not rec.AcceptWaveform(data):
