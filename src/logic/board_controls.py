@@ -5,7 +5,7 @@ from PyQt5.QtWidgets import QWidget, QSizePolicy, QVBoxLayout, QFileDialog
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPainter, QColor, QFont, QImage
 from .equation_snapshot import EquationSnapshot
-from voice.voice_input import get_voice_input
+from asr.voice_input import get_voice_input
 from .math_ent import MathEnt
 from .equation import Equation
 from .expression import Expression
