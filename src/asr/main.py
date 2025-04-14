@@ -1,9 +1,7 @@
 import sounddevice as sd
-import queue
 import json
 
-from vosk import KaldiRecognizer, Model
-from pathlib import Path
+from config import *
 from utils.text_utils import *
 from .initialize import *
 
@@ -14,11 +12,33 @@ def callback(indata, frames, time, status):
         print(f'Audio status: {status}')
     q.put(bytes(indata))
 
+def asr_caller():
+    match voice_mode:
+        case Voice_Mode.ALWAYS_ON:
+            get_voice_unli()
+        case Voice_Mode.CLICK_TO_SPEAK:
+            get_voice()
+
+# Click to Speak
+def get_voice():
+    with sd.RawInputStream(samplerate=16000, blocksize=8000, dtype='int16', channels=1, callback=callback):
+        while True:
+            data = q.get()
+            if rec.AcceptWaveform(data):
+                res = rec.Result()
+                res = json.loads(res).get('text', '').strip()
+                print(f'> {res}')
+                rec.Reset()
+                
+                if res and not res == "[unk]":
+                    break
+
+# Always on
 def get_voice_unli():
     with sd.RawInputStream(samplerate=16000, blocksize=8000, dtype='int16', channels=1, callback=callback):
         is_start = False
         print('Say start to begin:')
-        while True:
+        while True and voice_mode == Voice_Mode.ALWAYS_ON:
             data = q.get()
             if not is_start:
                 is_start = listen_for_start(data)
@@ -28,20 +48,20 @@ def get_voice_unli():
             elif rec.AcceptWaveform(data):
                 res = rec.Result()
                 res = json.loads(res).get('text', '').strip()
-                print(f'>: {res}')
+                print(f'> {res}')
                 rec.Reset()
                 
-                if res or not res == "[unk]":
+                if res and not res == "[unk]":
                     is_start = False
 
 def listen_for_start(data):
     if not rec.AcceptWaveform(data):
         try:
+            print(f'waiting to start...')
+            
             res = rec.PartialResult()
             res = json.loads(res).get('partial', '').strip()
-
-            if res:
-                print(f'waiting to start...{res}')
+            
             if 'start' in res:
                 print('started!')
                 return True
@@ -51,5 +71,3 @@ def listen_for_start(data):
         finally:
             rec.Reset()
     return False
-                
-get_voice_unli()
