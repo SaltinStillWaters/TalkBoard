@@ -1,3 +1,8 @@
+"""
+    Encapsulates all initializations needed by the ASR.
+    Only init_VOSK() is needed to be called
+"""
+
 import queue
 import os
 import zipfile
@@ -8,16 +13,36 @@ from utils.text_utils import *
 from vosk import KaldiRecognizer, Model
 from pathlib import Path
 
-ASR_DIR = Path(__file__).resolve().parent
-DEST_DIR = ASR_DIR / "models"
+# Only allows init_VOSK() to be exported outside this module
+__all__ = ['init_VOSK']
 
-def download_model(model_name):
+# Output path for installed model
+_ASR_DIR = Path(__file__).resolve().parent
+_DEST_DIR = _ASR_DIR / "models"
+
+def init_VOSK(model_name='en-us-0.22-lgraph', samplerate=16000, is_verbose=False, grammar_filename=None):
+    try:
+        _download_model(model_name)
+        
+        MODEL_PATH = os.path.join(_DEST_DIR, model_name)
+        model = Model(MODEL_PATH)
+        
+        try:
+            grammar = read_file(str(_ASR_DIR / f'{grammar_filename}')) if grammar_filename else None
+        except FileNotFoundError:
+            raise Exception(f'❌ [Error] Cannot find file: {grammar_filename} for VOSK grammar')
+        return _load_model(model, samplerate, is_verbose, grammar)
+    except Exception as e:
+        print(e, '\nTerminating program...')
+        sys.exit(1)
+        
+def _download_model(model_name):
     print(f'⏳ [Dependency Check] Checking if VOSK model: {model_name} exists locally...')
     
-    ZIP_FILE = DEST_DIR / f"{model_name}.zip"
-    EXTRACTED_FOLDER = DEST_DIR / model_name
+    ZIP_FILE = _DEST_DIR / f"{model_name}.zip"
+    EXTRACTED_FOLDER = _DEST_DIR / model_name
     
-    os.makedirs(DEST_DIR, exist_ok=True)
+    os.makedirs(_DEST_DIR, exist_ok=True)
 
     if not os.path.exists(EXTRACTED_FOLDER):
         print('🔴 [Check Status] VOSK model does not exist locally')
@@ -37,18 +62,18 @@ def download_model(model_name):
 
         print('Extracting downloaded model...')
         with zipfile.ZipFile(ZIP_FILE, 'r') as zip_ref:
-            zip_ref.extractall(DEST_DIR)
+            zip_ref.extractall(_DEST_DIR)
         os.remove(ZIP_FILE)
         print('Model extracted')
         
         os.rename(
-            os.path.join(DEST_DIR, f"vosk-model-{model_name}"),
-            os.path.join(DEST_DIR, f"{model_name}")
+            os.path.join(_DEST_DIR, f"vosk-model-{model_name}"),
+            os.path.join(_DEST_DIR, f"{model_name}")
         )
     else:
         print('🟢 [Check Status] VOSK model exists locally')
         
-def load_model(model, samplerate, is_verbose, grammar):
+def _load_model(model, samplerate, is_verbose, grammar):
     model_args = [model, samplerate]
     if grammar:
         model_args.append(grammar)
@@ -58,19 +83,3 @@ def load_model(model, samplerate, is_verbose, grammar):
     q = queue.Queue()
     
     return rec, q
-
-def init_VOSK(model_name='en-us-0.22-lgraph', samplerate=16000, is_verbose=False, grammar_filename=None):
-    try:
-        download_model(model_name)
-        
-        MODEL_PATH = os.path.join(DEST_DIR, model_name)
-        model = Model(MODEL_PATH)
-        
-        try:
-            grammar = read_file(str(ASR_DIR / f'{grammar_filename}')) if grammar_filename else None
-        except FileNotFoundError:
-            raise Exception(f'❌ [Error] Cannot find file: {grammar_filename} for VOSK grammar')
-        return load_model(model, samplerate, is_verbose, grammar)
-    except Exception as e:
-        print(e, '\nTerminating program...')
-        sys.exit(1)
