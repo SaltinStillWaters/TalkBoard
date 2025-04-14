@@ -8,7 +8,8 @@ from utils.text_utils import *
 from vosk import KaldiRecognizer, Model
 from pathlib import Path
 
-DEST_DIR = Path("models")
+ASR_DIR = Path(__file__).resolve().parent
+DEST_DIR = ASR_DIR / "models"
 
 def download_model(model_name):
     print(f'⏳ [Dependency Check] Checking if VOSK model: {model_name} exists locally...')
@@ -64,7 +65,6 @@ def init_VOSK(model_name='en-us-0.22-lgraph', samplerate=16000, is_verbose=False
         
         MODEL_PATH = os.path.join(DEST_DIR, model_name)
         model = Model(MODEL_PATH)
-        ASR_DIR = Path(__file__).resolve().parent
         
         try:
             grammar = read_file(str(ASR_DIR / f'{grammar_filename}')) if grammar_filename else None
