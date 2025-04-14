@@ -5,23 +5,32 @@ from config import *
 from utils.text_utils import *
 from .initialize import *
 
+# Only allows asr_caller() to be exported outside this module
+__all__ = ['asr_caller']
+
+# To be moved to global initializer once ready
 rec, q = init_VOSK(grammar_filename='vosk_grammar.txt')
 
-def callback(indata, frames, time, status):
+def asr_caller():
+    """
+        Call this every time the voice input method is changed,
+        or if the Click-to-Speak button was press.
+    """
+    match voice_mode:
+        case Voice_Mode.ALWAYS_ON:
+            _get_voice_unli()
+        case Voice_Mode.CLICK_TO_SPEAK:
+            _get_voice()
+            
+            
+def _callback(indata, frames, time, status):
     if status:
         print(f'Audio status: {status}')
     q.put(bytes(indata))
 
-def asr_caller():
-    match voice_mode:
-        case Voice_Mode.ALWAYS_ON:
-            get_voice_unli()
-        case Voice_Mode.CLICK_TO_SPEAK:
-            get_voice()
-
 # Click to Speak
-def get_voice():
-    with sd.RawInputStream(samplerate=16000, blocksize=8000, dtype='int16', channels=1, callback=callback):
+def _get_voice():
+    with sd.RawInputStream(samplerate=16000, blocksize=8000, dtype='int16', channels=1, callback=_callback):
         while True:
             data = q.get()
             if rec.AcceptWaveform(data):
@@ -34,8 +43,8 @@ def get_voice():
                     break
 
 # Always on
-def get_voice_unli():
-    with sd.RawInputStream(samplerate=16000, blocksize=8000, dtype='int16', channels=1, callback=callback):
+def _get_voice_unli():
+    with sd.RawInputStream(samplerate=16000, blocksize=8000, dtype='int16', channels=1, callback=_callback):
         is_start = False
         print('Say start to begin:')
         while True and voice_mode == Voice_Mode.ALWAYS_ON:
