@@ -1,0 +1,59 @@
+/*
+    -------------------------------------
+    BOARD INSTANCE STYLING
+    -------------------------------------
+*/
+
+QWidget[widget_class = "wid_board_instance"] {
+    border: 1px solid black;
+    border-radius: 10px;
+}
+
+QLabel#lbl_board_title {
+    font-size: 20px;
+    font-style: bold;
+    color: #00712d;
+}
+
+QLabel#lbl_date_created {
+    font-size: 12px;
+}
+
+QLabel#lbl_date_modified {
+    font-size: 12px;
+}
+
+/*
+    -------------------------------------
+    KEBAB MENU STYLING
+    -------------------------------------
+*/
+
+QPushButton#btn_board_instance_settings {
+    background-color: transparent;
+}
+
+QPushButton::menu-indicator { 
+    image: none; 
+}
+
+QPushButton#btn_board_instance_settings:hover {
+    background-color: #D5ED9F;
+}
+
+QMenu {
+    background-color: #ffffff;
+    border: 1px solid #ccc;
+    padding: 5px;
+}
+
+QMenu::item {
+    padding: 5px 20px;
+    background-color: transparent;
+}
+
+QMenu::item:selected {
+    background-color: #00712d;
+    color: white;
+    border-radius: 5px;
+}

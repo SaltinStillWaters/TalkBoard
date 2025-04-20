@@ -1,31 +1,103 @@
 {
-    "date_created": "2025-03-06",
-    "date_modified": "2025-03-06",
+    "date_created": "2025-03-07",
+    "date_modified": "2025-03-07",
     "math_ent_list": [
         {
             "math_ent": {
-                "type": "Equation",
-                "current_eq": "2*x**3 + 3*x/2 + 4 = 2",
+                "type": "Expression",
+                "current_eq": "x + 1",
                 "history": [
-                    "2*x**3 + 3*x/2 + 4 = 2"
+                    "x + 1"
                 ]
             }
         },
         {
             "math_ent": {
                 "type": "Equation",
-                "current_eq": "2*x**3 + 3*x/2 + 4 = 2",
+                "current_eq": "1 - x = 0",
                 "history": [
-                    "2*x**3 + 3*x/2 + 4 = 2"
+                    "1 - x = 0"
+                ]
+            }
+        },
+        {
+            "math_ent": {
+                "type": "Expression",
+                "current_eq": "-x - y + 0",
+                "history": [
+                    "-x - y + 0"
+                ]
+            }
+        },
+        {
+            "math_ent": {
+                "type": "Expression",
+                "current_eq": "3 + 4 + 5",
+                "history": [
+                    "3 + 4 + 5"
                 ]
             }
         },
         {
             "math_ent": {
                 "type": "Equation",
-                "current_eq": "2*x**3 + 3*x/2 + 4 = 2",
+                "current_eq": "x = 3 + 4 + 7",
                 "history": [
-                    "2*x**3 + 3*x/2 + 4 = 2"
+                    "x = 3 + 4 + 7"
+                ]
+            }
+        },
+        {
+            "math_ent": {
+                "type": "Expression",
+                "current_eq": "5*x",
+                "history": [
+                    "5*x"
+                ]
+            }
+        },
+        {
+            "math_ent": {
+                "type": "Expression",
+                "current_eq": "4 + 30",
+                "history": [
+                    "4 + 30"
+                ]
+            }
+        },
+        {
+            "math_ent": {
+                "type": "Expression",
+                "current_eq": "3 + 4",
+                "history": [
+                    "3 + 4"
+                ]
+            }
+        },
+        {
+            "math_ent": {
+                "type": "Equation",
+                "current_eq": "5 = 4*x",
+                "history": [
+                    "5 = 4*x"
+                ]
+            }
+        },
+        {
+            "math_ent": {
+                "type": "Expression",
+                "current_eq": "-4*x + y - 5",
+                "history": [
+                    "-4*x + y - 5"
+                ]
+            }
+        },
+        {
+            "math_ent": {
+                "type": "Expression",
+                "current_eq": "8*x - y",
+                "history": [
+                    "8*x - y"
                 ]
             }
         }
@@ -41,6 +113,38 @@
         ],
         [
             2,
+            0
+        ],
+        [
+            3,
+            0
+        ],
+        [
+            4,
+            0
+        ],
+        [
+            5,
+            0
+        ],
+        [
+            6,
+            0
+        ],
+        [
+            7,
+            0
+        ],
+        [
+            8,
+            0
+        ],
+        [
+            9,
+            0
+        ],
+        [
+            10,
             0
         ]
     ]

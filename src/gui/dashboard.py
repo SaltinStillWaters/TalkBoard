@@ -1,8 +1,10 @@
-from PyQt5.QtWidgets import QMainWindow, QFrame, QWidget, QLabel, QLineEdit, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy, QMenuBar, QStatusBar 
+from PyQt5.QtWidgets import QMainWindow, QFrame, QWidget, QLabel, QLineEdit, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy, QMenuBar, QStatusBar, QScrollArea 
 from PyQt5.QtCore import Qt
 from res import get_icon, get_pixmap, set_iconSize
 from gui.styles import load_stylesheet, add_frameShadow
 from gui.board import UI_BoardWindow
+from gui.windows.widgets import UI_BoardInstance, FlowLayout
+from logic import read_json_files_from
 
 class UI_DashboardWindow(QMainWindow):
     def __init__(self):
@@ -13,7 +15,8 @@ class UI_DashboardWindow(QMainWindow):
         # Applying Styles
         gen_stylesheet = load_stylesheet("general.qss")             # Loads the style sheets
         spec_stylesheet = load_stylesheet("mainWin.qss")          # Loads the style sheets
-        self.setStyleSheet(gen_stylesheet + "\n" + spec_stylesheet) # Loads the styles
+        board_stylesheet = load_stylesheet("board_instance.qss")            # Loads the style sheets
+        self.setStyleSheet(gen_stylesheet + "\n" + spec_stylesheet + "\n" + board_stylesheet) # Loads the styles
 
         # For setting up the layouts and elements of the window.
         self.setup_ui()
@@ -41,14 +44,14 @@ class UI_DashboardWindow(QMainWindow):
         self.central_widget.setLayout(self.main_layout)
         self.setCentralWidget(self.central_widget)
 
-        # Menu Bar & Status Bar
-        self.menubar = QMenuBar(self)
-        self.menubar.setObjectName("menubar")
-        self.setMenuBar(self.menubar)
+        # # Menu Bar & Status Bar
+        # self.menubar = QMenuBar(self)
+        # self.menubar.setObjectName("menubar")
+        # self.setMenuBar(self.menubar)
 
-        self.statusbar = QStatusBar(self)
-        self.statusbar.setObjectName("statusbar")
-        self.setStatusBar(self.statusbar)
+        # self.statusbar = QStatusBar(self)
+        # self.statusbar.setObjectName("statusbar")
+        # self.setStatusBar(self.statusbar)
 
     def show_navbar(self):
         # For the Nav Bar section
@@ -162,7 +165,6 @@ class UI_DashboardWindow(QMainWindow):
         self.lyt_navbar.addWidget(self.nav_buttons)
         self.frm_nav.setLayout(self.lyt_navbar)
 
-
     def show_header(self):
         # For the Header Section (Name of the window)
         self.frm_header = QFrame(self.central_widget)
@@ -208,139 +210,88 @@ class UI_DashboardWindow(QMainWindow):
         self.frm_header.setLayout(self.lyt_header)
 
     def show_dashboard(self):
-        # Dashboard Section
         self.frm_dashboard = QFrame(self.central_widget)
         self.frm_dashboard.setObjectName("frm_body")
-        self.frm_dashboard.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)   
+        self.frm_dashboard.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
 
-        # Main Layout for Dashboard
-        self.lyt_dashboard = QVBoxLayout(self.frm_dashboard)
-        self.lyt_dashboard.setContentsMargins(10, 10, 10, 10)  # Add margins
-        self.lyt_dashboard.setSpacing(0)
+        # Main layout
+        self.main_dash_layout = QVBoxLayout(self.frm_dashboard)
+        self.main_dash_layout.setContentsMargins(50, 0, 50, 20)
+        self.main_dash_layout.setSpacing(0)
 
-        # Create new board button
+        # Use FlowLayout for responsiveness
+        self.lyt_dashboard = FlowLayout(margin=0, spacing=20)
+
+        # Widget that holds the layout
+        self.board_instance_holder = QWidget()
+        self.board_instance_holder.setObjectName("board_instance_holder")
+        self.board_instance_holder.setSizePolicy(QSizePolicy.MinimumExpanding, QSizePolicy.Preferred)
+        self.board_instance_holder.setLayout(self.lyt_dashboard)
+
+        # Scroll area to hold the board holder
+        self.scroll_area = QScrollArea()
+        self.scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)  # Enable vertical scrolling
+        self.scroll_area.setWidgetResizable(True)
+        self.scroll_area.setWidget(self.board_instance_holder)
+
+        self.main_dash_layout.addWidget(self.scroll_area)
+        self.frm_dashboard.setLayout(self.main_dash_layout)
+
+        # Add the dashboard frame to the main layout
+        self.main_layout.addWidget(self.frm_dashboard, 1)
+
+        # Add board widgets
+        self.add_boards()
+
+        self.board_instance_holder.updateGeometry()
+        self.board_instance_holder.adjustSize()
+        self.scroll_area.viewport().update()
+
+        # Floating create board button
         self.btn_create_board = QPushButton(self.frm_dashboard)
         self.btn_create_board.setObjectName("btn_create_board")
         self.btn_create_board.setIcon(get_icon("create.png"))
         self.btn_create_board.setIconSize(set_iconSize(60, 60))
+        self.btn_create_board.setFixedSize(80, 80)
+        self.btn_create_board.setGraphicsEffect(add_frameShadow(15, 0, 0, 0, 0, 0, 200))
+        self.btn_create_board.raise_()
 
-        # Create a Horizontal Layout to Align the Button to the Right
-        self.lyt_button = QHBoxLayout()
-        self.lyt_button.addStretch()  # Push button to the right
-        self.lyt_button.addWidget(self.btn_create_board)
+        # Initial position
+        self.position_create_button()
 
-        self.add_boards()
-
-        # Add Spacer to Push Button to Bottom
-        self.lyt_dashboard.addStretch()
-        self.lyt_dashboard.addLayout(self.lyt_button)
-
-        
-
-        self.frm_dashboard.setLayout(self.lyt_dashboard)
+        # Reposition on resize
+        self.frm_dashboard.installEventFilter(self)
+        self.scroll_area.viewport().installEventFilter(self)
+        self.board_instance_holder.updateGeometry()
+        self.adjust_holder_height()
 
     def add_boards(self):
-        self.create_board_instance()
-        self.lyt_dashboard.setContentsMargins(50, 20, 50, 30)
-        self.lyt_dashboard.addWidget(self.wid_board_instance)
+        result = read_json_files_from('saved_files')
+        cnt = 1
+        for item in result:
+            board = UI_BoardInstance('dashboard', item, f'board {cnt}')
+            board.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)  # Allow horizontal expansion
+            self.lyt_dashboard.addWidget(board)
+            
+            cnt = cnt + 1
 
-    def create_board_instance(self):
-        board_title = "Untitled Board"
-        self.wid_board_instance = QWidget(self)
-        # self.wid_board_instance.setGeometry(70, 180, 200, 300)
-        self.wid_board_instance.setObjectName("wid_board_instance")
-        self.wid_board_instance.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
-            # Adds a shadow for depth effect
-        self.wid_board_instance.setGraphicsEffect(add_frameShadow(15, 0, 0, 0, 113, 45, 100))
-        self.wid_board_instance.setCursor(Qt.PointingHandCursor)  # Change cursor to indicate clickability
+    def eventFilter(self, source, event):
+        if source == self.frm_dashboard and event.type() == event.Resize:
+            self.position_create_button()
+        elif source == self.scroll_area.viewport() and event.type() == event.Resize:
+            self.adjust_holder_height()
+        return super().eventFilter(source, event)
 
-        self.lyt_board_instance = QVBoxLayout(self.wid_board_instance)
-        self.lyt_board_instance.setContentsMargins(10, 10, 10, 10)  # Prevents layout overlap
-        self.lyt_board_instance.setSpacing(5)
+    def position_create_button(self):
+        # Safely calculate button position
+        margin = 50
+        x = self.frm_dashboard.width() - self.btn_create_board.width() - margin - 25
+        y = self.frm_dashboard.height() - self.btn_create_board.height() - margin
+        self.btn_create_board.move(x, y)
 
-        # --------------------------------------------------------------------------------------
-        # Board Image
-        self.brd_image = QLabel(self.wid_board_instance)
-        self.brd_image.setObjectName("brd_image")
-        self.brd_image.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
-        self.brd_image.setFixedHeight(155)
-        self.brd_image.setPixmap(get_pixmap("board.png").scaled(50, 50, Qt.KeepAspectRatio, Qt.SmoothTransformation))
-        self.brd_image.setAlignment(Qt.AlignCenter)  # Center the image
-        
-        # Horizontal Line Below Board IMage
-        self.line_separator = QFrame(self.wid_board_instance)
-        self.line_separator.setObjectName("hdr_line_separator")
-        self.line_separator.setFixedHeight(2)  # Thickness of the line
-        
-        # --------------------------------------------------------------------------------------
-        # Board Details Frame
-        self.frm_board_deets = QFrame(self.wid_board_instance)
-        self.frm_board_deets.setObjectName("frm_board_deets")
-        self.frm_board_deets.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
-
-        self.lyt_board_deets = QVBoxLayout(self.frm_board_deets)
-        self.lyt_board_deets.setContentsMargins(5, 5, 5, 5)
-        self.lyt_board_deets.setSpacing(10)
-
-        # --------------------------------------------------------------------------------------
-        # Board Title Frame
-        self.frm_board_title = QFrame(self.frm_board_deets)
-        self.frm_board_title.setObjectName("frm_board_title")
-        self.frm_board_title.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)
-
-        self.lyt_board_title = QHBoxLayout(self.frm_board_title)
-        self.lyt_board_title.setContentsMargins(0, 0, 0, 0)
-        self.lyt_board_title.setSpacing(10)
-
-        # Board Title
-        self.lbl_board_title = QLabel(self.frm_board_title)
-        self.lbl_board_title.setObjectName("lbl_board_title")
-        self.lbl_board_title.setText(board_title)
-            # Allow QLabel to wrap text
-        self.lbl_board_title.setWordWrap(True)  
-            # Ensure it expands horizontally but wraps its height
-        self.lbl_board_title.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)  
-        self.lbl_board_title.adjustSize()  # Adjust to content
-
-        # Board Settings Button
-        self.btn_board_instance_settings = QPushButton(self.frm_board_title)
-        self.btn_board_instance_settings.setObjectName("btn_board_instance_settings")
-        self.btn_board_instance_settings.setIcon(get_icon("more.png"))
-        self.btn_board_instance_settings.setIconSize(set_iconSize(15, 15))
-        self.btn_board_instance_settings.setFixedSize(30, 30)  # Set a fixed size for the button
-
-        # --------------------------------------------------------------------------------------
-        # Board Dates Frame
-        self.frm_board_dates = QFrame(self.frm_board_deets)
-        self.frm_board_dates.setObjectName("frm_board_dates")
-        self.frm_board_dates.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-
-        self.lyt_board_dates = QVBoxLayout(self.frm_board_dates)
-        self.lyt_board_dates.setContentsMargins(0, 0, 0, 0)
-        self.lyt_board_dates.setSpacing(5)
-
-        self.lbl_date_created = QLabel(self.frm_board_dates)
-        self.lbl_date_created.setObjectName("lbl_date_created")
-        self.lbl_date_created.setText("DATE CREATED: ")
-
-        self.lbl_date_modified = QLabel(self.frm_board_dates)
-        self.lbl_date_modified.setObjectName("lbl_date_modified")
-        self.lbl_date_modified.setText("DATE MODIFIED: ")
-
-        # --------------------------------------------------------------------------------------
-        # Add Widgets to Layouts
-        self.lyt_board_title.addWidget(self.lbl_board_title)
-        self.lyt_board_title.addWidget(self.btn_board_instance_settings)
-        self.frm_board_title.setLayout(self.lyt_board_title)
-
-        self.lyt_board_dates.addWidget(self.lbl_date_created)
-        self.lyt_board_dates.addWidget(self.lbl_date_modified)
-        self.frm_board_dates.setLayout(self.lyt_board_dates)
-
-        self.lyt_board_deets.addWidget(self.frm_board_title)
-        self.lyt_board_deets.addWidget(self.frm_board_dates)
-        self.frm_board_deets.setLayout(self.lyt_board_deets)
-
-        self.lyt_board_instance.addWidget(self.brd_image)
-        self.lyt_board_instance.addWidget(self.line_separator)
-        self.lyt_board_instance.addWidget(self.frm_board_deets)
+    def adjust_holder_height(self):
+        width = self.scroll_area.viewport().width()
+        height = self.lyt_dashboard.heightForWidth(width)
+        self.board_instance_holder.setMinimumHeight(height)
+        self.board_instance_holder.setMaximumHeight(height)

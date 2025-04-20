@@ -3,16 +3,17 @@ from PyQt5 import QtCore, QtGui, QtWidgets
 from PyQt5.QtWidgets import QWidget, QFrame, QLabel, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy, QScrollArea
 from res import get_icon, set_iconSize
 from gui.styles import load_stylesheet, add_frameShadow
-from logic import BoardFile, mic_event, undo_event, redo_event, save_event, export_event, zoom_in_event, zoom_out_event
+from logic import BoardFile, mic_event, undo_event, redo_event, save_event, export_event, zoom_in_event, zoom_out_event, load_event
 
 class UI_BoardWindow(QWidget):
     # Accept window_manager and a parameter for window title
     # If window title is not supplied, then default will be untitle board.
-    def __init__(self, window_manager, board_title = "Untitled Board"): 
+    def __init__(self, window_manager, json_file = "", board_title = "Untitled Board"): 
         super().__init__()
         self.board_title = board_title
         self.setWindowTitle("TalkBoard - " + board_title)
         self.window_manager = window_manager  # Store reference to Main Window Manager
+
 
         # Applying Styles
         gen_stylesheet = load_stylesheet("general.qss")             # Loads the style sheets
@@ -21,6 +22,10 @@ class UI_BoardWindow(QWidget):
 
         # For setting up the layouts and elements of the window.
         self.setup_ui()
+
+        # Load board if JSON file is "untitled.json"
+        if json_file != "":
+            load_event(self.board_file, json_file)
 
     def setup_ui(self):
         self.central_widget = self

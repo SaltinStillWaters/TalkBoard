@@ -6,13 +6,14 @@ from res import get_icon, load_fonts
 from gui.dashboard import UI_DashboardWindow
 from gui.board import UI_BoardWindow
 from gui.trashbin import UI_TrashWindow
+from logic import read_json_files_from
 
 class WindowManager(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("TalkBoard")
         self.setGeometry(100, 100, 1150, 750)   # Sets the window size and positon when restored to a specific size
-        self.setMinimumWidth(900)  # Minimum width
+        self.setMinimumWidth(1100)  # Minimum width
         self.setMinimumHeight(650)  # Minimum height
 
         # Initialization of QStackedWidget to allow smooth window switching
@@ -26,7 +27,7 @@ class WindowManager(QMainWindow):
         # Event Handler - Clicked
         self.dashboard_window.btn_create_board.clicked.connect(self.create_new_board)  # Connect button to switch
         self.dashboard_window.btn_trash_bin.clicked.connect(self.show_trashbin)  # Connect button to switch
-        self.dashboard_window.wid_board_instance.mousePressEvent = self.on_board_click
+        #self.dashboard_window.wid_board_instance.mousePressEvent = self.on_board_click
 
         # Adding widgets to the qstackwidget
         self.stack_widget.addWidget(self.dashboard_window)
@@ -41,7 +42,7 @@ class WindowManager(QMainWindow):
     def create_new_board(self):
         # When the "+" button is clicked in the dashboard window...
         # Creates a new board window and add them to the stack window.
-        board_window = UI_BoardWindow(self)  # Pass the manager for navigation
+        board_window = UI_BoardWindow(self, "untitled.json")  # Pass the manager for navigation
         self.stack_widget.addWidget(board_window)
         self.stack_widget.setCurrentWidget(board_window)
 
@@ -58,8 +59,6 @@ class WindowManager(QMainWindow):
     def on_board_click(self, event):
         if event.button() == Qt.LeftButton:  # Check if the left mouse button was clicked
             self.create_new_board()
-
-    
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
