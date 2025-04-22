@@ -4,12 +4,11 @@ from gui.styles import load_stylesheet, add_frameShadow
 from res import get_icon, set_iconSize, get_pixmap
 
 class UI_BoardInstance(QWidget):
-    def __init__(self, section, json_file, board_name):
+    def __init__(self, section, json_file):
         super().__init__()
         self.section = section
         self.json_filename = json_file['filename']
         self.json_contents = json_file['content']
-        self.board_name = board_name
         self.setMinimumSize(300, 300)
         self.setMaximumWidth(400)  # Optional limit to prevent ultra wide boards
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -89,26 +88,26 @@ class UI_BoardInstance(QWidget):
         menu = QMenu(btn_board_instance_settings)
 
         # Add actions to the menu
-        if (self.section == 'dashboard'):
+        if (self.section == 'Dashboard'):
             action_edit = QAction("Rename", btn_board_instance_settings)
             action_delete = QAction("Move to Trashbin", btn_board_instance_settings)
-        elif (self.section == 'trashbin'):
+        elif (self.section == 'Trashbin'):
             action_restore = QAction("Restore", btn_board_instance_settings)
             action_delete = QAction("Delete Permanently", btn_board_instance_settings)
 
         # Connect actions to methods (example)
-        if (self.section == 'dashboard'):
+        if (self.section == 'Dashboard'):
             action_edit.triggered.connect(lambda: print("Edit clicked"))
             action_delete.triggered.connect(lambda: print("Delete clicked"))
-        elif (self.section == 'trashbin'):
+        elif (self.section == 'Trashbin'):
             action_restore.triggered.connect(lambda: print("Board restored"))
             action_delete.triggered.connect(lambda: print("Delete clicked"))
     
         # Add actions to the menu
-        if (self.section == 'dashboard'):
+        if (self.section == 'Dashboard'):
             menu.addAction(action_edit)
             menu.addAction(action_delete)
-        elif (self.section == 'trashbin'):
+        elif (self.section == 'Trashbin'):
             menu.addAction(action_restore)
             menu.addAction(action_delete)
 

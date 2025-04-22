@@ -1,7 +1,9 @@
-from PyQt5.QtWidgets import QWidget, QFrame, QLabel, QLineEdit, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy
+from PyQt5.QtWidgets import QWidget, QFrame, QLabel, QLineEdit, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy, QScrollArea
 from PyQt5.QtCore import Qt, QRect
 from res import get_icon, get_pixmap, set_iconSize
 from gui.styles import load_stylesheet, add_frameShadow
+from gui.windows.widgets import UI_BoardInstance, FlowLayout
+from logic import read_json_files_from
 
 class UI_TrashWindow(QWidget):
     def __init__(self, window_manager):  # Accept window_manager
@@ -205,7 +207,7 @@ class UI_TrashWindow(QWidget):
         self.lyt_hdr_content.addWidget(self.btn_back)
         self.lyt_hdr_content.addWidget(self.lbl_trashbin)
         self.lyt_hdr_content.addWidget(self.btn_restore)
-        self.lyt_hdr_content.addWidget(self.btn_delete)
+        self.lyt_hdr_content.addWidget(self.btn_delete) 
 
         # Horizontal Line Below Header
         self.line_separator = QFrame(self.frm_header)
@@ -230,7 +232,52 @@ class UI_TrashWindow(QWidget):
         self.lyt_trashbin.setContentsMargins(10, 10, 10, 10)  # Add margins
         self.lyt_trashbin.setSpacing(0)
 
-        # self.add_boards()
+        # Use FlowLayout for responsiveness
+        self.lyt_board_holder = FlowLayout(margin=0, spacing=20)
+
+        # Widget that holds the layout
+        self.board_instance_holder = QWidget()
+        self.board_instance_holder.setObjectName("board_instance_holder")
+        self.board_instance_holder.setSizePolicy(QSizePolicy.MinimumExpanding, QSizePolicy.Preferred)
+        self.board_instance_holder.setLayout(self.lyt_board_holder)
+
+        # Scroll area to hold the board holder
+        self.scroll_area = QScrollArea()
+        self.scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)  # Enable vertical scrolling
+        self.scroll_area.setWidgetResizable(True)
+        self.scroll_area.setWidget(self.board_instance_holder)
+
+        self.lyt_board_holder.addWidget(self.scroll_area)
+        self.frm_trashbin.setLayout(self.lyt_trashbin)
+
+        # Add the dashboard frame to the main layout
+        self.main_layout.addWidget(self.frm_trashbin, 1)
+
+        # Add board widgets
+        self.add_boards()
+
+        self.board_instance_holder.updateGeometry()
+        self.board_instance_holder.adjustSize()
+        self.scroll_area.viewport().update()
 
         # Sets the layout for the Trash Bin Section
-        self.frm_trashbin.setLayout(self.lyt_trashbin)
+        self.scroll_area.viewport().installEventFilter(self)
+        self.board_instance_holder.updateGeometry()
+        self.adjust_holder_height()
+
+    def add_boards(self):
+        result = read_json_files_from('deleted_files')
+        cnt = 1
+        for item in result:
+            board = UI_BoardInstance('trashbin', item, f'board {cnt}')
+            board.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)  # Allow horizontal expansion
+            self.lyt_dashboard.addWidget(board)
+            
+            cnt = cnt + 1
+
+    def adjust_holder_height(self):
+        width = self.scroll_area.viewport().width()
+        height = self.lyt_dashboard.heightForWidth(width)
+        self.board_instance_holder.setMinimumHeight(height)
+        self.board_instance_holder.setMaximumHeight(height)
