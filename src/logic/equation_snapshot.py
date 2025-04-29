@@ -1,21 +1,23 @@
 from PyQt5.QtGui import QFont
-from PyQt5.QtWidgets import QWidget, QLineEdit, QVBoxLayout, QSizePolicy
+from PyQt5.QtWidgets import QWidget, QLineEdit, QVBoxLayout, QSizePolicy, QHBoxLayout, QFrame
 from PyQt5.QtSvg import QSvgWidget
 import matplotlib.pyplot as plt
 import io
 import svgutils
 import os
+from PyQt5.QtCore import Qt
 from .math_ent import MathEnt
 from .equation import Equation
 from .expression import Expression
 from .math_ent_wrapper import MathEntWrapper
 
 class EquationSnapshot(QWidget):
-    def __init__(self, math_ent_wrapper : MathEntWrapper, index, parent):
+    def __init__(self, math_ent_wrapper : MathEntWrapper, index, parent, color, ent_list_index, is_init = False):
         super().__init__(parent)
         self.parent = parent
         self.__math_ent_wrapper = math_ent_wrapper
         self.__index = index
+        self.__ent_list_index = ent_list_index
         
         self.__svg_latex = QSvgWidget(self)
         self.__svg_latex.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
@@ -31,17 +33,30 @@ class EquationSnapshot(QWidget):
         
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
 
-        layout = QVBoxLayout(self)
+        hlayout = QHBoxLayout(self)
+        hlayout.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        
+        color_rect = QFrame()
+        color_rect.setFixedWidth(15)
+        color_rect.setStyleSheet(f"background-color: rgb({color[0]}, {color[1]}, {color[2]});")
+        hlayout.addWidget(color_rect, stretch=0)
+        
+        layout = QVBoxLayout()
         layout.addWidget(self.__svg_latex, stretch=0)
         layout.addWidget(self.__txte_equation, stretch=1)
-        self.setLayout(layout)
+        
+        hlayout.addLayout(layout, stretch=1)
+        
+        self.setLayout(hlayout)
         
         self.__render_latex()
         
-        self.__svg_latex.mousePressEvent = self.enter_edit_mode
-        self.__txte_equation.focusOutEvent = self.exit_edit_mode
+        if is_init:
+            self.__svg_latex.mousePressEvent = self.enter_edit_mode
+            self.__txte_equation.focusOutEvent = self.exit_edit_mode
         
     def __render_latex(self):
+        plt.rcParams['text.usetex'] = True
         plt.rcParams.update({
             "mathtext.fontset": 'stix',
         })
@@ -84,11 +99,13 @@ class EquationSnapshot(QWidget):
         elif MathEnt.is_expr(text):
             temp = Expression(text)
         
-        if(str(self.__math_ent_wrapper.math_ent) != str(temp)):
+        if(str(self.__math_ent_wrapper.math_ent.get_text_hist(self.__index)) != str(temp)):
             self.__math_ent_wrapper.math_ent = temp
-            self.parent.board_data_changed()
+            self.__txte_equation.setText(str(self.__math_ent_wrapper.math_ent.get_text_hist(self.__index)))
+            self.parent.board_data_changed(modif=True, index=self.__ent_list_index)
+            self.parent.clear_board()
+            self.parent.gen_board()
         
-        self.__txte_equation.setText(str(self.__math_ent_wrapper.math_ent))
         self.__render_latex()
         self.__svg_latex.show()
         
