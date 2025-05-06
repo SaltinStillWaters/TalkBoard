@@ -5,7 +5,7 @@ from PyQt5.QtWidgets import QWidget, QSizePolicy, QVBoxLayout, QFileDialog
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPainter, QColor, QFont, QImage
 from .equation_snapshot import EquationSnapshot
-from asr.voice_input import get_voice_input
+from asr.caller import *
 from .math_ent import MathEnt
 from .equation import Equation
 from .expression import Expression
@@ -137,7 +137,7 @@ class BoardFile(QWidget):
 
 # Control functions
 def mic_event(board):
-    input = get_voice_input()
+    input = asr_caller()
     print('input: ', input)
     try:
         board.add_math_ent(input)

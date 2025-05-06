@@ -1,4 +1,6 @@
 """
+**You do not to call any function. All inits are done elsewhere**
+
     Encapsulates all initializations needed by the ASR.
     Only `init_VOSK()` is intended for use outside this module.
 """
@@ -89,7 +91,7 @@ def _download_model(model_name):
         except KeyError:
             raise Exception(f'❌ [Error] VOSK model: {model_name} does not exist')
 
-        gdown.download(f"https://drive.google.com/uc?id={file_id}", ZIP_FILE, quiet=False)
+        gdown.download(f"https://drive.google.com/uc?id={file_id}", str(ZIP_FILE), quiet=False)
 
         print('Extracting downloaded model...')
         with zipfile.ZipFile(ZIP_FILE, 'r') as zip_ref:

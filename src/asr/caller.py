@@ -3,13 +3,12 @@ import json
 
 from config import *
 from utils.text_utils import *
-from .initialize import *
+from initializer import ASR_REC, ASR_QUEUE
 
 # Only allows asr_caller() to be exported outside this module
 __all__ = ['asr_caller']
 
-# To be moved to global initializer once ready
-rec, q = init_VOSK(grammar_filename='vosk_grammar.txt')
+rec, q = ASR_REC, ASR_QUEUE
 
 def asr_caller():
     """
@@ -21,7 +20,8 @@ def asr_caller():
             _get_voice_unli()
         case Voice_Mode.CLICK_TO_SPEAK:
             _get_voice()
-            
+        case Voice_Mode.HOLD:
+            _get_voice_hold()
             
 def _callback(indata, frames, time, status):
     if status:
@@ -41,7 +41,23 @@ def _get_voice():
                 
                 if res and not res == "[unk]":
                     break
+        return res
 
+# Hold
+def _get_voice_hold(end_listener=None):
+    with sd.RawInputStream(samplerate=16000, blocksize=8000, dtype='int16', channels=1, callback=_callback):
+        while True:
+            if end_listener and not end_listener():
+                break
+            
+            data = q.get()
+            rec.AcceptWaveform(data)
+            
+        res = json.loads(rec.FinalResult()).get("text", "").strip()
+        print(f"> {res}")
+        rec.Reset()
+        return res
+                
 # Always on
 def _get_voice_unli():
     with sd.RawInputStream(samplerate=16000, blocksize=8000, dtype='int16', channels=1, callback=_callback):
@@ -62,6 +78,7 @@ def _get_voice_unli():
                 
                 if res and not res == "[unk]":
                     is_start = False
+                    #add way to return val here
 
 def listen_for_start(data):
     if not rec.AcceptWaveform(data):
