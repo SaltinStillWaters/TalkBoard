@@ -1,0 +1,74 @@
+import os
+import json
+import shutil
+from PyQt5.QtWidgets import QMessageBox
+
+def read_json_files_from(folder_name):
+    # Build the path relative to the working directory
+    target_folder = os.path.join("boards", folder_name)
+
+    json_data_list = []
+
+    if not os.path.exists(target_folder):
+        raise FileNotFoundError(f"The folder '{folder_name}' does not exist at {target_folder}.")
+
+    for file in os.listdir(target_folder):
+        if file.endswith('.json'):
+            # Get the filename without the extension
+            filename_without_extension = os.path.splitext(file)[0]
+            
+            full_file_path = os.path.join(target_folder, file)
+            with open(full_file_path, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+                json_data_list.append({
+                    'filename': filename_without_extension,  # Store the filename without the extension
+                    'content': data
+                })
+
+    return json_data_list
+
+def change_board_name(folder_name, filename, new_name):
+    json_file_path = os.path.join("boards", folder_name, f"{filename}.json")
+
+    if not os.path.exists(json_file_path):
+        # Create a new file or handle the error appropriately
+        print(f"File not found: {json_file_path}")
+        return  # Or create the file as needed
+    
+    with open(json_file_path, 'r', encoding='utf-8') as file:
+        data = json.load(file)
+
+    data['board_name'] = new_name  # Change 'board_name' to the appropriate key
+
+    with open(json_file_path, 'w', encoding='utf-8') as file:
+        json.dump(data, file, indent=4)
+
+    print(f"Board name successfully changed to {new_name}.")
+
+def move_json_file(folder_name, filename, destination_folder):
+    json_file_path = os.path.join("boards", folder_name, f"{filename}.json")
+    destination_path = os.path.join("boards", destination_folder)
+
+    if os.path.exists(dest):
+        reply = QMessageBox.question(
+            None, "Overwrite?",
+            "A board with this name already exists. Overwrite it?",
+            QMessageBox.Yes | QMessageBox.No
+        )
+        if reply != QMessageBox.Yes:
+            return  # cancel restore
+
+    if os.path.exists(json_file_path):
+        shutil.move(json_file_path, destination_path)
+        print(f"Moved JSON file to: {destination_path}")
+    else:
+        print("JSON file does not exist.")
+
+def delete_json_file(folder_name, filename):
+    json_file_path = os.path.join("boards", folder_name, f"{filename}.json")
+
+    if os.path.exists(json_file_path):
+        os.remove(json_file_path)
+        print("JSON file deleted permanently.")
+    else:
+        print("JSON file does not exist.")

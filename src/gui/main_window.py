@@ -7,10 +7,12 @@ from gui.windows.widgets import UI_BoardInstance, FlowLayout
 from logic import read_json_files_from
 
 class UI_MainWindow(QMainWindow):
-    def __init__(self, section):
+    def __init__(self, section, window_manager):
         super().__init__()
 
         self.section = section
+        self.window_manager = window_manager
+
         if (self.section == 'Dashboard'):
             window_name = 'TalkBoard'
         elif (self.section == 'Trashbin'):
@@ -165,6 +167,7 @@ class UI_MainWindow(QMainWindow):
                 # Allow to switch back and display the dashboard.
             #self.btn_home.clicked.connect(self.window_manager.show_dashboard) 
         self.btn_switch_window.setIconSize(set_iconSize(25, 25))
+        self.btn_switch_window.clicked.connect(self.switch_window)
 
         # Settings Button
         self.btn_settings = QPushButton(self.nav_buttons)
@@ -210,7 +213,7 @@ class UI_MainWindow(QMainWindow):
             self.btn_back.setIcon(get_icon("back.png"))
             self.btn_back.setIconSize(set_iconSize(35, 35))
                 # Allow to switch back and display the dashboard.
-            #self.btn_back.clicked.connect(self.window_manager.show_dashboard) 
+            self.btn_back.clicked.connect(self.switch_window) 
 
         # Name of the current window - Dashboard
         self.lbl_section = QLabel(self.section, self.frm_header)
@@ -327,7 +330,7 @@ class UI_MainWindow(QMainWindow):
 
         cnt = 0
         for item in result:
-            board = UI_BoardInstance(self.section, item)
+            board = UI_BoardInstance(self.window_manager, self.section, item)
             board.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)  # Allow horizontal expansion
             self.lyt_content.addWidget(board)
             
@@ -354,3 +357,9 @@ class UI_MainWindow(QMainWindow):
         height = self.lyt_content.heightForWidth(width)
         self.board_instance_holder.setMinimumHeight(height)
         self.board_instance_holder.setMaximumHeight(height)
+
+    def switch_window(self):
+        if self.section == 'Dashboard':
+            self.window_manager.show_trashbin()
+        else:
+            self.window_manager.show_dashboard()

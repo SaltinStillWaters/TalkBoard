@@ -10,6 +10,7 @@ class UI_BoardWindow(QWidget):
     # If window title is not supplied, then default will be untitle board.
     def __init__(self, window_manager, json_file = "", board_title = "Untitled Board"): 
         super().__init__()
+        
         self.board_title = board_title
         self.setWindowTitle("TalkBoard - " + board_title)
         self.window_manager = window_manager  # Store reference to Main Window Manager

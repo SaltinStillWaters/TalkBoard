@@ -1,2 +1,3 @@
 from .wid_board_instance import UI_BoardInstance
 from .lyt_responsive_flowlayout import FlowLayout
+from .wid_qwidget_clickable import ClickableWidget
