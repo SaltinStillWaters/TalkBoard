@@ -3,6 +3,7 @@ import re
 text = "okay hello this is sin(cos(x**2+3)) and this is an equation: x+2=y-3"
 
 pattern_expr = r'(^|\s)(\+|\-)*((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt)\()*\(*(\+|-)*(x|y|z|m|n|\d)\)*((\+|\-|(\*\*)|\*|\/)(\+|\-)*((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt)\()*\(*(\+|-)*(x|y|z|m|n|\d)\)*)*($|\s)'
+
 pattern_eq = r'(^|\s)(\+|\-)*((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt)\()*\(*(\+|-)*(x|y|z|m|n|\d)\)*((\+|\-|(\*\*)|\*|\/)(\+|\-)*((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt)\()*\(*(\+|-)*(x|y|z|m|n|\d)\)*)*\=(\+|\-)*((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt)\()*\(*(\+|-)*(x|y|z|m|n|\d)\)*((\+|\-|(\*\*)|\*|\/)(\+|\-)*((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt)\()*\(*(\+|-)*(x|y|z|m|n|\d)\)*)*($|\s)'
 
 math_ent_str_list = []
