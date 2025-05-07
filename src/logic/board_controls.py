@@ -12,6 +12,7 @@ from .expression import Expression
 from .math_ent_wrapper import MathEntWrapper
 from .board_data import BoardData
 from .graph_widget import GraphWidget
+from .toast_widget import Toast
 import sympy
 import random
 import math
@@ -19,6 +20,7 @@ import math
 class BoardFile(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
+        self.parent = parent
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.font = QFont("Arial", 14)
         self.color = QColor("black")
@@ -200,110 +202,113 @@ class BoardFile(QWidget):
         # ATTRIBUTEERROR (for equation specific methods applied to expressions)
         # INDEXERROR (for trying to access command arguments that weren't supplied)
         # MUST IMPLEMENT ERROR CATCHING.
-        if command[0] == 'add':
-            math_ent.add(Expression(command[1]))
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-        elif command[0] == 'sub':
-            math_ent.sub(Expression(command[1]))
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-        elif command[0] == 'mult':
-            math_ent.mult(Expression(command[1]))
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-        elif command[0] == 'div':
-            math_ent.div(Expression(command[1]))
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-        elif command[0] == 'exponentiate':
-            math_ent.raise_to(Expression(command[1]))
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-        elif command[0] == 'square':
-            math_ent.square()
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-        elif command[0] == 'cube':
-            math_ent.cube()
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-        elif command[0] == 'squareroot':
-            math_ent.squareroot()
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-        elif command[0] == 'cuberoot':
-            math_ent.cuberoot()
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-        elif command[0] == 'simplify':
-            math_ent.simplify()
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-        elif command[0] == 'differentiate':
-            if len(command) > 1:
-                math_ent.setup_differentiation(Expression(command[1]))
-            else:
-                math_ent.setup_differentiation()
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-        elif command[0] == 'execute_differentiation':
-            math_ent.differentiate_no_method()
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-        elif command[0] == 'product_rule':
-            math_ent.product_rule()
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-2))
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-        elif command[0] == 'quotient_rule':
-            math_ent.quotient_rule()
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-2))
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-        elif command[0] == 'power_rule':
-            math_ent.power_rule()
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-2))
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-        elif command[0] == 'chain_rule':
-            math_ent.chain_rule()
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-2))
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-        elif command[0] == 'integrate':
-            if len(command) > 1:
-                math_ent.setup_integration(Expression(command[1]))
-            else:
-                math_ent.setup_integration()
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-        elif command[0] == 'execute_integration':
-            math_ent.integrate_no_steps()
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-            
-        # SPECIAL CASE NEEDS ATTENTION BECAUSE OF FIXED STEPS
-        elif command[0] == 'integrate_with_steps':
-            self.integ_start_index = math_ent.get_history_len() + 1
-            math_ent.integrate_with_steps()
-            self.integ_end_index = math_ent.get_history_len()
-            
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, self.integ_start_index))
-            self.integ_start_index += 1
-            self.in_integ_steps = self.integ_start_index < self.integ_end_index
-        elif command[0] == 'next_integration_step': 
-            if self.in_integ_steps:
+        try:
+            if command[0] == 'add':
+                math_ent.add(Expression(command[1]))
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
+            elif command[0] == 'sub':
+                math_ent.sub(Expression(command[1]))
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
+            elif command[0] == 'mult':
+                math_ent.mult(Expression(command[1]))
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
+            elif command[0] == 'div':
+                math_ent.div(Expression(command[1]))
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
+            elif command[0] == 'exponentiate':
+                math_ent.raise_to(Expression(command[1]))
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
+            elif command[0] == 'square':
+                math_ent.square()
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
+            elif command[0] == 'cube':
+                math_ent.cube()
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
+            elif command[0] == 'squareroot':
+                math_ent.squareroot()
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
+            elif command[0] == 'cuberoot':
+                math_ent.cuberoot()
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
+            elif command[0] == 'simplify':
+                math_ent.simplify()
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
+            elif command[0] == 'differentiate':
+                if len(command) > 1:
+                    math_ent.setup_differentiation(Expression(command[1]))
+                else:
+                    math_ent.setup_differentiation()
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
+            elif command[0] == 'execute_differentiation':
+                math_ent.differentiate_no_method()
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
+            elif command[0] == 'product_rule':
+                math_ent.product_rule()
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-2))
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
+            elif command[0] == 'quotient_rule':
+                math_ent.quotient_rule()
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-2))
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
+            elif command[0] == 'power_rule':
+                math_ent.power_rule()
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-2))
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
+            elif command[0] == 'chain_rule':
+                math_ent.chain_rule()
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-2))
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
+            elif command[0] == 'integrate':
+                if len(command) > 1:
+                    math_ent.setup_integration(Expression(command[1]))
+                else:
+                    math_ent.setup_integration()
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
+            elif command[0] == 'execute_integration':
+                math_ent.integrate_no_steps()
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
+                
+            # SPECIAL CASE NEEDS ATTENTION BECAUSE OF FIXED STEPS
+            elif command[0] == 'integrate_with_steps':
+                self.integ_start_index = math_ent.get_history_len() + 1
+                math_ent.integrate_with_steps()
+                self.integ_end_index = math_ent.get_history_len()
+                
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, self.integ_start_index))
                 self.integ_start_index += 1
-                if self.integ_start_index >= self.integ_end_index:
+                self.in_integ_steps = self.integ_start_index < self.integ_end_index
+            elif command[0] == 'next_integration_step': 
+                if self.in_integ_steps:
+                    self.board_data.math_ent_seq.append((self.current_math_ent_index, self.integ_start_index))
+                    self.integ_start_index += 1
+                    if self.integ_start_index >= self.integ_end_index:
+                        self.in_integ_steps = False
+                        self.integ_start_index = None
+                        self.integ_end_index = None
+            elif command[0] == 'all_integration_steps':
+                if self.in_integ_steps:
+                    while self.integ_start_index < self.integ_end_index:
+                        self.board_data.math_ent_seq.append((self.current_math_ent_index, self.integ_start_index))
+                        self.integ_start_index += 1
                     self.in_integ_steps = False
                     self.integ_start_index = None
                     self.integ_end_index = None
-        elif command[0] == 'all_integration_steps':
-            if self.in_integ_steps:
-                while self.integ_start_index < self.integ_end_index:
-                    self.board_data.math_ent_seq.append((self.current_math_ent_index, self.integ_start_index))
-                    self.integ_start_index += 1
-                self.in_integ_steps = False
-                self.integ_start_index = None
-                self.integ_end_index = None
-        elif command[0] == 'transpose_term':
-            math_ent.transpose_term(command[1])
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-        elif command[0] == 'transpose_all':
-            if len(command) > 1:
-                if command[1] == 'to_left':
+            elif command[0] == 'transpose_term':
+                math_ent.transpose_term(command[1])
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
+            elif command[0] == 'transpose_all':
+                if len(command) > 1:
+                    if command[1] == 'to_left':
+                        math_ent.transpose_all()
+                    elif command[1] == 'to_right':
+                        math_ent.transpose_all(False)
+                else:
                     math_ent.transpose_all()
-                elif command[1] == 'to_right':
-                    math_ent.transpose_all(False)
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
             else:
-                math_ent.transpose_all()
-            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-        else:
-            print('Unrecognized command:', command[0])
+                print('Unrecognized command:', command[0])
+        except Exception as e:
+            Toast(str(e), 2000, self.parent)
         
         self.board_data_changed()
         self.clear_board()
@@ -331,7 +336,7 @@ def mic_event(board):
     #     print('cant do it')
     global vb
     if vb == 0:
-        board.add_math_ent("y = x*sin(x)")
+        board.add_math_ent("y = sin(cos(x))")
         vb = 1
     elif vb == 1:
         board.modify_math_ent(['integrate', 'x'], 0)
