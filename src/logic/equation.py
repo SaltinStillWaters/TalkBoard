@@ -111,7 +111,7 @@ class Equation(MathEnt):
             )
         self._history.append(str(self))
         
-    def setup_differentiation(self, math_ent : Expression):
+    def setup_differentiation(self, math_ent : Expression = None):
         if self.in_derivation:
             raise MultipleDerivationError()
         if isinstance(math_ent, Expression):
@@ -171,7 +171,7 @@ class Equation(MathEnt):
         self._history.append(str(self.eq.lhs) + '=' + str(symbolic_form))
         self.in_derivation = False
     
-    def setup_integration(self, math_ent : Expression):
+    def setup_integration(self, math_ent : Expression = None):
         if self.in_integration:
             raise MultipleIntegrationError()
         if isinstance(math_ent, Expression):
@@ -181,7 +181,10 @@ class Equation(MathEnt):
             )
         else:
             integ = Integral(self.eq.rhs)
-            self.eq.rhs = sympy.Integral(self.eq.rhs, integ.variable)
+            self.eq = sympy.Eq(
+                sympy.Integral(self.eq.lhs, integ.variable), 
+                sympy.Integral(self.eq.rhs, integ.variable)
+            )
         self._history.append(str(self))
         self.in_integration = True
          
@@ -200,10 +203,10 @@ class Equation(MathEnt):
         if not self.in_integration:
             raise IntegralSetupError()
         
-        integral_obj = Integral(self.eq.rhs.args[0], self.eq.rhs.args[1])
-        steps = integral_obj.steps_to_expr(integral_obj.get_steps())
+        integral_obj = Integral(self.eq.rhs.args[0], self.eq.rhs.args[1][0])
+        integral_obj.steps_to_expr(integral_obj.get_steps())
         
-        str_steps = [str(step) for step in steps]
+        str_steps = [str(step) for step in integral_obj.steps]
         self._history.extend(str_steps)
         self._history.append(str(self.eq.lhs) + '=' + str(integral_obj.get_result()))
     

@@ -37,6 +37,9 @@ class BoardFile(QWidget):
         self.undo_stack = [copy.deepcopy(self.board_data)]
         self.redo_stack = []  
         
+        self.integ_start_index = None
+        self.integ_end_index = None
+        self.in_integ_steps = False        
 
     def paintEvent(self, event):
         painter = QPainter(self)
@@ -192,7 +195,7 @@ class BoardFile(QWidget):
         math_ent = self.board_data.math_ent_list[self.current_math_ent_index].math_ent
         
         
-        # IF TREE WILL RAISE:
+        # IF CHAIN WILL RAISE:
         # MATH_ERRORS (math_errors.py)
         # ATTRIBUTEERROR (for equation specific methods applied to expressions)
         # INDEXERROR (for trying to access command arguments that weren't supplied)
@@ -257,21 +260,39 @@ class BoardFile(QWidget):
                 math_ent.setup_integration(Expression(command[1]))
             else:
                 math_ent.setup_integration()
-            self.board_data.math_ent_seq.append(self.current_math_ent_index, math_ent.get_history_len()-1)
+            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
         elif command[0] == 'execute_integration':
             math_ent.integrate_no_steps()
-            self.board_data.math_ent_seq.append(self.current_math_ent_index, math_ent.get_history_len()-1)
+            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
             
         # SPECIAL CASE NEEDS ATTENTION BECAUSE OF FIXED STEPS
         elif command[0] == 'integrate_with_steps':
-            start_index = self.current_math_ent_index, math_ent.get_history_len()
+            self.integ_start_index = math_ent.get_history_len() + 1
             math_ent.integrate_with_steps()
-            end_index = self.current_math_ent_index, math_ent.get_history_len() - 1
-            # START TO END INDEX IS INCLUSIVE
-        
+            self.integ_end_index = math_ent.get_history_len()
+            
+            self.board_data.math_ent_seq.append((self.current_math_ent_index, self.integ_start_index))
+            self.integ_start_index += 1
+            self.in_integ_steps = self.integ_start_index < self.integ_end_index
+        elif command[0] == 'next_integration_step': 
+            if self.in_integ_steps:
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, self.integ_start_index))
+                self.integ_start_index += 1
+                if self.integ_start_index >= self.integ_end_index:
+                    self.in_integ_steps = False
+                    self.integ_start_index = None
+                    self.integ_end_index = None
+        elif command[0] == 'all_integration_steps':
+            if self.in_integ_steps:
+                while self.integ_start_index < self.integ_end_index:
+                    self.board_data.math_ent_seq.append((self.current_math_ent_index, self.integ_start_index))
+                    self.integ_start_index += 1
+                self.in_integ_steps = False
+                self.integ_start_index = None
+                self.integ_end_index = None
         elif command[0] == 'transpose_term':
             math_ent.transpose_term(command[1])
-            self.board_data.math_ent_seq.append(self.current_math_ent_index, math_ent.get_history_len()-1)
+            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
         elif command[0] == 'transpose_all':
             if len(command) > 1:
                 if command[1] == 'to_left':
@@ -280,7 +301,7 @@ class BoardFile(QWidget):
                     math_ent.transpose_all(False)
             else:
                 math_ent.transpose_all()
-            self.board_data.math_ent_seq.append(self.current_math_ent_index, math_ent.get_history_len()-1)
+            self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
         else:
             print('Unrecognized command:', command[0])
         
@@ -308,21 +329,19 @@ def mic_event(board):
     #     board.add_math_ent(input)
     # except:
     #     print('cant do it')
-    # global vb
-    # if vb == 0:
-    #     board.add_math_ent("y = 3*x + x**2 + 2")
-    #     vb = 1
-    # elif vb == 1:
-    #     board.modify_math_ent(0)
-    #     vb = 2
-    # elif vb == 2:
-    #     board.add_math_ent("y = x**3 + 3/2*x + 13")
-    #     vb = 3
-    # else:
-    #     board.add_graph(1)
-    board.add_math_ent("x**2*sin(x)*cos(x)*exp(x)")
-    board.modify_math_ent(['differentiate'], 0)
-    board.modify_math_ent(['product_rule'], 0)
+    global vb
+    if vb == 0:
+        board.add_math_ent("y = x*sin(x)")
+        vb = 1
+    elif vb == 1:
+        board.modify_math_ent(['integrate', 'x'], 0)
+        vb = 2
+    elif vb == 2:
+        board.modify_math_ent(['integrate_with_steps'], 0)
+        vb = 3
+    elif vb == 3:
+        board.modify_math_ent(['all_integration_steps'], 0)
+        vb = 4
     
 def undo_event(board):
     board.undo()

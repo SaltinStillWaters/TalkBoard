@@ -1,31 +1,16 @@
 {
-    "date_created": "2025-03-06",
-    "date_modified": "2025-03-06",
+    "date_created": "2025-05-06",
+    "date_modified": "2025-05-06",
     "math_ent_list": [
         {
             "math_ent": {
-                "type": "Equation",
-                "current_eq": "2*x**3 + 3*x/2 + 4 = 2",
+                "type": "Expression",
+                "current_eq": "Derivative(x**2*exp(x)*sin(x)*cos(x), x)",
                 "history": [
-                    "2*x**3 + 3*x/2 + 4 = 2"
-                ]
-            }
-        },
-        {
-            "math_ent": {
-                "type": "Equation",
-                "current_eq": "2*x**3 + 3*x/2 + 4 = 2",
-                "history": [
-                    "2*x**3 + 3*x/2 + 4 = 2"
-                ]
-            }
-        },
-        {
-            "math_ent": {
-                "type": "Equation",
-                "current_eq": "2*x**3 + 3*x/2 + 4 = 2",
-                "history": [
-                    "2*x**3 + 3*x/2 + 4 = 2"
+                    "x**2*exp(x)*sin(x)*cos(x)",
+                    "Derivative(x**2*exp(x)*sin(x)*cos(x), x)",
+                    "f0(x)*f1(x)*f2(x)*Derivative(f3(x), x) + f0(x)*f1(x)*f3(x)*Derivative(f2(x), x) + f0(x)*f2(x)*f3(x)*Derivative(f1(x), x) + f1(x)*f2(x)*f3(x)*Derivative(f0(x), x)",
+                    "x**2*exp(x)*(-sin(x))*sin(x) + x**2*exp(x)*sin(x)*cos(x) + x**2*exp(x)*cos(x)*cos(x) + (2*x)*exp(x)*sin(x)*cos(x)"
                 ]
             }
         }
@@ -36,12 +21,23 @@
             0
         ],
         [
-            1,
-            0
+            0,
+            1
         ],
         [
-            2,
-            0
+            0,
+            2
+        ],
+        [
+            0,
+            3
         ]
-    ]
+    ],
+    "color_dict": {
+        "0": [
+            17,
+            17,
+            226
+        ]
+    }
 }

@@ -120,7 +120,7 @@ class Expression(MathEnt):
         self._history.append(str(symbolic_form))
         self.in_derivation = False
     
-    def setup_integration(self, math_ent):
+    def setup_integration(self, math_ent = None):
         if self.in_integration:
             raise MultipleIntegrationError()
         
@@ -144,9 +144,9 @@ class Expression(MathEnt):
             raise IntegralSetupError()
         
         integral_obj = Integral(self.expr.args[0], self.expr.args[1])
-        steps = integral_obj.steps_to_expr(integral_obj.get_steps())
+        integral_obj.steps_to_expr(integral_obj.get_steps())
         
-        str_steps = [str(step) for step in steps]
+        str_steps = [str(step) for step in integral_obj.steps]
         self._history.extend(str_steps)
         self.in_integration = False
 
