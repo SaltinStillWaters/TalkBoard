@@ -56,7 +56,7 @@ class EquationSnapshot(QWidget):
             self.__txte_equation.focusOutEvent = self.exit_edit_mode
     
     def __render_latex(self):
-        plt.rcParams['text.usetex'] = True
+        # plt.rcParams['text.usetex'] = True
         plt.rcParams.update({
             "mathtext.fontset": 'stix',
         })

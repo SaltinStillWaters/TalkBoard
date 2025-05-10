@@ -336,7 +336,7 @@ def mic_event(board):
     #     print('cant do it')
     global vb
     if vb == 0:
-        board.add_math_ent("y = sin(cos(x))")
+        board.add_math_ent("y = x*sin(x)")
         vb = 1
     elif vb == 1:
         board.modify_math_ent(['integrate', 'x'], 0)
