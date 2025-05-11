@@ -1,21 +1,234 @@
 from .math_ent import MathEnt
 import sympy
+from .expression import Expression
+from .derivatives import Derivative
+from .integrals import Integral
+from .math_errors import MultipleDerivationError, MultipleIntegrationError, DerivativeSetupError, IntegralSetupError
 
 class Equation(MathEnt):
     def __init__(self, equation: str = ""):
         super().__init__()
         equation = equation.split("=")
-        self._eq = sympy.Eq(sympy.sympify(equation[0], evaluate = False), sympy.sympify(equation[1], evaluate = False))
+        self.eq = sympy.Eq(
+            sympy.parse_expr(equation[0], evaluate = False),
+            sympy.parse_expr(equation[1], evaluate = False)
+        )
         self._history = [str(self)]
         
+        self.in_derivation = False
+        self.in_integration = False
+        if isinstance(self.eq.rhs, sympy.Derivative):
+            self.in_derivation = True
+        elif isinstance(self.eq.rhs, sympy.Integral):
+            self.in_integration = True
+    
+    def add(self, math_ent : Expression):
+        if isinstance(math_ent, Expression):
+            self.eq = sympy.Eq(
+                sympy.Add(self.eq.lhs, math_ent.expr, evaluate = False), 
+                sympy.Add(self.eq.rhs, math_ent.expr, evaluate = False)
+            )
+            self._history.append(str(self))
+    
+    def sub(self, math_ent : Expression):
+        if isinstance(math_ent, Expression):
+            self.eq = sympy.Eq(
+                sympy.Add(self.eq.lhs, -math_ent.expr, evaluate = False), 
+                sympy.Add(self.eq.rhs, -math_ent.expr, evaluate = False)
+            )
+            self._history.append(str(self))
+            
+    def mult(self, math_ent : Expression):
+        if isinstance(math_ent, Expression):
+            self.eq = sympy.Eq(
+                sympy.Mul(self.eq.lhs, math_ent.expr, evaluate = False), 
+                sympy.Mul(self.eq.rhs, math_ent.expr, evaluate = False)
+            )
+            self._history.append(str(self))
+    
+    def div(self, math_ent : Expression):
+        if isinstance(math_ent, Expression):
+            self.eq = sympy.Eq(
+                sympy.Mul(self.eq.lhs, 1 / math_ent.expr, evaluate = False), 
+                sympy.Mul(self.eq.rhs, 1 / math_ent.expr, evaluate = False)
+            )
+            self._history.append(str(self))
+    
+    def raise_to(self, math_ent : Expression):
+        if isinstance(math_ent, Expression):
+            self.eq = sympy.Eq(
+                sympy.Pow(self.eq.lhs, math_ent.expr, evaluate = False), 
+                sympy.Pow(self.eq.rhs, math_ent.expr, evaluate = False)
+            )
+            self._history.append(str(self))
+    
+    def square(self):
+        self.eq = sympy.Eq(
+            sympy.Pow(self.eq.lhs, 2), 
+            sympy.Pow(self.eq.rhs, 2)
+        )
+        self._history.append(str(self))
+    
+    def cube(self):
+        self.eq = sympy.Eq(
+            sympy.Pow(self.eq.lhs, 3), 
+            sympy.Pow(self.eq.rhs, 3)
+        )
+        self._history.append(str(self))
+    
+    def squareroot(self):
+        self.eq = sympy.Eq(
+            sympy.sqrt(self.eq.lhs), 
+            sympy.sqrt(self.eq.rhs)
+        )
+        self._history.append(str(self))
+    
+    def cuberoot(self):
+        self.eq = sympy.Eq(
+            sympy.Pow(self.eq.lhs, sympy.Rational(1, 3)), 
+            sympy.Pow(self.eq.rhs, sympy.Rational(1, 3))
+        )
+        self._history.append(str(self))
+    
+    def transpose_term(self, math_ent : Expression):
+        if isinstance(math_ent, Expression):
+            self.eq = sympy.Eq(
+                sympy.Add(self.eq.lhs, -math_ent.expr, evaluate = True),
+                sympy.Add(self.eq.rhs, -math_ent.expr, evaluate = True)
+            )
+            self._history.append(str(self))
+    
+    def transpose_all(self, to_left : bool = True):
+        if to_left:
+            self.eq = sympy.Eq(
+                sympy.Add(self.eq.lhs, -self.eq.rhs, evaluate = True),
+                0
+            )
+        else:
+            self.eq = sympy.Eq(
+                0,
+                sympy.Add(self.eq.rhs, -self.eq.lhs, evaluate = True)
+            )
+        self._history.append(str(self))
+        
+    def setup_differentiation(self, math_ent : Expression = None):
+        if self.in_derivation:
+            raise MultipleDerivationError()
+        if isinstance(math_ent, Expression):
+            self.eq = sympy.Eq(
+                sympy.Derivative(self.eq.lhs, math_ent.expr),
+                sympy.Derivative(self.eq.rhs, math_ent.expr)
+            )
+            self._history.append(str(self))
+    
+    def differentiate_no_method(self):
+        if not self.in_derivation:
+            raise DerivativeSetupError()
+        self.eq = sympy.Eq(
+            self.eq.lhs, 
+            self.eq.rhs.doit()
+        )
+        self._history.append(str(self))
+        self.in_derivation = False
+            
+    def product_rule(self):
+        if not self.in_derivation:
+            raise DerivativeSetupError()
+        function_form, symbolic_form = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).product_rule()
+        self._history.append(str(self.eq.lhs) + '=' + str(function_form))
+        self._history.append(str(self.eq.lhs) + '=' + str(symbolic_form))
+        self.in_derivation = False
+    
+    def quotient_rule(self):
+        if not self.in_derivation:
+            raise DerivativeSetupError()
+        function_form, symbolic_form = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).quotient_rule()
+        self._history.append(str(self.eq.lhs) + '=' + str(function_form))
+        self._history.append(str(self.eq.lhs) + '=' + str(symbolic_form))
+        self.in_derivation = False
+    
+    def power_rule(self):
+        if not self.in_derivation:
+            raise DerivativeSetupError()
+        function_form, symbolic_form = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).power_rule()
+        self._history.append(str(self.eq.lhs) + '=' + str(function_form))
+        self._history.append(str(self.eq.lhs) + '=' + str(symbolic_form))
+        self.in_derivation = False
+    
+    def exponential_rule(self):
+        if not self.in_derivation:
+            raise DerivativeSetupError()
+        function_form, symbolic_form = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).exponential_rule()
+        self._history.append(str(self.eq.lhs) + '=' + str(function_form))
+        self._history.append(str(self.eq.lhs) + '=' + str(symbolic_form))
+        self.in_derivation = False
+    
+    def chain_rule(self):
+        if not self.in_derivation:
+            raise DerivativeSetupError()
+        function_form, symbolic_form = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).chain_rule()
+        self._history.append(str(self.eq.lhs) + '=' + str(function_form))
+        self._history.append(str(self.eq.lhs) + '=' + str(symbolic_form))
+        self.in_derivation = False
+    
+    def setup_integration(self, math_ent : Expression = None):
+        if self.in_integration:
+            raise MultipleIntegrationError()
+        if isinstance(math_ent, Expression):
+            self.eq = sympy.Eq(
+                sympy.Integral(self.eq.lhs, math_ent.expr), 
+                sympy.Integral(self.eq.rhs, math_ent.expr)
+            )
+        else:
+            integ = Integral(self.eq.rhs)
+            self.eq = sympy.Eq(
+                sympy.Integral(self.eq.lhs, integ.variable), 
+                sympy.Integral(self.eq.rhs, integ.variable)
+            )
+        self._history.append(str(self))
+        self.in_integration = True
+         
+    def integrate_no_steps(self):
+        if not self.in_integration:
+            raise IntegralSetupError()
+        C = sympy.Symbol('c')
+        self.eq = sympy.Eq(
+            self.eq.lhs, 
+            sympy.Add(Expression('('+str(self.eq.rhs.doit())+')').expr, C, evaluate = False)
+        )
+        self._history.append(str(self))
+        self.in_integration = False
+    
+    def integrate_with_steps(self):
+        if not self.in_integration:
+            raise IntegralSetupError()
+        
+        integral_obj = Integral(self.eq.rhs.args[0], self.eq.rhs.args[1][0])
+        integral_obj.steps_to_expr(integral_obj.get_steps())
+        
+        str_steps = [str(step) for step in integral_obj.steps]
+        self._history.extend(str_steps)
+        self._history.append(str(self.eq.lhs) + '=' + str(integral_obj.get_result()))
+    
+    def simplify(self):
+        self.eq = sympy.Eq(
+            sympy.simplify(self.eq.lhs), 
+            sympy.simplify(self.eq.rhs)
+        )
+        self._history.append(str(self))
+    
     def latexify(self, index : int = -1) -> str:
         if index < 0:
-            return sympy.latex(self._eq)
+            return sympy.latex(self.eq)
         else:
-            return sympy.latex(Equation(self._history[index])._eq)
+            if MathEnt.is_eq(self._history[index]):
+                return sympy.latex(Equation(self._history[index]).eq)
+            else:
+                expr = sympy.parse_expr(self._history[index], evaluate = False)
+                return sympy.latex(expr)
     
     def __str__(self):
-        return str(self._eq.lhs) + " = " + str(self._eq.rhs)
+        return str(self.eq.lhs) + " = " + str(self.eq.rhs)
     
     def to_dict(self):
         return {

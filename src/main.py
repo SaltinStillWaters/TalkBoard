@@ -1,4 +1,6 @@
 import sys, os
+import initializer #Important! Initializes the models
+
 from PyQt5.QtWidgets import QApplication, QMainWindow, QStackedWidget, QWidget, QVBoxLayout
 from PyQt5.QtGui import QFontDatabase, QFont
 from PyQt5.QtCore import Qt
@@ -78,6 +80,7 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = WindowManager()
     window.setWindowIcon(get_icon("Talkboard_Icon.png"))
+    
     window.show()
 
     # Load fonts globally

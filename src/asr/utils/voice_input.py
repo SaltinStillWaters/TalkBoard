@@ -6,18 +6,19 @@ import json
 import math
 from pathlib import Path
 
-model = Model(lang='en-us')
-
 
 ROOT_DIR = Path(__file__).resolve().parent 
 file_path = ROOT_DIR / "vosk_grammar.txt"  
+
+# model = Model(str(ROOT_DIR / 'vosk-model-en-us-0.22-lgraph'))
+model = Model(lang='en-us')
 
 with file_path.open('r', encoding='utf-8') as f:
     grammar = f.read().strip()
 
     
 rec = KaldiRecognizer(model, 16000, grammar)
-rec.SetWords(True)
+rec.SetWords(False) #simplifies output to transcribed text only
 
 q = queue.Queue()
 

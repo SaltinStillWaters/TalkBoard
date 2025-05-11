@@ -1,5 +1,5 @@
 # Additional files we want to ignore
-
+models/
 
 #---------------------------
 # Recommended files to ignore; recommended by github itself
