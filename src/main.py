@@ -1,6 +1,5 @@
 import sys
 import initializer #Important! Initializes the models
-
 from PyQt5.QtWidgets import QApplication, QMainWindow, QStackedWidget, QWidget, QVBoxLayout
 from PyQt5.QtGui import QFontDatabase, QFont
 from PyQt5.QtCore import Qt

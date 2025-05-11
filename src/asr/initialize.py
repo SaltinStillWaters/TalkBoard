@@ -11,6 +11,11 @@ import zipfile
 import gdown
 import sys
 
+from config import HIDE_VOSK_LOGS
+if HIDE_VOSK_LOGS:
+    from vosk import SetLogLevel
+    SetLogLevel(-1)
+    
 from utils.text_utils import *
 from vosk import KaldiRecognizer, Model
 from pathlib import Path

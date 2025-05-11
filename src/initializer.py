@@ -9,5 +9,8 @@ IF YOU ARE GOINF TO IMPORT THIS MODULE, IMPORT ONLY
 from asr.initialize import init_VOSK
 from spacy_pipeline.initialize import init_pipeline
 
+## Backend (Important)
 ASR_REC, ASR_QUEUE = init_VOSK()
 NLP_PIPELINE = init_pipeline()
+
+
