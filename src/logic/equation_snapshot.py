@@ -1,21 +1,23 @@
 from PyQt5.QtGui import QFont
-from PyQt5.QtWidgets import QWidget, QLineEdit, QVBoxLayout, QSizePolicy
+from PyQt5.QtWidgets import QWidget, QLineEdit, QVBoxLayout, QSizePolicy, QHBoxLayout, QFrame
 from PyQt5.QtSvg import QSvgWidget
 import matplotlib.pyplot as plt
 import io
 import svgutils
 import os
+from PyQt5.QtCore import Qt
 from .math_ent import MathEnt
 from .equation import Equation
 from .expression import Expression
 from .math_ent_wrapper import MathEntWrapper
 
 class EquationSnapshot(QWidget):
-    def __init__(self, math_ent_wrapper : MathEntWrapper, index, parent):
+    def __init__(self, math_ent_wrapper : MathEntWrapper, index, parent, color, ent_list_index, is_init = False):
         super().__init__(parent)
         self.parent = parent
         self.__math_ent_wrapper = math_ent_wrapper
         self.__index = index
+        self.__ent_list_index = ent_list_index
         
         self.__svg_latex = QSvgWidget(self)
         self.__svg_latex.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
@@ -31,32 +33,49 @@ class EquationSnapshot(QWidget):
         
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
 
-        layout = QVBoxLayout(self)
+        hlayout = QHBoxLayout(self)
+        hlayout.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        
+        self.color_rect = QFrame()
+        self.color_rect.setFixedWidth(15)
+        self.color_rect.setStyleSheet(f"background-color: rgb({color[0]}, {color[1]}, {color[2]});")
+        hlayout.addWidget(self.color_rect, stretch=0)
+        
+        layout = QVBoxLayout()
         layout.addWidget(self.__svg_latex, stretch=0)
         layout.addWidget(self.__txte_equation, stretch=1)
-        self.setLayout(layout)
+        
+        hlayout.addLayout(layout, stretch=1)
+        
+        self.setLayout(hlayout)
         
         self.__render_latex()
         
-        self.__svg_latex.mousePressEvent = self.enter_edit_mode
-        self.__txte_equation.focusOutEvent = self.exit_edit_mode
-        
+        if is_init:
+            self.__svg_latex.mousePressEvent = self.enter_edit_mode
+            self.__txte_equation.focusOutEvent = self.exit_edit_mode
+    
     def __render_latex(self):
+        # plt.rcParams['text.usetex'] = True
         plt.rcParams.update({
             "mathtext.fontset": 'stix',
         })
+        
+        latex_str = self.__math_ent_wrapper.math_ent.latexify(self.__index)
+        
         fig = plt.figure()
-        plt.text(0.5, 0.5, f'${self.__math_ent_wrapper.math_ent.latexify(self.__index)}$', fontsize=300, ha='center', va='center')
+        plt.text(0.5, 0.5, f'${latex_str}$', fontsize=100, ha='left', va='center')
         plt.axis('off')
 
-        plt.savefig('latex-temp.svg', format='svg', dpi = 300, bbox_inches='tight', pad_inches = 1)
+        plt.savefig('latex-temp.svg', format='svg', dpi = 500, bbox_inches='tight', pad_inches = 0)
     
         svg = svgutils.transform.fromfile('latex-temp.svg')
         orig_svg = svgutils.compose.SVG('latex-temp.svg')
-        orig_svg.scale(0.2)
+        scale = 0.5
+        orig_svg.scale(scale)
         
-        width = str(float(svg.width.replace('pt', '')) * 0.2) + 'pt'
-        height = str(float(svg.height.replace('pt', '')) * 0.2) + 'pt'
+        width = str(float(svg.width.replace('pt', '')) * scale) + 'pt'
+        height = str(float(svg.height.replace('pt', '')) * scale) + 'pt'
         
         svg_fig = svgutils.compose.Figure(width, height, orig_svg)
         
@@ -71,8 +90,12 @@ class EquationSnapshot(QWidget):
         self.__svg_latex.adjustSize()
     
     def enter_edit_mode(self, event):
+        height_svg = self.__svg_latex.height()
         self.__svg_latex.hide()
         self.__txte_equation.show()
+        height = self.__txte_equation.height()
+        if height_svg > height:
+            self.color_rect.setMinimumHeight(height_svg)
         self.__txte_equation.setFocus()
 
     def exit_edit_mode(self, event):
@@ -84,11 +107,13 @@ class EquationSnapshot(QWidget):
         elif MathEnt.is_expr(text):
             temp = Expression(text)
         
-        if(str(self.__math_ent_wrapper.math_ent) != str(temp)):
+        if(str(self.__math_ent_wrapper.math_ent.get_text_hist(self.__index)) != str(temp)):
             self.__math_ent_wrapper.math_ent = temp
-            self.parent.board_data_changed()
+            self.__txte_equation.setText(str(self.__math_ent_wrapper.math_ent.get_text_hist(self.__index)))
+            self.parent.board_data_changed(modif=True, index=self.__ent_list_index)
+            self.parent.clear_board()
+            self.parent.gen_board()
         
-        self.__txte_equation.setText(str(self.__math_ent_wrapper.math_ent))
         self.__render_latex()
         self.__svg_latex.show()
         
