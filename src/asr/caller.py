@@ -17,11 +17,11 @@ def asr_caller():
     """
     match voice_mode:
         case Voice_Mode.ALWAYS_ON:
-            _get_voice_unli()
+            return _get_voice_unli()
         case Voice_Mode.CLICK_TO_SPEAK:
-            _get_voice()
+            return _get_voice()
         case Voice_Mode.HOLD:
-            _get_voice_hold()
+            return _get_voice_hold()
             
 def _callback(indata, frames, time, status):
     if status:
