@@ -13,7 +13,7 @@ from .math_ent_wrapper import MathEntWrapper
 from .board_data import BoardData
  
 class BoardFile(QWidget):
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, json_file=None):
         super().__init__(parent)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.font = QFont("Arial", 14)
@@ -26,7 +26,13 @@ class BoardFile(QWidget):
         self.layout.setSpacing(5)
         self.setLayout(self.layout)
         
-        self.board_data = BoardData()
+        if (json_file != None):
+            self.load_board(json_file)
+            self.board_data = BoardData.from_dict(self.load_board)
+            self.gen_board()
+        else:
+            self.board_data = BoardData()
+
         self.undo_stack = [copy.deepcopy(self.board_data)]
         self.redo_stack = []  
         

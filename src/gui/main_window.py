@@ -1,10 +1,11 @@
-from PyQt5.QtWidgets import QMainWindow, QFrame, QWidget, QLabel, QLineEdit, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy, QMenuBar, QStatusBar, QScrollArea 
+import os
+from PyQt5.QtWidgets import QMainWindow, QFrame, QWidget, QLabel, QLineEdit, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy, QScrollArea 
 from PyQt5.QtCore import Qt
 from res import get_icon, get_pixmap, set_iconSize
-from gui.styles import load_stylesheet, add_frameShadow
-from gui.board import UI_BoardWindow
-from gui.windows.widgets import UI_BoardInstance, FlowLayout
 from logic import read_json_files_from
+from gui.styles import load_stylesheet, add_frameShadow
+from gui.windows.widgets import UI_BoardInstance, FlowLayout
+from gui.board import UI_BoardWindow
 
 class UI_MainWindow(QMainWindow):
     def __init__(self, section, window_manager):
@@ -21,14 +22,14 @@ class UI_MainWindow(QMainWindow):
         self.setWindowTitle(window_name)
         self.setObjectName("win_title")
 
+        # For setting up the layouts and elements of the window.
+        self.setup_ui()
+
         # Applying Styles
         gen_stylesheet = load_stylesheet("general.qss")             # Loads the style sheets
         spec_stylesheet = load_stylesheet("mainWin.qss")          # Loads the style sheets
         board_stylesheet = load_stylesheet("board_instance.qss")            # Loads the style sheets
         self.setStyleSheet(gen_stylesheet + "\n" + spec_stylesheet + "\n" + board_stylesheet) # Loads the styles
-
-        # For setting up the layouts and elements of the window.
-        self.setup_ui()
 
     def setup_ui(self):
         self.central_widget = QWidget(self)
@@ -310,6 +311,9 @@ class UI_MainWindow(QMainWindow):
             self.btn_create_board.setGraphicsEffect(add_frameShadow(15, 0, 0, 0, 0, 0, 200))
             self.btn_create_board.raise_()
 
+            # Connect the button to the method that opens the board
+            self.btn_create_board.clicked.connect(self.open_new_board)
+
             # Initial position
             self.position_create_button()
 
@@ -329,14 +333,35 @@ class UI_MainWindow(QMainWindow):
         result = read_json_files_from(folder)
 
         cnt = 0
-        for item in result:
+        for cnt, item in enumerate(result):
             board = UI_BoardInstance(self.window_manager, self.section, item)
-            board.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)  # Allow horizontal expansion
+            board.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
             self.lyt_content.addWidget(board)
+
+        print(f'{cnt + 1} Board/s successfully displayed.')  # +1 to convert index to count
+
+    def open_new_board(self):
+        base_name = "Untitled Board"
+        count = 1
+        file_name = f"{base_name}.json"
+
+        # Construct the correct path to saved_boards relative to main.py
+        base_dir = os.path.abspath(os.path.dirname(__file__))
+        save_dir = os.path.join(base_dir, "..", "..", "boards", "saved_files")
+        full_path = os.path.join(save_dir, file_name)
+
+        # Ensure uniqueness in both open_windows and the actual filesystem
+        while file_name in self.window_manager.open_windows or os.path.exists(full_path):
             
-            cnt = cnt + 1
-        
-        print(f'{cnt} Board/s successfully displayed.')
+            file_name = f"{base_name} ({count})"
+            full_path = os.path.join(save_dir, file_name)
+            count += 1
+
+        file_name_only = os.path.splitext(file_name)[0]
+        print(f"\nCreating a new board...")
+
+        # Now open the board with a unique name
+        self.window_manager.open_board(file_name_only)
 
     def eventFilter(self, source, event):
         if source == self.frm_body and event.type() == event.Resize:

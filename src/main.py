@@ -1,11 +1,9 @@
-import sys
+import sys, os
 from PyQt5.QtWidgets import QApplication, QMainWindow, QStackedWidget, QWidget, QVBoxLayout
 from PyQt5.QtGui import QFontDatabase, QFont
 from PyQt5.QtCore import Qt
 from res import get_icon, load_fonts
-from gui.dashboard import UI_DashboardWindow
 from gui.board import UI_BoardWindow
-from gui.trashbin import UI_TrashWindow
 from gui import UI_MainWindow
 
 class WindowManager(QMainWindow):
@@ -18,6 +16,8 @@ class WindowManager(QMainWindow):
         # Initialization of QStackedWidget to allow smooth window switching
         self.stack_window_manager = QStackedWidget()
         self.setCentralWidget(self.stack_window_manager)
+
+        self.open_windows = {}  # BoardID: BoardWindow
 
         # Initialize Dashboard and Trashbin windows
         self.dashboard_window = UI_MainWindow('Dashboard', self)
@@ -33,12 +33,21 @@ class WindowManager(QMainWindow):
         # Maximized the window upon opening the software.
         self.showMaximized()
 
-    def create_new_board(self):
-        # When the "+" button is clicked in the dashboard window...
-        # Creates a new board window and add them to the stack window.
-        board_window = UI_BoardWindow(self, "untitled.json")  # Pass the manager for navigation
-        self.stack_window_manager.addWidget(board_window)
-        self.stack_window_manager.setCurrentWidget(board_window)
+
+    def open_board(self, file_name):
+        # Check if this board is already open
+        if file_name in self.open_windows:
+            board_window = self.open_windows[file_name]
+            self.stack_window_manager.setCurrentWidget(board_window)
+        else:
+            # Create and store new board window
+            board_window = UI_BoardWindow(self, file_name)
+            self.stack_window_manager.addWidget(board_window)
+            self.open_windows[file_name] = board_window
+            self.stack_window_manager.setCurrentWidget(board_window)
+
+        print(self.open_windows)
+
 
     def show_dashboard(self):
         # Switching the current window to Dashboard.
@@ -54,6 +63,17 @@ class WindowManager(QMainWindow):
         if event.button() == Qt.LeftButton:  # Check if the left mouse button was clicked
             self.create_new_board()
 
+    def close_board(self, board_window):
+        for filename, window in list(self.open_windows.items()):
+            if window == board_window:
+                self.stack_window_manager.removeWidget(window)
+                window.deleteLater()
+                del self.open_windows[filename]
+                print(f"Board {filename} closed and removed from memory.")
+                break
+        
+        print(self.open_windows)
+
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = WindowManager()
@@ -61,9 +81,9 @@ if __name__ == "__main__":
     window.show()
 
     # Load fonts globally
-    fonts = load_fonts()
-    if fonts:
-        font_families = QFontDatabase.applicationFontFamilies(fonts[0])
-        app.setFont(QFont(font_families[0] if font_families else "Arial", 12))
+    # fonts = load_fonts()
+    # if fonts:
+    #     font_families = QFontDatabase.applicationFontFamilies(fonts[0])
+    #     app.setFont(QFont(font_families[0] if font_families else "Arial", 12))
 
     sys.exit(app.exec_())

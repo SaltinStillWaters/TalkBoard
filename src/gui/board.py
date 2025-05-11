@@ -8,13 +8,18 @@ from logic import BoardFile, mic_event, undo_event, redo_event, save_event, expo
 class UI_BoardWindow(QWidget):
     # Accept window_manager and a parameter for window title
     # If window title is not supplied, then default will be untitle board.
-    def __init__(self, window_manager, json_file = "", board_title = "Untitled Board"): 
+    def __init__(self, window_manager, json_file = ""): 
         super().__init__()
         
-        self.board_title = board_title
-        self.setWindowTitle("TalkBoard - " + board_title)
-        self.window_manager = window_manager  # Store reference to Main Window Manager
+        if (json_file != ""):
+            self.json_file = json_file
+            self.new_exist = True
+        else:
+            self.json_file = "Untitled Board"
+            self.new_exist = False
 
+        self.setWindowTitle(f"TalkBoard - {self.json_file}")
+        self.window_manager = window_manager  # Store reference to Main Window Manager
 
         # Applying Styles
         gen_stylesheet = load_stylesheet("general.qss")             # Loads the style sheets
@@ -25,8 +30,8 @@ class UI_BoardWindow(QWidget):
         self.setup_ui()
 
         # Load board if JSON file is "untitled.json"
-        if json_file != "":
-            load_event(self.board_file, json_file)
+        # if json_file != "":
+        #     load_event(self.board_file, json_file)
 
     def setup_ui(self):
         self.central_widget = self
@@ -93,7 +98,7 @@ class UI_BoardWindow(QWidget):
         self.btn_home.setIcon(get_icon("back.png"))
         self.btn_home.setIconSize(set_iconSize(35, 35))
             # Allow to switch back and display the dashboard.
-        self.btn_home.clicked.connect(self.window_manager.show_dashboard)
+        self.btn_home.clicked.connect(self.close_board_and_go_home)
 
         # Horizontal Line Below Header
         # self.vline_separator = QFrame(self.frm_header)
@@ -103,7 +108,7 @@ class UI_BoardWindow(QWidget):
         # Board Title
         self.lbl_board_title = QLabel(self.frm_header)
         self.lbl_board_title.setObjectName("lbl_board_title")
-        self.lbl_board_title.setText(self.board_title)
+        self.lbl_board_title.setText(self.json_file)
         self.lbl_board_title.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred) # Expands dynamically 
         
         # Board Settings Button
@@ -127,9 +132,13 @@ class UI_BoardWindow(QWidget):
         self.lyt_body = QVBoxLayout(self.frm_body)
 
         # Board File Area
-        self.board_file = BoardFile(self.frm_body)
-        self.board_file.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
-        self.lyt_body.addWidget(self.board_file, 1)
+        # if (self.new_exist == False):
+        #     self.board_file = BoardFile(self.frm_body)
+        # else:
+        #     self.board_file = BoardFile(self.frm_body, json_file=self.json_file)
+            
+        # self.board_file.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+        # self.lyt_body.addWidget(self.board_file, 1)
 
         # Toolbar
         # self.show_toolbar()
@@ -167,3 +176,9 @@ class UI_BoardWindow(QWidget):
             self.lyt_toolbar.addWidget(btn)
 
         self.toolbar.setLayout(self.lyt_toolbar)
+
+    def close_board_and_go_home(self):
+        # Let the window manager handle cleanup
+        self.window_manager.close_board(self)
+        self.window_manager.show_dashboard()
+        

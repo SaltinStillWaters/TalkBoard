@@ -20,7 +20,7 @@ class UI_BoardInstance(QWidget):
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
 
         self.create_board_instance()
-
+        
     def create_board_instance(self):
         board_title = self.json_filename
         wid_board_instance = ClickableWidget(self)
@@ -158,11 +158,14 @@ class UI_BoardInstance(QWidget):
         layout.addWidget(wid_board_instance)
 
         wid_board_instance.clicked.connect(lambda: self.open_board())
+        
 
     def open_board(self):
-        board_window = UI_BoardWindow(self.window_manager)
-        self.window_manager.addWidget(board_window)
-        self.window_manager.setCurrentWidget(board_window)
+        try:
+            print(f"Opening board {self.json_filename}...")
+            self.window_manager.open_board(self.json_filename)
+        except Exception as e:
+            print(f"Error opening new board: {e}")
         
     # Function to prompt for new board name
     def change_board_name(self):

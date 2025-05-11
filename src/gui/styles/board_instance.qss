@@ -4,10 +4,14 @@
     -------------------------------------
 */
 
-QWidget#wid_board_instance {
+#wid_board_instance {
     border: 1px solid black;
     border-radius: 10px;
     background-color: red;
+}
+
+QFrame, QLabel, QPushButton {
+    border: none;  /* Add this to prevent default outlines */
 }
 
 QLabel#lbl_board_title {
