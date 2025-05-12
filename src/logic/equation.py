@@ -22,44 +22,104 @@ class Equation(MathEnt):
         elif isinstance(self.eq.rhs, sympy.Integral):
             self.in_integration = True
     
-    def add(self, math_ent : Expression):
+    def add(self, math_ent : Expression, specifier = None):
         if isinstance(math_ent, Expression):
-            self.eq = sympy.Eq(
-                sympy.Add(self.eq.lhs, math_ent.expr, evaluate = False), 
-                sympy.Add(self.eq.rhs, math_ent.expr, evaluate = False)
-            )
+            if specifier is not None:
+                if specifier == 'lhs':
+                    self.eq = sympy.Eq(
+                        sympy.Add(self.eq.lhs, math_ent.expr, evaluate = False), 
+                        self.eq.rhs
+                    )
+                elif specifier == 'rhs':
+                    self.eq = sympy.Eq(
+                        self.eq.lhs, 
+                        sympy.Add(self.eq.rhs, math_ent.expr, evaluate = False)
+                    )
+            else:
+                self.eq = sympy.Eq(
+                    sympy.Add(self.eq.lhs, math_ent.expr, evaluate = False), 
+                    sympy.Add(self.eq.rhs, math_ent.expr, evaluate = False)
+                )
             self._history.append(str(self))
     
-    def sub(self, math_ent : Expression):
+    def sub(self, math_ent : Expression, specifier = None):
         if isinstance(math_ent, Expression):
-            self.eq = sympy.Eq(
-                sympy.Add(self.eq.lhs, -math_ent.expr, evaluate = False), 
-                sympy.Add(self.eq.rhs, -math_ent.expr, evaluate = False)
-            )
+            if specifier is not None:
+                if specifier == 'lhs':
+                    self.eq = sympy.Eq(
+                        sympy.Add(self.eq.lhs, -math_ent.expr, evaluate = False), 
+                        self.eq.rhs
+                    )
+                elif specifier == 'rhs':
+                    self.eq = sympy.Eq(
+                        self.eq.lhs, 
+                        sympy.Add(self.eq.rhs, -math_ent.expr, evaluate = False)
+                    )
+            else:
+                self.eq = sympy.Eq(
+                    sympy.Add(self.eq.lhs, math_ent.expr, evaluate = False), 
+                    sympy.Add(self.eq.rhs, math_ent.expr, evaluate = False)
+                )
             self._history.append(str(self))
             
-    def mult(self, math_ent : Expression):
+    def mult(self, math_ent : Expression, specifier = None):
         if isinstance(math_ent, Expression):
-            self.eq = sympy.Eq(
-                sympy.Mul(self.eq.lhs, math_ent.expr, evaluate = False), 
-                sympy.Mul(self.eq.rhs, math_ent.expr, evaluate = False)
-            )
+            if specifier is not None:
+                if specifier == 'lhs':
+                    self.eq = sympy.Eq(
+                        sympy.Mul(self.eq.lhs, math_ent.expr, evaluate = False), 
+                        self.eq.rhs
+                    )
+                elif specifier == 'rhs':
+                    self.eq = sympy.Eq(
+                        self.eq.lhs, 
+                        sympy.Mul(self.eq.rhs, math_ent.expr, evaluate = False)
+                    )
+            else:
+                self.eq = sympy.Eq(
+                    sympy.Mul(self.eq.lhs, math_ent.expr, evaluate = False), 
+                    sympy.Mul(self.eq.rhs, math_ent.expr, evaluate = False)
+                )
             self._history.append(str(self))
     
-    def div(self, math_ent : Expression):
+    def div(self, math_ent : Expression, specifier = None):
         if isinstance(math_ent, Expression):
-            self.eq = sympy.Eq(
-                sympy.Mul(self.eq.lhs, 1 / math_ent.expr, evaluate = False), 
-                sympy.Mul(self.eq.rhs, 1 / math_ent.expr, evaluate = False)
-            )
+            if specifier is not None:
+                if specifier == 'lhs':
+                    self.eq = sympy.Eq(
+                        sympy.Mul(self.eq.lhs, 1 / math_ent.expr, evaluate = False), 
+                        self.eq.rhs
+                    )
+                elif specifier == 'rhs':
+                    self.eq = sympy.Eq(
+                        self.eq.lhs, 
+                        sympy.Mul(self.eq.rhs, 1 / math_ent.expr, evaluate = False)
+                    )
+            else:
+                self.eq = sympy.Eq(
+                    sympy.Mul(self.eq.lhs, 1 / math_ent.expr, evaluate = False), 
+                    sympy.Mul(self.eq.rhs, 1 / math_ent.expr, evaluate = False)
+                )
             self._history.append(str(self))
     
-    def raise_to(self, math_ent : Expression):
+    def raise_to(self, math_ent : Expression, specifier = None):
         if isinstance(math_ent, Expression):
-            self.eq = sympy.Eq(
-                sympy.Pow(self.eq.lhs, math_ent.expr, evaluate = False), 
-                sympy.Pow(self.eq.rhs, math_ent.expr, evaluate = False)
-            )
+            if specifier is not None:
+                if specifier == 'lhs':
+                    self.eq = sympy.Eq(
+                        sympy.Pow(self.eq.lhs, math_ent.expr, evaluate = False), 
+                        self.eq.rhs
+                    )
+                elif specifier == 'rhs':
+                    self.eq = sympy.Eq(
+                        self.eq.lhs, 
+                        sympy.Pow(self.eq.rhs, math_ent.expr, evaluate = False)
+                    )
+            else:
+                self.eq = sympy.Eq(
+                    sympy.Pow(self.eq.lhs, math_ent.expr, evaluate = False), 
+                    sympy.Pow(self.eq.rhs, math_ent.expr, evaluate = False)
+                )
             self._history.append(str(self))
     
     def square(self):
@@ -215,6 +275,15 @@ class Equation(MathEnt):
             sympy.simplify(self.eq.lhs), 
             sympy.simplify(self.eq.rhs)
         )
+        self._history.append(str(self))
+        
+    def factor_out(self, math_ent):
+        if isinstance(math_ent, Expression):
+            self.eq = sympy.Eq(sympy.collect(self.eq.lhs, math_ent.expr), sympy.collect(self.eq.rhs, math_ent.expr))
+            self._history.append(str(self))
+    
+    def factor(self):
+        self.eq = sympy.Eq(sympy.factor(self.eq.lhs), sympy.factor(self.eq.rhs))
         self._history.append(str(self))
     
     def latexify(self, index : int = -1) -> str:
