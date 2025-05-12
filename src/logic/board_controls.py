@@ -329,27 +329,30 @@ class BoardFile(QWidget):
 # Control functions
 vb = 0
 def mic_event(board):
-    linker(board)
+    # linker(board)
     # input = asr_caller()
-    # # print('input: ', input)
+    # print('input: ', input)
     # try:
     #     board.add_math_ent(input)
     # except:
     #     print('cant do it')
 
-    # global vb
-    # if vb == 0:
-    #     board.add_math_ent("y = x*sin(x)")
-    #     vb = 1
-    # elif vb == 1:
-    #     board.modify_math_ent(['integrate', 'x'], 0)
-    #     vb = 2
-    # elif vb == 2:
-    #     board.modify_math_ent(['integrate_with_steps'], 0)
-    #     vb = 3
-    # elif vb == 3:
-    #     board.modify_math_ent(['all_integration_steps'], 0)
-    #     vb = 4
+    global vb
+    if vb == 0:
+        board.add_math_ent("y = x")
+        vb = 1
+    elif vb == 1:
+        board.add_math_ent("y = a")
+        vb = 2
+    elif vb == 2:
+        board.add_math_ent("y = b")
+        vb = 3
+    elif vb == 3:
+        board.modify_math_ent(['sub', '33'], 0)
+        vb = 4
+    elif vb == 4:
+        board.modify_math_ent(['square', '33'], 1)
+        vb = 5
     
 def undo_event(board):
     board.undo()

@@ -1,4 +1,8 @@
 import sys
+
+from linker.link import *
+sys.exit(1)
+
 import initializer #Important! Initializes the models
 from PyQt5.QtWidgets import QApplication, QMainWindow, QStackedWidget, QWidget, QVBoxLayout
 from PyQt5.QtGui import QFontDatabase, QFont
