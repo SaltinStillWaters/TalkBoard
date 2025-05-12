@@ -2,7 +2,7 @@ import copy
 import json
 import os
 from PyQt5.QtWidgets import QWidget, QSizePolicy, QVBoxLayout, QFileDialog
-from PyQt5.QtCore import Qt, QSizeF, QMarginsF
+from PyQt5.QtCore import Qt, QSizeF, QMarginsF, QStandardPaths
 from PyQt5.QtGui import QPainter, QColor, QFont, QImage, QPdfWriter
 from .equation_snapshot import EquationSnapshot
 from asr.caller import *
@@ -13,7 +13,6 @@ from .math_ent_wrapper import MathEntWrapper
 from .board_data import BoardData
 from .graph_widget import GraphWidget
 from .toast_widget import Toast
-import sympy
 import random
 import math
  
@@ -124,7 +123,7 @@ class BoardFile(QWidget):
     
     def save_board(self, filename="board.json"):
         """ Saves the current board content to a JSON file. """
-        save_folder = "saved_files"
+        save_folder = "boards/saved_files"
         os.makedirs(save_folder, exist_ok=True)
 
         options = QFileDialog.Options()
@@ -359,8 +358,12 @@ class BoardFile(QWidget):
         self.gen_board()
     
     def export_to_pdf(self):
+        documents = QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation)
+        if not os.path.exists(documents):
+            documents = ""
+        
         filename, _ = QFileDialog.getSaveFileName(
-            self, "Save PDF", "", "PDF Files (*.pdf)"
+            self, "Save PDF", documents, "PDF Files (*.pdf)"
         )
         if not filename:
             return
