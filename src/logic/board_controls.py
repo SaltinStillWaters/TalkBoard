@@ -2,8 +2,8 @@ import copy
 import json
 import os
 from PyQt5.QtWidgets import QWidget, QSizePolicy, QVBoxLayout, QFileDialog
-from PyQt5.QtCore import Qt
-from PyQt5.QtGui import QPainter, QColor, QFont, QImage
+from PyQt5.QtCore import Qt, QSizeF, QMarginsF
+from PyQt5.QtGui import QPainter, QColor, QFont, QImage, QPdfWriter
 from .equation_snapshot import EquationSnapshot
 from asr.caller import *
 from .math_ent import MathEnt
@@ -357,6 +357,28 @@ class BoardFile(QWidget):
         self.board_data_changed()
         self.clear_board()
         self.gen_board()
+    
+    def export_to_pdf(self):
+        filename, _ = QFileDialog.getSaveFileName(
+            self, "Save PDF", "", "PDF Files (*.pdf)"
+        )
+        if not filename:
+            return
+
+        if not filename.lower().endswith('.pdf'):
+            filename += '.pdf'
+
+        widget_size = self.size()
+        
+        pdf_writer = QPdfWriter(filename)
+        pdf_writer.setResolution(96)
+        pdf_writer.setPageMargins(QMarginsF(0, 0, 0, 0))
+
+        pdf_writer.setPageSizeMM(QSizeF(widget_size.width() * 25.4 / 96, widget_size.height() * 25.4 / 96))
+
+        painter = QPainter(pdf_writer)
+        self.render(painter)
+        painter.end()
 
 # Control functions
 vb = 0
@@ -395,7 +417,7 @@ def load_event(board, json_file):
     board.load_board(json_file)
 
 def export_event(board):
-    pass
+    board.export_to_pdf()
 
 def zoom_in_event(board):
     pass
