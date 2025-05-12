@@ -1,12 +1,12 @@
 from .get_command import *
 
 def get_target(command_ent, exp_eq_ents):
-    print(exp_eq_ents)
     command_root = command_ent.root
     target_indices = []
     roles = []
 
     for index, expr in enumerate(exp_eq_ents):
+        print(expr)
         expr_root = expr.root
         likely_roles = {'dobj', 'pobj', 'attr', 'nmod', 'conj', 'obl'}
 
@@ -25,9 +25,9 @@ def get_target(command_ent, exp_eq_ents):
             target_indices.append(index)
             roles.append('proximity')
 
-    ## Test
-    # print("Targets:")
-    # for expr, dep in zip(target_indices, roles):
-    #     print(f"  {expr.text} -> {dep}")
+    # Test
+    print("Targets:")
+    for expr, dep in zip(target_indices, roles):
+        print(f"  {expr.text} -> {dep}")
 
     return target_indices

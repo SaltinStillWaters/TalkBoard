@@ -5,7 +5,7 @@ from initializer import NLP_PIPELINE
 __all__ = ['get_command']
 
 _cmd2op = {
-    'setup': re.compile(r'\b(say|have|define|write|set)\b|(?<!lets\s)(?<!let us\s)\blet\b'),
+    'setup': re.compile(r'\b(say|have|define|write|set|lets)\b|(?<!let us\s)\blet\b'),
     'graph': re.compile(r'\b(graph|draw|plot|illustrate)\b'),
     
     'add': re.compile(r'\b(add|sum|plus)\b'),
@@ -35,7 +35,7 @@ def get_command(doc_ents, text: str):
     packed_ents = _pack_ents(doc_ents)
     result = {}
     
-    for command in packed_ents['command']:
+    for command in packed_ents.get('command', []):
         for cmd_type, pattern in _cmd2op.items():
             if pattern.search(command.text):
                 result['command'] = cmd_type
@@ -44,8 +44,8 @@ def get_command(doc_ents, text: str):
         if result and not 'no_method' in result['command']: #allow no_method to be overwritten
             break
             
-    if not result:
-        for method in packed_ents['method']:
+    if not result or 'no_method' in result['command']:
+        for method in packed_ents.get('method', []):
             for cmd_type, pattern in _cmd2op.items():
                 if pattern.search(method.text):
                     result['command'] = cmd_type
@@ -53,6 +53,10 @@ def get_command(doc_ents, text: str):
                     break
             if result and not 'no_method' in result['command']:
                 break
+    
+    print(result)
+    if 'command' not in result:
+        return
     
     if result['command'] == 'setup':
         if _cmd2op['derivative_no_method'].search(text):
@@ -64,11 +68,12 @@ def get_command(doc_ents, text: str):
         
 # Packs ents from doc.ents into a dict
 def _pack_ents(doc_ents: tuple):
+    print(doc_ents)
     temp_dict = {}
     for ent in doc_ents:
         label = 'exp_eq' if ent.label_ in ('expression', 'equation') else ent.label_
         if label not in temp_dict:
             temp_dict[label] = []
         temp_dict[label].append(ent)
-        
+    
     return temp_dict      

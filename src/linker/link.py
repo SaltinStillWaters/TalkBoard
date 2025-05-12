@@ -39,25 +39,25 @@ total_targets = {
     # transpose_all
 }
 
-def linker(board, math_expr_eq_list):
+def linker(): # board, math_expr_eq_list
     # audio = asr_caller()
-    audio = "<expression> of the things i want to talk about."
+    audio = "lets say we have the integral with respect to <expression> of <equation>"
     doc = NLP_PIPELINE(audio)
     
     command, packed_ents = get_command(doc.ents, audio)
     print(command, packed_ents)
 
     target_indices = get_target(command['ent'], packed_ents['exp_eq'])
-    targets = [math_expr_eq_list[x] for x in target_indices]
+    # targets = [math_expr_eq_list[x] for x in target_indices]
     
-    match total_targets[command.text]:
-        case 0:
-            board.modify_math_ent([command.text], 0)
-        case 1:
-            board.modify_math_ent([command.text] + targets[0], 0)
+    # match total_targets[command.text]:
+    #     case 0:
+    #         board.modify_math_ent([command.text], 0)
+    #     case 1:
+    #         board.modify_math_ent([command.text] + targets[0], 0)
             
 
-linker(None)
+# linker(None)
     
     
     
@@ -66,13 +66,13 @@ def test():
     for x, text in enumerate(texts):
         doc = NLP_PIPELINE(text['text'])
         
-        html = displacy.render(doc, style='dep')
-        with open(f"output_dep_{x}.html", "w", encoding="utf-8") as f:
-            f.write(html)
-        # Dependency Parsing
-        print("=================================================================")
-        for token in doc:
-            print(f"{token.text:<12} {token.dep_:<10} {token.head.text:<12} {token.pos_:<6}")
+    #     html = displacy.render(doc, style='dep')
+    #     with open(f"output_dep_{x}.html", "w", encoding="utf-8") as f:
+    #         f.write(html)
+    #     # Dependency Parsing
+    #     print("=================================================================")
+    #     for token in doc:
+    #         print(f"{token.text:<12} {token.dep_:<10} {token.head.text:<12} {token.pos_:<6}")
             
     ## Show results of nlp pipeline
     # Dependency Parsing
@@ -80,7 +80,9 @@ def test():
     # for token in doc:
     #     print(f"{token.text:<12} {token.dep_:<10} {token.head.text:<12} {token.pos_:<6}")
 
-    # # Named Entity Recognition
-    # print("\nNamed Entities:")
-    # for ent in doc.ents:
-    #     print(f"{ent.text:<20} {ent.label_:<10}")
+        # Named Entity Recognition
+        print("\nNamed Entities:")
+        for ent in doc.ents:
+            print(f"{ent.text:<20} {ent.label_:<10}")
+    
+linker()

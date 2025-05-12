@@ -339,20 +339,23 @@ def mic_event(board):
 
     global vb
     if vb == 0:
-        board.add_math_ent("y = x")
+        board.add_math_ent("y = 2*x")
         vb = 1
     elif vb == 1:
-        board.add_math_ent("y = a")
+        board.modify_math_ent(['integrate', 'x'], 0)
         vb = 2
     elif vb == 2:
-        board.add_math_ent("y = b")
+        board.add_math_ent("y = x*sin(x+2)")
         vb = 3
     elif vb == 3:
-        board.modify_math_ent(['sub', '33'], 0)
+        board.modify_math_ent(['integrate', 'a'], 1)
         vb = 4
     elif vb == 4:
-        board.modify_math_ent(['square', '33'], 1)
+        board.add_math_ent("y = x*sin(x+2)")
         vb = 5
+    elif vb == 5:
+        board.modify_math_ent(['integrate'], 2)
+        vb = 6
     
 def undo_event(board):
     board.undo()
