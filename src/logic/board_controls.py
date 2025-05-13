@@ -14,7 +14,7 @@ from .board_data import BoardData
 from .graph_widget import GraphWidget
 from .toast_widget import Toast
 import sympy
-from .link import linker
+from linker.link import *
 import random
 import math
  
@@ -192,6 +192,7 @@ class BoardFile(QWidget):
         
     # command should be a tuple of (command, other args, ...)
     def modify_math_ent(self, command, index = None):
+        # print('-> From sympy. command:', command)
         if index is not None:
             self.current_math_ent_index = index
         # Get math_ent
@@ -328,8 +329,40 @@ class BoardFile(QWidget):
 
 # Control functions
 vb = 0
+test_inputs = [
+    {
+        'sentence': "lets define <equation>",
+        'entities': [
+            {'text': 'y=x**2+2*x', 'type': 'equation'}
+        ]
+    },
+    {
+        'sentence': "transpose everything to the left hand side.",
+        'entities': []
+    },
+    {
+        'sentence': "now let us add <expression>",
+        'entities': [
+            {'text': 'x+1', 'type': 'expression'},
+        ]
+    },
+    {
+        'sentence': "then subtract <expression>",
+        'entities': [
+            {'text': 'x**2', 'type': 'expression'}
+        ]
+    },
+    {
+        'sentence': "lastly square the expression",
+        'entities': []
+    }
+]
+
 def mic_event(board):
-    # linker(board)
+    global vb
+    linker(board, test_inputs[vb]['sentence'], test_inputs[vb]['entities'])
+    vb += 1
+    
     # input = asr_caller()
     # print('input: ', input)
     # try:
@@ -337,25 +370,25 @@ def mic_event(board):
     # except:
     #     print('cant do it')
 
-    global vb
-    if vb == 0:
-        board.add_math_ent("y = 2*x")
-        vb = 1
-    elif vb == 1:
-        board.modify_math_ent(['integrate', 'x'], 0)
-        vb = 2
-    elif vb == 2:
-        board.add_math_ent("y = x*sin(x+2)")
-        vb = 3
-    elif vb == 3:
-        board.modify_math_ent(['integrate', 'a'], 1)
-        vb = 4
-    elif vb == 4:
-        board.add_math_ent("y = x*sin(x+2)")
-        vb = 5
-    elif vb == 5:
-        board.modify_math_ent(['integrate'], 2)
-        vb = 6
+    # global vb
+    # if vb == 0:
+    #     board.add_math_ent("y = 2*x")
+    #     vb = 1
+    # elif vb == 1:
+    #     board.modify_math_ent(['integrate', 'x'], 0)
+    #     vb = 2
+    # elif vb == 2:
+    #     board.add_math_ent("y = x*sin(x+2)")
+    #     vb = 3
+    # elif vb == 3:
+    #     board.modify_math_ent(['integrate', 'a'], 1)
+    #     vb = 4
+    # elif vb == 4:
+    #     board.add_math_ent("y = x*sin(x+2)")
+    #     vb = 5
+    # elif vb == 5:
+    #     board.modify_math_ent(['integrate'], 2)
+    #     vb = 6
     
 def undo_event(board):
     board.undo()

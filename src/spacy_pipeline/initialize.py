@@ -6,7 +6,7 @@ import spacy
 from spacy_pipeline.dep_parser.initialize import *
 from spacy_pipeline.ner.initialize import *
 
-def init_pipeline(ner_model_name='22k_1-1988'):
+def init_pipeline(ner_model_name='23k_best'):
     NLP_PIPELINE = load_parser()
     init_NER(NLP_PIPELINE, ner_model_name)
     

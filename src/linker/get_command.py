@@ -17,7 +17,7 @@ _cmd2op = {
     'cube': re.compile(r'\bcube\b'),
     'squareroot': re.compile(r'\bsquare +root\b'),
     'cuberoot': re.compile(r'\bcube +root\b'),
-    'transpose': re.compile(r'\btranspose\b'),
+    'transpose': re.compile(r'\btranspose\b|\btrans'),
     'factor': re.compile(r'\bfactor\b'),
     'product_rule': re.compile(r'\bproduct +rule\b'),
     'quotient_rule': re.compile(r'\bquotient +rule\b'),
@@ -30,6 +30,8 @@ _cmd2op = {
 }
 # things to add: define if integral or derivative, transpose terms vs all, no method, simplify w/o method
 
+all_qualifiers = re.compile(r'\b(all|whole|entire|complete|everything)\b')
+
 # maps the command from the voice input to the sympy command
 def get_command(doc_ents, text: str):
     packed_ents = _pack_ents(doc_ents)
@@ -38,37 +40,40 @@ def get_command(doc_ents, text: str):
     for command in packed_ents.get('command', []):
         for cmd_type, pattern in _cmd2op.items():
             if pattern.search(command.text):
-                result['command'] = cmd_type
+                result['text'] = cmd_type
                 result['ent'] = command
                 break
-        if result and not 'no_method' in result['command']: #allow no_method to be overwritten
+        if result and not 'no_method' in result['text']: #allow no_method to be overwritten
             break
             
-    if not result or 'no_method' in result['command']:
+    if not result or 'no_method' in result['text']:
         for method in packed_ents.get('method', []):
             for cmd_type, pattern in _cmd2op.items():
                 if pattern.search(method.text):
-                    result['command'] = cmd_type
+                    result['text'] = cmd_type
                     result['ent'] = method
                     break
-            if result and not 'no_method' in result['command']:
+            if result and not 'no_method' in result['text']:
                 break
     
-    print(result)
-    if 'command' not in result:
-        return
+    if 'text' not in result:
+        return {}, packed_ents
     
-    if result['command'] == 'setup':
+    if result['text'] == 'setup':
         if _cmd2op['derivative_no_method'].search(text):
-            result['command'] += '_differentiation'
+            result['text'] += '_differentiate'
         elif _cmd2op['integrate_no_method'].search(text):
-            result['command'] += '_integration'
-
+            result['text'] += '_integrate'
+    elif result['text'] == 'transpose':
+        if all_qualifiers.search(text):
+            result['text'] += '_all'
+        else:
+            result['text'] += '_term'
+    
     return result, packed_ents
         
 # Packs ents from doc.ents into a dict
 def _pack_ents(doc_ents: tuple):
-    print(doc_ents)
     temp_dict = {}
     for ent in doc_ents:
         label = 'exp_eq' if ent.label_ in ('expression', 'equation') else ent.label_

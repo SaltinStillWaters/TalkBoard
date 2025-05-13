@@ -83,7 +83,11 @@ def _add_ner_to_pipeline(nlp_pipeline, ner_model_path):
                 start_char = r["start"]
                 end_char = r["end"]
                 label = r["entity_group"]
-                span = doc.char_span(start_char, end_char, label=label)
+                span = doc.char_span(start_char, end_char, label=label, alignment_mode="expand")
+
+                ## DEBUGGING
+                # if span is None:
+                #     print(f"Span failed: {r['word']} ({start_char}-{end_char})")
                 if span is not None:
                     ents.append(span)
             doc.ents = ents
