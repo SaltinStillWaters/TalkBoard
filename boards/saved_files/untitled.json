@@ -6,7 +6,7 @@
         {
             "math_ent": {
                 "type": "Expression",
-                "current_eq": "Derivative(x**2*exp(x)*sin(x)*cos(x), x)",
+                "current_eq": "x**2*exp(x)*(-sin(x))*sin(x) + x**2*exp(x)*sin(x)*cos(x) + x**2*exp(x)*cos(x)*cos(x) + (2*x)*exp(x)*sin(x)*cos(x)",
                 "history": [
                     "x**2*exp(x)*sin(x)*cos(x)",
                     "Derivative(x**2*exp(x)*sin(x)*cos(x), x)",
