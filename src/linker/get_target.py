@@ -1,6 +1,4 @@
-from .get_command import *
-
-prep2direction = {
+_prep2direction = {
     'to': 'dest',
     'into': 'dest',
     'onto': 'dest',
@@ -9,14 +7,13 @@ prep2direction = {
     'of': 'source',
 }
 
-def get_attributes(command_ent, attr_ents):
+def get_direction(command_ent, attr_ents):
     command_root = command_ent.root
-    attributes = []
 
     for attr in attr_ents:
         attr_root = attr.root
         direction = None
-        role = None
+        # role = None
 
         # Check if related to the command
         is_related = (
@@ -28,7 +25,7 @@ def get_attributes(command_ent, attr_ents):
         if not is_related:
             continue
 
-        # Look for prepositional modifier ("to", "from", etc.)
+        # Looks for prepositional modifier ("to", "from", etc.)
         for token in attr_root.lefts:
             if token.dep_ == 'case' and token.pos_ == 'ADP':
                 direction = token.text.lower()
@@ -41,41 +38,32 @@ def get_attributes(command_ent, attr_ents):
                     direction = token.text.lower()
                     break
 
-        # Assign a general syntactic role
-        if attr_root.dep_ in {'obl', 'nmod', 'pobj', 'advmod'}:
-            role = attr_root.dep_
-        else:
-            role = 'proximity'
+        ## Assign a general syntactic role. Optional
+        # if attr_root.dep_ in {'obl', 'nmod', 'pobj', 'advmod'}:
+        #     role = attr_root.dep_
+        # else:
+        #     role = 'proximity'
 
-        attributes.append({
-            'text': attr.text,
-            'direction': prep2direction.get(direction),
-            # 'dep': role,
-            # 'span': attr
-        })
-
-    result = []
-    for attr in attributes:
-        if not attr['direction']:
-            if 'right' in attr['text']:
-                result.append('to_right')
-            else:
-                result.append('to_left')
+        direction = _prep2direction.get(direction, None)
+        match direction:
+            case 'source':
+                if 'right' in attr.text:
+                    return 'to_left'
+                elif 'left' in attr.text:
+                    return 'to_right'
+            case 'dest' | None:
+                if 'right' in attr.text:
+                    return 'to_right'
+                elif 'left' in attr.text:
+                    return 'to_left'
                 
-        if attr['direction'] == 'source':
-            if 'right' in attr['text']:
-                result.append('to_left')
-            else:
-                result.append('to_right')
-                
-            
     ## Debug output
     # print("Command Attributes with Direction:")
     # for attr in attributes:
     #     print(f"  {attr['text']} ({attr['direction']})")
 
-    return result
 
+# Used to get the target expr/eq of a command
 def get_target(command_ent, exp_eq_ents):
     command_root = command_ent.root
     target_indices = []
