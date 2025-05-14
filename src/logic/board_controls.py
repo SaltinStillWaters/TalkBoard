@@ -38,12 +38,10 @@ class BoardFile(QWidget):
             print('in Board_File...')
             board_data_dict = self.load_board(json_file)
             print('done Loading Board_File...')
-            print(board_data_dict)
 
             if board_data_dict is not None:
                 self.board_data = BoardData.from_dict(board_data_dict) 
                 print('done Passing Board_File...')
-                print(self.board_data["math_ent_list"])
                 self.gen_board()
                 print('done Generating Board_File...')
         else:

@@ -1,5 +1,6 @@
 import json
 from datetime import date
+from .math_ent_wrapper import MathEntWrapper
 
 class BoardData:
     def __init__(self, math_ent_list = [], math_ent_seq = [], color_dict = {}, date_created = str(date.today()), date_modified = str(date.today())):
@@ -25,7 +26,9 @@ class BoardData:
             }
         
     def from_dict(data):
-        obj = BoardData(data["math_ent_list"], data["math_ent_seq"], data["color_dict"], data["date_created"], data["date_modified"])
+        color_dict = {int(k): v for k, v in data["color_dict"].items()}
+        math_ent_list = [MathEntWrapper.from_dict(math_ent) for math_ent in data["math_ent_list"]]
+        obj = BoardData(math_ent_list, data["math_ent_seq"], color_dict, data["date_created"], data["date_modified"])
         return obj
     
     def update_date_modified(self):
