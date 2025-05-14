@@ -8,15 +8,11 @@ from logic import BoardFile, mic_event, undo_event, redo_event, save_event, expo
 class UI_BoardWindow(QWidget):
     # Accept window_manager and a parameter for window title
     # If window title is not supplied, then default will be untitle board.
-    def __init__(self, window_manager, json_file = ""): 
+    def __init__(self, window_manager, json_file, is_existing_file = False): 
         super().__init__()
-        
-        if (json_file != ""):
-            self.json_file = json_file
-            self.new_exist = True
-        else:
-            self.json_file = "Untitled Board"
-            self.new_exist = False
+
+        self.json_file = json_file
+        self.is_existing_file = is_existing_file
 
         self.setWindowTitle(f"TalkBoard - {self.json_file}")
         self.window_manager = window_manager  # Store reference to Main Window Manager
@@ -100,11 +96,6 @@ class UI_BoardWindow(QWidget):
             # Allow to switch back and display the dashboard.
         self.btn_home.clicked.connect(self.close_board_and_go_home)
 
-        # Horizontal Line Below Header
-        # self.vline_separator = QFrame(self.frm_header)
-        # self.vline_separator.setObjectName("hdr_vlineSeparator")
-        # self.vline_separator.setFixedWidth(2)  # Thickness of the line
-
         # Board Title
         self.lbl_board_title = QLabel(self.frm_header)
         self.lbl_board_title.setObjectName("lbl_board_title")
@@ -119,7 +110,6 @@ class UI_BoardWindow(QWidget):
         
         # Add each element into the lyt_hdr_content
         self.lyt_header.addWidget(self.btn_home)
-        # self.lyt_header.addWidget(self.vline_separator)
         self.lyt_header.addWidget(self.lbl_board_title)
         self.lyt_header.addWidget(self.btn_board_settings)
 
@@ -131,14 +121,17 @@ class UI_BoardWindow(QWidget):
         self.frm_body = QWidget(self)
         self.lyt_body = QVBoxLayout(self.frm_body)
 
+        print('in Board...')
+
+
         # Board File Area
-        # if (self.new_exist == False):
-        #     self.board_file = BoardFile(self.frm_body)
-        # else:
-        #     self.board_file = BoardFile(self.frm_body, json_file=self.json_file)
+        if (self.is_existing_file == False):
+            self.board_file = BoardFile(self.frm_body)
+        else:
+            self.board_file = BoardFile(self.frm_body, json_file=self.json_file)
             
-        # self.board_file.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
-        # self.lyt_body.addWidget(self.board_file, 1)
+        self.board_file.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+        self.lyt_body.addWidget(self.board_file, 1)
 
         # Toolbar
         # self.show_toolbar()

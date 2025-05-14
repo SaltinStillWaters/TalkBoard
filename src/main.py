@@ -1,6 +1,5 @@
 import sys, os
-import initializer #Important! Initializes the models
-
+#import initializer #Important! Initializes the models
 from PyQt5.QtWidgets import QApplication, QMainWindow, QStackedWidget, QWidget, QVBoxLayout
 from PyQt5.QtGui import QFontDatabase, QFont
 from PyQt5.QtCore import Qt
@@ -36,14 +35,15 @@ class WindowManager(QMainWindow):
         self.showMaximized()
 
 
-    def open_board(self, file_name):
+    def open_board(self, file_name, is_existing_file):
+        print('in Main...')
         # Check if this board is already open
         if file_name in self.open_windows:
             board_window = self.open_windows[file_name]
             self.stack_window_manager.setCurrentWidget(board_window)
         else:
             # Create and store new board window
-            board_window = UI_BoardWindow(self, file_name)
+            board_window = UI_BoardWindow(self, file_name, is_existing_file)
             self.stack_window_manager.addWidget(board_window)
             self.open_windows[file_name] = board_window
             self.stack_window_manager.setCurrentWidget(board_window)

@@ -163,7 +163,7 @@ class UI_BoardInstance(QWidget):
     def open_board(self):
         try:
             print(f"Opening board {self.json_filename}...")
-            self.window_manager.open_board(self.json_filename)
+            self.window_manager.open_board(self.json_filename, True)
         except Exception as e:
             print(f"Error opening new board: {e}")
         
