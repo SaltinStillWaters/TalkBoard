@@ -57,8 +57,8 @@ class Equation(MathEnt):
                     )
             else:
                 self.eq = sympy.Eq(
-                    sympy.Add(self.eq.lhs, math_ent.expr, evaluate = False), 
-                    sympy.Add(self.eq.rhs, math_ent.expr, evaluate = False)
+                    sympy.Add(self.eq.lhs, -math_ent.expr, evaluate = False), 
+                    sympy.Add(self.eq.rhs, -math_ent.expr, evaluate = False)
                 )
             self._history.append(str(self))
             
