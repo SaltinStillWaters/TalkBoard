@@ -5,7 +5,7 @@ from PyQt5.QtWidgets import QWidget, QSizePolicy, QVBoxLayout, QFileDialog
 from PyQt5.QtCore import Qt, QSizeF, QMarginsF, QStandardPaths
 from PyQt5.QtGui import QPainter, QColor, QFont, QImage, QPdfWriter
 from .equation_snapshot import EquationSnapshot
-from asr.caller import *
+#from asr.caller import *
 from .math_ent import MathEnt
 from .equation import Equation
 from .expression import Expression
@@ -13,14 +13,13 @@ from .math_ent_wrapper import MathEntWrapper
 from .board_data import BoardData
 from .graph_widget import GraphWidget
 from .toast_widget import Toast
-import sympy
 import linker.link as link
 from linker.command_handler import CommandStateManager as CSM
 import random
 import math
  
 class BoardFile(QWidget):
-    def __init__(self, parent=None, json_file=None):
+    def __init__(self, parent=None, json_file = None):
         super().__init__(parent)
         self.parent = parent
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
@@ -36,10 +35,16 @@ class BoardFile(QWidget):
         self.setLayout(self.layout)
         
         # To be reviewed... ~ Marnel
-        if (json_file != None):
-            self.load_board(json_file)
-            self.board_data = BoardData.from_dict(self.load_board)
-            self.gen_board()
+        if json_file is not None:
+            print('in Board_File...')
+            board_data_dict = self.load_board(json_file)
+            print('done Loading Board_File...')
+
+            if board_data_dict is not None:
+                self.board_data = BoardData.from_dict(board_data_dict) 
+                print('done Passing Board_File...')
+                self.gen_board()
+                print('done Generating Board_File...')
         else:
             self.board_data = BoardData()
 
@@ -141,33 +146,27 @@ class BoardFile(QWidget):
             with open(file_path, "w", encoding="utf-8") as file:
                 file.write(json.dumps(self.board_data.to_dict(), indent=4))
 
-    def load_board(self, file):
-        """ Loads board content from a JSON file. """
-        save_folder = "saved_files"
-        os.makedirs(save_folder, exist_ok=True)
+    def load_board(self, board_file):
+        """Loads board content from a JSON file directly without prompting."""
+        base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "boards", "saved_files"))
+        os.makedirs(base_dir, exist_ok=True)
 
-        options = QFileDialog.Options()
-        file_path, _ = QFileDialog.getSaveFileName(
-            self, "Save Board", os.path.join(save_folder, "untitled.json"),
-            "All Files ()", options=options
-        )
+        file_path = os.path.join(base_dir, f"{board_file}.json")
 
-        # Check if the file exists
-        if os.path.exists(full_file_path):
+        if os.path.exists(file_path):
             try:
-                if full_file_path:
-                    with open(full_file_path, "r", encoding="utf-8") as file:
-                        self.board_data = BoardData.from_dict(json.load(file))
-                
-                # Clear the current board
-                self.clear_board()
-                
-                # Generate the board with the loaded data
-                self.gen_board()
+                with open(file_path, "r", encoding="utf-8") as file:
+                    data = json.load(file)  # Load the JSON content into a dictionary
+
+                # Return the data so it can be passed to BoardData
+                return data
             except (json.JSONDecodeError, IOError) as e:
                 print(f"An error occurred while loading the board: {e}")
         else:
-            print(f"The file {full_file_path} does not exist.")
+            print(f"The file {file_path} does not exist.")
+            return None  # Return None if file doesn't exist
+
+
     
     def clear_board(self):
         while self.layout.count():

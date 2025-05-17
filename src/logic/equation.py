@@ -180,6 +180,7 @@ class Equation(MathEnt):
                 sympy.Derivative(self.eq.rhs, math_ent.expr)
             )
             self._history.append(str(self))
+            self.in_derivation = True
     
     def differentiate_no_method(self):
         if not self.in_derivation:
@@ -197,6 +198,10 @@ class Equation(MathEnt):
         function_form, symbolic_form = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).product_rule()
         self._history.append(str(self.eq.lhs) + '=' + str(function_form))
         self._history.append(str(self.eq.lhs) + '=' + str(symbolic_form))
+        self.eq = sympy.Eq(
+            sympy.parse_expr(str(self.eq.lhs), evaluate = False),
+            sympy.parse_expr(str(symbolic_form), evaluate = False)
+        )
         self.in_derivation = False
     
     def quotient_rule(self):
@@ -205,6 +210,10 @@ class Equation(MathEnt):
         function_form, symbolic_form = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).quotient_rule()
         self._history.append(str(self.eq.lhs) + '=' + str(function_form))
         self._history.append(str(self.eq.lhs) + '=' + str(symbolic_form))
+        self.eq = sympy.Eq(
+            sympy.parse_expr(str(self.eq.lhs), evaluate = False),
+            sympy.parse_expr(str(symbolic_form), evaluate = False)
+        )
         self.in_derivation = False
     
     def power_rule(self):
@@ -213,6 +222,10 @@ class Equation(MathEnt):
         function_form, symbolic_form = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).power_rule()
         self._history.append(str(self.eq.lhs) + '=' + str(function_form))
         self._history.append(str(self.eq.lhs) + '=' + str(symbolic_form))
+        self.eq = sympy.Eq(
+            sympy.parse_expr(str(self.eq.lhs), evaluate = False),
+            sympy.parse_expr(str(symbolic_form), evaluate = False)
+        )
         self.in_derivation = False
     
     def exponential_rule(self):
@@ -221,6 +234,10 @@ class Equation(MathEnt):
         function_form, symbolic_form = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).exponential_rule()
         self._history.append(str(self.eq.lhs) + '=' + str(function_form))
         self._history.append(str(self.eq.lhs) + '=' + str(symbolic_form))
+        self.eq = sympy.Eq(
+            sympy.parse_expr(str(self.eq.lhs), evaluate = False),
+            sympy.parse_expr(str(symbolic_form), evaluate = False)
+        )
         self.in_derivation = False
     
     def chain_rule(self):
@@ -229,6 +246,10 @@ class Equation(MathEnt):
         function_form, symbolic_form = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).chain_rule()
         self._history.append(str(self.eq.lhs) + '=' + str(function_form))
         self._history.append(str(self.eq.lhs) + '=' + str(symbolic_form))
+        self.eq = sympy.Eq(
+            sympy.parse_expr(str(self.eq.lhs), evaluate = False),
+            sympy.parse_expr(str(symbolic_form), evaluate = False)
+        )
         self.in_derivation = False
     
     def setup_integration(self, math_ent : Expression = None):
@@ -269,6 +290,10 @@ class Equation(MathEnt):
         str_steps = [str(step) for step in integral_obj.steps]
         self._history.extend(str_steps)
         self._history.append(str(self.eq.lhs) + '=' + str(integral_obj.get_result()))
+        self.eq = sympy.Eq(
+            sympy.parse_expr(str(self.eq.lhs), evaluate = False),
+            sympy.parse_expr(str(integral_obj.get_result()), evaluate = False)
+        )
     
     def simplify(self):
         self.eq = sympy.Eq(

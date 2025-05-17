@@ -84,6 +84,7 @@ class Expression(MathEnt):
             return
         self._history.append(str(function_form))
         self._history.append(str(symbolic_form))
+        self.expr = sympy.parse_expr(str(symbolic_form), evaluate = False)
         self.in_derivation = False
     
     def quotient_rule(self):
@@ -94,6 +95,7 @@ class Expression(MathEnt):
             return
         self._history.append(str(function_form))
         self._history.append(str(symbolic_form))
+        self.expr = sympy.parse_expr(str(symbolic_form), evaluate = False)
         self.in_derivation = False
     
     def power_rule(self):
@@ -102,6 +104,7 @@ class Expression(MathEnt):
         function_form, symbolic_form = Derivative(self.expr.args[0], self.expr.args[1]).power_rule()
         self._history.append(str(function_form))
         self._history.append(str(symbolic_form))
+        self.expr = sympy.parse_expr(str(symbolic_form), evaluate = False)
         self.in_derivation = False
     
     def exponential_rule(self):
@@ -110,6 +113,7 @@ class Expression(MathEnt):
         function_form, symbolic_form = Derivative(self.expr.args[0], self.expr.args[1]).exponential_rule()
         self._history.append(str(function_form))
         self._history.append(str(symbolic_form))
+        self.expr = sympy.parse_expr(str(symbolic_form), evaluate = False)
         self.in_derivation = False
     
     def chain_rule(self):
@@ -118,6 +122,7 @@ class Expression(MathEnt):
         function_form, symbolic_form = Derivative(self.expr.args[0], self.expr.args[1]).chain_rule()
         self._history.append(str(function_form))
         self._history.append(str(symbolic_form))
+        self.expr = sympy.parse_expr(str(symbolic_form), evaluate = False)
         self.in_derivation = False
     
     def setup_integration(self, math_ent = None):
@@ -135,7 +140,7 @@ class Expression(MathEnt):
     def integrate_no_steps(self):
         if not self.in_integration:
             raise IntegralSetupError()
-        self.expr =self.expr.doit()
+        self.expr = self.expr.doit()
         self._history.append(str(self))
         self.in_integration = False
     
@@ -148,6 +153,7 @@ class Expression(MathEnt):
         
         str_steps = [str(step) for step in integral_obj.steps]
         self._history.extend(str_steps)
+        self.expr = sympy.parse_expr(integral_obj.steps[-1], evaluate = False)
         self.in_integration = False
         
     def simplify(self):
@@ -177,3 +183,8 @@ class Expression(MathEnt):
             "current_eq": str(self),
             "history": self._history
         }
+    
+    def from_dict(data):
+        obj = Expression(data["current_eq"])
+        obj._history = data["history"]
+        return obj

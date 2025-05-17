@@ -2,11 +2,10 @@ from PyQt5.QtCore import Qt, QRect, QSize
 from PyQt5.QtWidgets import QWidget, QFrame, QLabel, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy, QMenu, QAction, QInputDialog, QMessageBox
 from gui.styles import load_stylesheet, add_frameShadow
 from res import get_icon, set_iconSize, get_pixmap
-from gui.board import UI_BoardWindow
-from gui.windows.widgets.wid_qwidget_clickable import ClickableWidget
+from .wid_qwidget_clickable import ClickableWidget
 from logic import move_json_file, change_board_name, delete_json_file
 
-class UI_BoardInstance(QWidget):
+class BoardInstance(QWidget):
     def __init__(self, window_manager, section, json_file):
         super().__init__()
 
@@ -163,7 +162,7 @@ class UI_BoardInstance(QWidget):
     def open_board(self):
         try:
             print(f"Opening board {self.json_filename}...")
-            self.window_manager.open_board(self.json_filename)
+            self.window_manager.open_board(self.json_filename, True)
         except Exception as e:
             print(f"Error opening new board: {e}")
         
