@@ -15,8 +15,13 @@ QWidget {
 QPushButton {
   border-radius: 5px;
   padding: 10px 10px 10px 10px;
+
+  font-size: 15px;
+  font-weight: bold;
+  text-align: left; 
+  color: white;
 }
 
 QPushButton:hover {
-  background-color: #D5ED9F;
+  background-color: #00712d;
 }

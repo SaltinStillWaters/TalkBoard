@@ -9,20 +9,18 @@ class UI_SplashScreen(QWidget):
     def __init__(self):
         super().__init__()
 
-        self.open_main_window()
+        self.setObjectName("win_splash_screen")
+        self.setWindowFlag(Qt.FramelessWindowHint)
+        self.setFixedSize(600, 400)
 
-        # self.setObjectName("win_splash_screen")
-        # self.setWindowFlag(Qt.FramelessWindowHint)
-        # self.setFixedSize(600, 400)
+        splash_stylesheet = load_stylesheet("splash_screen.qss")            # Loads the style sheets
+        self.setStyleSheet(splash_stylesheet) # Loads the styles
 
-        # splash_stylesheet = load_stylesheet("splash_screen.qss")            # Loads the style sheets
-        # self.setStyleSheet(splash_stylesheet) # Loads the styles
+        self.setup_ui()
 
-        # self.setup_ui()
+        print("Opening Talkboard...")
 
-        # print("Opening Talkboard...")
-
-        # self.loading_progress()
+        self.loading_progress()
 
     def paintEvent(self, event):
         painter = QPainter(self)
@@ -78,7 +76,7 @@ class UI_SplashScreen(QWidget):
         self.progress = 0
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.update_progress)
-        self.timer.start(100)  # update every 50 milliseconds
+        self.timer.start(10)  # update every 50 milliseconds
 
     def update_progress(self):
         if self.progress >= 100:
