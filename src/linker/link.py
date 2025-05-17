@@ -10,7 +10,7 @@ def getTargetsAndTypes(command_ent, exp_eq_ents, exp_eq_list):
     try:
         target_indices, target_types = get_target(command_ent, exp_eq_ents)
         targets = [exp_eq_list[x]['text'] for x in target_indices] # add checker
-    except KeyError as ex:
+    except Exception as ex:
         target_indices = []
         target_types = []
         targets = []

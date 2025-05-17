@@ -74,7 +74,12 @@ def get_command(doc_ents: tuple, text: str):
     print('doc ents:', doc_ents, 'packed ents:', packed_ents)
     # Early return, since no command found
     if not result:
-        return {}, packed_ents
+        if _cmd2op['differentiate_no_method'].search(text):
+            result['text'] = 'setup_differentiate'
+        elif _cmd2op['integrate_no_method'].search(text):
+            result['text'] = 'setup_integrate'
+
+        return result, packed_ents
     
     # Special cases:
     if 'no_method' in result['text'] and _cmd2op['switch'].search(text):
