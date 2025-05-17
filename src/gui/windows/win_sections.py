@@ -5,9 +5,8 @@ from res import get_icon, get_pixmap, set_iconSize
 from logic import read_json_files_from
 from gui.styles import load_stylesheet, add_frameShadow
 from gui.windows.widgets import UI_BoardInstance, FlowLayout
-from gui.board import UI_BoardWindow
 
-class UI_MainWindow(QMainWindow):
+class UI_SectionWindow(QMainWindow):
     def __init__(self, section, window_manager):
         super().__init__()
 
