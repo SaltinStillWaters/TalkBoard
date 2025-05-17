@@ -120,6 +120,7 @@ class Equation(MathEnt):
                 sympy.Derivative(self.eq.rhs, math_ent.expr)
             )
             self._history.append(str(self))
+            self.in_derivation = True
     
     def differentiate_no_method(self):
         if not self.in_derivation:
