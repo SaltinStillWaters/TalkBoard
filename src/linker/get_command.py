@@ -37,13 +37,15 @@ _raw_patterns = {
     'simplify_no_method': r'\bsimplify\b',
     'differentiate_no_method': r'\b(deriv|differenti)',
     'integrate_no_method': r'\b(integra)',
+    
+    'switch': r'\bswitch\b'
 }
 
 # Compiles the regexes in _raw_patterns
 _cmd2op = {key: re.compile(val, re.IGNORECASE) for key, val in _raw_patterns.items()}
 
 # Used to know tranposition of expr vs whole side
-all_qualifiers = re.compile(r'\b(all|whole|entire|complete|everything)\b')
+_all_qualifiers = re.compile(r'\b(all|whole|entire|complete|everything)\b')
 
 # maps the command from the voice input to the sympy command
 def get_command(doc_ents: tuple, text: str):
@@ -69,24 +71,30 @@ def get_command(doc_ents: tuple, text: str):
             if result and 'no_method' not in result['text']:
                 break
     
+    print('doc ents:', doc_ents, 'packed ents:', packed_ents)
     # Early return, since no command found
     if not result:
         return {}, packed_ents
     
     # Special cases:
-    if 'setup' in result['text']:
+    if 'no_method' in result['text'] and _cmd2op['switch'].search(text):
+        print('------->1')
+        result['text'] = 'switch'
+    elif 'setup' in result['text']:
+        print('------->2')
         if _cmd2op['differentiate_no_method'].search(text):
             result['text'] += '_differentiate'
         elif _cmd2op['integrate_no_method'].search(text):
             result['text'] += '_integrate'
     elif result['text'] == 'transpose':
-        if all_qualifiers.search(text):
+        if _all_qualifiers.search(text):
             result['text'] += '_all'
         else:
             result['text'] += '_term'
     elif result['text'].endswith('_no_method'):
         result['text'] = result['text'].removesuffix('_no_method')
 
+    print(result, packed_ents)
     return result, packed_ents
         
 # Packs ents from doc.ents into a dict

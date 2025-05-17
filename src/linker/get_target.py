@@ -65,6 +65,7 @@ def get_direction(command_ent, attr_ents):
 
 # Used to get the target expr/eq of a command
 def get_target(command_ent, exp_eq_ents):
+    print(command_ent, type(command_ent))
     command_root = command_ent.root
     target_indices = []
     target_types = []
