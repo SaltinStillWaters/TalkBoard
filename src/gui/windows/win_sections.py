@@ -4,7 +4,7 @@ from PyQt5.QtCore import Qt
 from res import get_icon, get_pixmap, set_iconSize
 from logic import read_json_files_from
 from gui.styles import load_stylesheet, add_frameShadow
-from gui.windows.widgets import BoardInstance, FlowLayout, ExpandingButton
+from gui.windows.widgets import BoardInstance, FlowLayout, ExpandingButton, SortButton
 
 
 class UI_SectionWindow(QMainWindow):
@@ -212,29 +212,30 @@ class UI_SectionWindow(QMainWindow):
         
         
         if (self.section == 'Dashboard'):
-            # For Sorting the boards in the dashboard
-            # Search Button
-            self.btn_sort = QPushButton(self.nav_search_bar)
-            self.btn_sort.setObjectName("btn_sort")
-            self.btn_sort.setIcon(get_icon("up.png"))
-            self.btn_sort.setIconSize(set_iconSize(30, 30))
+            self.btn_sort = SortButton()
+            # # For Sorting the boards in the dashboard
+            # # Search Button
+            # self.btn_sort = QPushButton(self.nav_search_bar)
+            # self.btn_sort.setObjectName("btn_sort")
+            # self.btn_sort.setIcon(get_icon("up.png"))
+            # self.btn_sort.setIconSize(set_iconSize(30, 30))
 
-            self.btn_sort_by = QPushButton("Sort by:")
+            # self.btn_sort_by = QPushButton("Sort by:")
 
-            # Create the menu
-            sort_menu = QMenu(self.btn_sort_by)
-            self.btn_sort.setObjectName("btn_sort_by")
-            action_name = QAction("By Name", self.btn_sort_by)
-            action_modified = QAction("By Modified Date", self.btn_sort_by)
-            action_created = QAction("By Created Date", self.btn_sort_by)
+            # # Create the menu
+            # sort_menu = QMenu(self.btn_sort_by)
+            # self.btn_sort.setObjectName("btn_sort_by")
+            # action_name = QAction("By Name", self.btn_sort_by)
+            # action_modified = QAction("By Modified Date", self.btn_sort_by)
+            # action_created = QAction("By Created Date", self.btn_sort_by)
 
-            # Connect actions to functions
-            # action_edit.triggered.connect(lambda: self.change_board_name())
-            # action_delete.triggered.connect(lambda: self.confirm_move_board('saved_files', 'deleted_files'))
+            # # Connect actions to functions
+            # # action_edit.triggered.connect(lambda: self.change_board_name())
+            # # action_delete.triggered.connect(lambda: self.confirm_move_board('saved_files', 'deleted_files'))
 
-            sort_menu.addAction(action_name)
-            sort_menu.addAction(action_modified)
-            sort_menu.addAction(action_created)
+            # sort_menu.addAction(action_name)
+            # sort_menu.addAction(action_modified)
+            # sort_menu.addAction(action_created)
 
 
             self.btn_create = ExpandingButton("btn_create", "create.png", "Create Board", 30)
@@ -244,7 +245,7 @@ class UI_SectionWindow(QMainWindow):
             # Add Top Layout to Header Layout
             self.lyt_hdr_content.addWidget(self.lbl_section)
             self.lyt_hdr_content.addWidget(self.btn_sort)
-            self.lyt_hdr_content.addWidget(self.btn_sort_by)
+            # self.lyt_hdr_content.addWidget(self.btn_sort_by)
             self.lyt_hdr_content.addWidget(self.btn_create)
         else:
              # For Restoring all the boards in the Trashbin
