@@ -5,7 +5,7 @@ from res import get_icon, set_iconSize, get_pixmap
 from .wid_qwidget_clickable import ClickableWidget
 from logic import move_json_file, change_board_name, delete_json_file
 
-class UI_BoardInstance(QWidget):
+class BoardInstance(QWidget):
     def __init__(self, window_manager, section, json_file):
         super().__init__()
 

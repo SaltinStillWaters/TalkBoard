@@ -1,5 +1,4 @@
-import sys
-from PyQt5.QtWidgets import QApplication, QWidget, QFrame, QLabel, QProgressBar, QVBoxLayout, QHBoxLayout
+from PyQt5.QtWidgets import QWidget, QFrame, QLabel, QProgressBar, QVBoxLayout, QHBoxLayout
 from PyQt5.QtCore import Qt, QTimer
 from PyQt5.QtGui import QPainter
 from gui.styles import load_stylesheet
@@ -10,18 +9,20 @@ class UI_SplashScreen(QWidget):
     def __init__(self):
         super().__init__()
 
-        self.setObjectName("win_splash_screen")
-        self.setWindowFlag(Qt.FramelessWindowHint)
-        self.setFixedSize(600, 400)
+        self.open_main_window()
 
-        splash_stylesheet = load_stylesheet("splash_screen.qss")            # Loads the style sheets
-        self.setStyleSheet(splash_stylesheet) # Loads the styles
+        # self.setObjectName("win_splash_screen")
+        # self.setWindowFlag(Qt.FramelessWindowHint)
+        # self.setFixedSize(600, 400)
 
-        self.setup_ui()
+        # splash_stylesheet = load_stylesheet("splash_screen.qss")            # Loads the style sheets
+        # self.setStyleSheet(splash_stylesheet) # Loads the styles
 
-        print("Opening Talkboard...")
+        # self.setup_ui()
 
-        self.loading_progress()
+        # print("Opening Talkboard...")
+
+        # self.loading_progress()
 
     def paintEvent(self, event):
         painter = QPainter(self)

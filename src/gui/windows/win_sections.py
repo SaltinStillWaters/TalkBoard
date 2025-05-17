@@ -1,10 +1,11 @@
 import os
-from PyQt5.QtWidgets import QMainWindow, QFrame, QWidget, QLabel, QLineEdit, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy, QScrollArea 
+from PyQt5.QtWidgets import QMainWindow, QFrame, QWidget, QLabel, QLineEdit, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy, QScrollArea, QMenu, QAction 
 from PyQt5.QtCore import Qt
 from res import get_icon, get_pixmap, set_iconSize
 from logic import read_json_files_from
 from gui.styles import load_stylesheet, add_frameShadow
-from gui.windows.widgets import UI_BoardInstance, FlowLayout
+from gui.windows.widgets import BoardInstance, FlowLayout, ExpandingButton
+
 
 class UI_SectionWindow(QMainWindow):
     def __init__(self, section, window_manager):
@@ -149,31 +150,19 @@ class UI_SectionWindow(QMainWindow):
         self.lyt_nav_buttons.setSpacing(5)  # Space between widgets
 
         # Help Button
-        self.btn_help = QPushButton(self.nav_buttons)
-        self.btn_help.setObjectName("btn_help")
-        self.btn_help.setIcon(get_icon("help.png"))
-        self.btn_help.setIconSize(set_iconSize(25, 25))
+        self.btn_help = ExpandingButton("btn_help", "help.png", "Help")
         
         # Home Button - For Switching section
-        self.btn_switch_window = QPushButton(self.nav_buttons)
         if (self.section == 'Dashboard'):
             # Home Button - To Trashbin
-            self.btn_switch_window.setObjectName("btn_trash_bin")
-            self.btn_switch_window.setIcon(get_icon("trash.png"))
+            self.btn_switch_window = ExpandingButton("btn_trash_bin", "trash.png", "Go to Trashbin")
         else:
             # Home Button - To Dashboard
-            self.btn_switch_window.setObjectName("btn_dashboard")
-            self.btn_switch_window.setIcon(get_icon("board.png"))
-                # Allow to switch back and display the dashboard.
-            #self.btn_home.clicked.connect(self.window_manager.show_dashboard) 
-        self.btn_switch_window.setIconSize(set_iconSize(25, 25))
+            self.btn_switch_window = ExpandingButton("btn_dashboard", "board.png", "Go to Dashboard")
         self.btn_switch_window.clicked.connect(self.switch_window)
 
         # Settings Button
-        self.btn_settings = QPushButton(self.nav_buttons)
-        self.btn_settings.setObjectName("btn_settings")
-        self.btn_settings.setIcon(get_icon("settings.png"))
-        self.btn_settings.setIconSize(set_iconSize(25, 25))
+        self.btn_settings = ExpandingButton("btn_settings", "settings.png", "Settings")
         
         # Adding the elements to lyt_navButtons
         self.lyt_nav_buttons.addWidget(self.btn_help)
@@ -220,16 +209,43 @@ class UI_SectionWindow(QMainWindow):
         self.lbl_section.setObjectName("lbl_header")
         self.lbl_section.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)  # Expands dynamically   
         
+        
+        
         if (self.section == 'Dashboard'):
             # For Sorting the boards in the dashboard
-            self.btn_sort = QPushButton(self.frm_header)
+            # Search Button
+            self.btn_sort = QPushButton(self.nav_search_bar)
             self.btn_sort.setObjectName("btn_sort")
-            self.btn_sort.setIcon(get_icon("sort.png"))
+            self.btn_sort.setIcon(get_icon("up.png"))
             self.btn_sort.setIconSize(set_iconSize(30, 30))
+
+            self.btn_sort_by = QPushButton("Sort by:")
+
+            # Create the menu
+            sort_menu = QMenu(self.btn_sort_by)
+            self.btn_sort.setObjectName("btn_sort_by")
+            action_name = QAction("By Name", self.btn_sort_by)
+            action_modified = QAction("By Modified Date", self.btn_sort_by)
+            action_created = QAction("By Created Date", self.btn_sort_by)
+
+            # Connect actions to functions
+            # action_edit.triggered.connect(lambda: self.change_board_name())
+            # action_delete.triggered.connect(lambda: self.confirm_move_board('saved_files', 'deleted_files'))
+
+            sort_menu.addAction(action_name)
+            sort_menu.addAction(action_modified)
+            sort_menu.addAction(action_created)
+
+
+            self.btn_create = ExpandingButton("btn_create", "create.png", "Create Board", 30)
+            # Connect the button to the method that opens the board
+            self.btn_create.clicked.connect(self.open_new_board)
 
             # Add Top Layout to Header Layout
             self.lyt_hdr_content.addWidget(self.lbl_section)
             self.lyt_hdr_content.addWidget(self.btn_sort)
+            self.lyt_hdr_content.addWidget(self.btn_sort_by)
+            self.lyt_hdr_content.addWidget(self.btn_create)
         else:
              # For Restoring all the boards in the Trashbin
             self.btn_restore = QPushButton(self.frm_header)
@@ -300,25 +316,6 @@ class UI_SectionWindow(QMainWindow):
         self.board_instance_holder.adjustSize()
         self.scroll_area.viewport().update()
 
-        if (self.section == 'Dashboard'):
-            # Floating create board button
-            self.btn_create_board = QPushButton(self.frm_body)
-            self.btn_create_board.setObjectName("btn_create_board")
-            self.btn_create_board.setIcon(get_icon("create.png"))
-            self.btn_create_board.setIconSize(set_iconSize(60, 60))
-            self.btn_create_board.setFixedSize(80, 80)
-            self.btn_create_board.setGraphicsEffect(add_frameShadow(15, 0, 0, 0, 0, 0, 200))
-            self.btn_create_board.raise_()
-
-            # Connect the button to the method that opens the board
-            self.btn_create_board.clicked.connect(self.open_new_board)
-
-            # Initial position
-            self.position_create_button()
-
-            # Reposition on resize
-            self.frm_body.installEventFilter(self)
-
         self.scroll_area.viewport().installEventFilter(self)
         self.board_instance_holder.updateGeometry()
         self.adjust_holder_height()
@@ -333,7 +330,7 @@ class UI_SectionWindow(QMainWindow):
 
         cnt = 0
         for cnt, item in enumerate(result):
-            board = UI_BoardInstance(self.window_manager, self.section, item)
+            board = BoardInstance(self.window_manager, self.section, item)
             board.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
             self.lyt_content.addWidget(board)
 
@@ -360,12 +357,10 @@ class UI_SectionWindow(QMainWindow):
         print(f"\nCreating a new board...")
 
         # Now open the board with a unique name
-        self.window_manager.open_board(file_name_only)
+        self.window_manager.open_board(file_name_only, False)
 
     def eventFilter(self, source, event):
-        if source == self.frm_body and event.type() == event.Resize:
-            self.position_create_button()
-        elif source == self.scroll_area.viewport() and event.type() == event.Resize:
+        if source == self.scroll_area.viewport() and event.type() == event.Resize:
             self.adjust_holder_height()
         return super().eventFilter(source, event)
 
