@@ -13,6 +13,9 @@ from .math_ent_wrapper import MathEntWrapper
 from .board_data import BoardData
 from .graph_widget import GraphWidget
 from .toast_widget import Toast
+import sympy
+import linker.link as link
+from linker.command_handler import CommandStateManager as CSM
 import random
 import math
  
@@ -208,6 +211,7 @@ class BoardFile(QWidget):
         
     # command should be a tuple of (command, other args, ...)
     def modify_math_ent(self, command, index = None):
+        # print('-> From sympy. command:', command)
         if index is not None:
             self.current_math_ent_index = index
         # Get math_ent
@@ -271,7 +275,7 @@ class BoardFile(QWidget):
                 else:
                     math_ent.setup_differentiation()
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-            elif command[0] == 'execute_differentiation':
+            elif command[0] == 'execute_differentiate':
                 math_ent.differentiate_no_method()
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
             elif command[0] == 'product_rule':
@@ -296,7 +300,7 @@ class BoardFile(QWidget):
                 else:
                     math_ent.setup_integration()
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-            elif command[0] == 'execute_integration':
+            elif command[0] == 'execute_integrate':
                 math_ent.integrate_no_steps()
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
                 
@@ -340,7 +344,12 @@ class BoardFile(QWidget):
             else:
                 print('Unrecognized command:', command[0])
         except Exception as e:
-            Toast(str(e), 2000, self.parent)
+            print('ALLOW', CSM.get(self, 'allow_sympy_except'))
+            
+            if not CSM.get(self, 'allow_sympy_except'):
+                Toast(str(e), 2000, self.parent)
+                
+            CSM.set(self, 'allow_sympy_except', False)
         
         self.board_data_changed()
         self.clear_board()
@@ -385,7 +394,59 @@ class BoardFile(QWidget):
 
 # Control functions
 vb = 0
+test_inputs = [
+    {
+        'sentence': "lets define <equation>",
+        'entities': [
+            {'text': 'y=x**2+2*x', 'type': 'equation'}
+        ]
+    },
+    {
+        'sentence': "now get the derivative with respect to <expression>",
+        'entities': [
+            {'text': 'x', 'type': 'expression'}
+        ]
+    },
+    {
+        'sentence': "lets execute the derivative operation",
+        'entities': [
+            {'text': 'x+1', 'type': 'expression'},
+        ]
+    },
+    {
+        'sentence': "then subtract <expression>",
+        'entities': [
+            {'text': 'x**2', 'type': 'expression'}
+        ]
+    },
+    {
+        'sentence': "lastly square the expression",
+        'entities': []
+    },
+    {
+        'sentence': "lets define the derivative of <equation>",
+        'entities': [
+            {'text': 'y = 3*x+55', 'type': 'equation'},
+        ]
+    },
+    {
+        'sentence': "then switch to equation <expression>",
+        'entities': [
+            {'text': '0', 'type': 'expression'}
+        ]
+    },
+    {
+        'sentence': "lastly square the expression",
+        'entities': []
+    },
+]
+
 def mic_event(board):
+    # print('>'*20)
+    # global vb
+    # link.linker(board, test_inputs[vb]['sentence'], test_inputs[vb]['entities'])
+    # vb += 1
+    
     # input = asr_caller()
     # print('input: ', input)
     # try:
@@ -395,17 +456,29 @@ def mic_event(board):
 
     global vb
     if vb == 0:
-        board.add_math_ent("y = x*sin(x)")
+        board.add_math_ent("y = x**2")
         vb = 1
     elif vb == 1:
-        board.modify_math_ent(['integrate', 'x'], 0)
+        board.modify_math_ent(['differentiate', 'x'], 0)
         vb = 2
     elif vb == 2:
-        board.modify_math_ent(['integrate_with_steps'], 0)
+        board.modify_math_ent(['execute_differentiate'], 0)
         vb = 3
     elif vb == 3:
-        board.modify_math_ent(['all_integration_steps'], 0)
+        board.modify_math_ent(['execute_integration'], 0)
         vb = 4
+    elif vb == 4:
+        board.add_math_ent("y = 2*x")
+        vb = 5
+    elif vb == 5:
+        board.modify_math_ent(['integrate', 'x'], 1)
+        vb = 6
+    elif vb == 6:
+        board.modify_math_ent(['integrate_with_steps'], 1)
+        vb = 7
+    elif vb == 7:
+        board.modify_math_ent(['all_integration_steps'], 1)
+        vb = 8
     
 def undo_event(board):
     board.undo()

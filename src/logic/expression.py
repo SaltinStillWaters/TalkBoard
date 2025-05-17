@@ -149,7 +149,6 @@ class Expression(MathEnt):
         str_steps = [str(step) for step in integral_obj.steps]
         self._history.extend(str_steps)
         self.in_integration = False
-
         
     def simplify(self):
         self.expr = sympy.simplify(self.expr)

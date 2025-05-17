@@ -1,0 +1,114 @@
+'''
+USED TO GET THE TRUE COMMAND IN A SENTENCE
+'''
+import re
+
+__all__ = ['get_command']
+
+'''
+Patterns that map the spoken command to its equivalent
+    in the sympy layer.
+'_no_method' is suffixed to continue finding a more
+    specific command
+'''
+_raw_patterns = {
+    'setup_no_method': r'\b(let|lets)\b',
+    'setup': r'\b(say|have|define|write|set)\b',
+    'graph': r'\b(graph|draw|plot|illustrate|redraw)\b',
+    
+    'add': r'\b(add|sum|plus)\b',
+    'sub': r'\b(subtract|minus|difference)\b',
+    'mult': r'\b(times|multiply)\b',
+    'div': r'\b(divide|over)\b',
+    'raise_to': r'\braise\b',
+    'square': r'\bsquare\b',
+    'cube': r'\bcube\b',
+    'squareroot': r'\bsquare +root\b',
+    'cuberoot': r'\bcube +root\b',
+    'transpose': r'\btranspose\b|\btrans',
+    'factor': r'\bfactor\b',
+    
+    'product_rule': r'\bproduct +rule\b',
+    'quotient_rule': r'\bquotient +rule\b',
+    'power_rule': r'\bpower +rule\b',
+    'exponential_rule': r'\b(exponential|exponent) +rule\b',
+    'chain_rule': r'\bchain +rule\b',
+    
+    'simplify_no_method': r'\bsimplify\b',
+    'differentiate_no_method': r'\b(deriv|differenti)',
+    'integrate_no_method': r'\b(integra)',
+    
+    'switch': r'\bswitch\b'
+}
+
+# Compiles the regexes in _raw_patterns
+_cmd2op = {key: re.compile(val, re.IGNORECASE) for key, val in _raw_patterns.items()}
+
+# Used to know tranposition of expr vs whole side
+_all_qualifiers = re.compile(r'\b(all|whole|entire|complete|everything)\b')
+
+# maps the command from the voice input to the sympy command
+def get_command(doc_ents: tuple, text: str):
+    packed_ents = _pack_ents(doc_ents)
+    result = {}
+    
+    for cmd_ent in packed_ents.get('command', []):
+        for cmd_type, pattern in _cmd2op.items():
+            if pattern.search(cmd_ent.text):
+                result['text'] = cmd_type
+                result['ent'] = cmd_ent
+                break
+        if result and 'no_method' not in result['text']: #allow no_method to be overwritten
+            break
+            
+    if not result or 'no_method' in result['text']:
+        for method_ent in packed_ents.get('method', []):
+            for cmd_type, pattern in _cmd2op.items():
+                if pattern.search(method_ent.text):
+                    result['text'] = cmd_type
+                    result['ent'] = method_ent
+                    break
+            if result and 'no_method' not in result['text']:
+                break
+    
+    print('doc ents:', doc_ents, 'packed ents:', packed_ents)
+    # Early return, since no command found
+    if not result:
+        if _cmd2op['differentiate_no_method'].search(text):
+            result['text'] = 'setup_differentiate'
+        elif _cmd2op['integrate_no_method'].search(text):
+            result['text'] = 'setup_integrate'
+
+        return result, packed_ents
+    
+    # Special cases:
+    if 'no_method' in result['text'] and _cmd2op['switch'].search(text):
+        print('------->1')
+        result['text'] = 'switch'
+    elif 'setup' in result['text']:
+        print('------->2')
+        if _cmd2op['differentiate_no_method'].search(text):
+            result['text'] += '_differentiate'
+        elif _cmd2op['integrate_no_method'].search(text):
+            result['text'] += '_integrate'
+    elif result['text'] == 'transpose':
+        if _all_qualifiers.search(text):
+            result['text'] += '_all'
+        else:
+            result['text'] += '_term'
+    elif result['text'].endswith('_no_method'):
+        result['text'] = result['text'].removesuffix('_no_method')
+
+    print(result, packed_ents)
+    return result, packed_ents
+        
+# Packs ents from doc.ents into a dict
+def _pack_ents(doc_ents: tuple):
+    temp_dict = {}
+    for ent in doc_ents:
+        label = 'exp_eq' if ent.label_ in ('expression', 'equation') else ent.label_
+        if label not in temp_dict:
+            temp_dict[label] = []
+        temp_dict[label].append(ent)
+    
+    return temp_dict      
