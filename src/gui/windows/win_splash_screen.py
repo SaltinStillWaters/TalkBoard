@@ -31,7 +31,7 @@ class UI_SplashScreen(QWidget):
     def setup_ui(self):
         # Main layout for the splash screen
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(60, 230, 60, 0)  # Positioning inside main window
+        main_layout.setContentsMargins(60, 250, 60, 0)  # Positioning inside main window
 
         self.frm_splash = QFrame()
         self.frm_splash.setObjectName("frm_splash")
@@ -86,7 +86,7 @@ class UI_SplashScreen(QWidget):
             return
 
         self.bar_splash_progress.setValue(self.progress)
-        self.lbl_splash_percent.setText(f"{self.progress:.2f} %")
+        self.lbl_splash_percent.setText(f"{self.progress} %")
         self.progress += 1
 
     def open_main_window(self):
