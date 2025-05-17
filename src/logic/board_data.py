@@ -26,9 +26,10 @@ class BoardData:
             }
         
     def from_dict(data):
-        color_dict = {int(k): v for k, v in data["color_dict"].items()}
+        color_dict = {int(k): tuple(v) for k, v in data["color_dict"].items()}
         math_ent_list = [MathEntWrapper.from_dict(math_ent) for math_ent in data["math_ent_list"]]
-        obj = BoardData(math_ent_list, data["math_ent_seq"], color_dict, data["date_created"], data["date_modified"])
+        math_ent_seq = [(i, j) for i, j in data["math_ent_seq"]]
+        obj = BoardData(math_ent_list, math_ent_seq, color_dict, data["date_created"], data["date_modified"])
         return obj
     
     def update_date_modified(self):
