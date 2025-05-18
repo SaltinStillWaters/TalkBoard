@@ -22,4 +22,4 @@ def global_initialize(progress_manager):
     
     ASR_REC, ASR_QUEUE = init_VOSK(progress_manager, grammar_filename='utils/vosk_grammar.txt')
     
-    NLP_PIPELINE = init_pipeline()
+    NLP_PIPELINE = init_pipeline(progress_manager)

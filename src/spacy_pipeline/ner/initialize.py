@@ -75,7 +75,7 @@ def _download_model(progress_manager, model_name):
 
 def _add_ner_to_pipeline(progress_manager, nlp_pipeline, ner_model_path):
     progress_manager.update_message('Integrating NER to pipeline')
-    progress_manager.update_process(65, 1, .5)
+    progress_manager.update_progress(65, 1, .5)
     
     # Loads your fine-tuned Hugging Face NER model
     model_path = ner_model_path

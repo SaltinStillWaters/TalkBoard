@@ -45,20 +45,19 @@ class Progress:
                     break
 
             time.sleep(delay)
-        
-        # if not self._thread_event.is_set():
-        #     self._finished_callback()
                 
     def update_progress(self, target, inc=1, delay=.1):
         with self._lock:
-            self._target_progress = target
-            
             if self._increment_thread and self._increment_thread.is_alive():
                 self._thread_event.set()
                 self._increment_thread.join()
                 
+                self._progress = self._target_progress
+                self._progress_callback(self._progress)
+                
+            self._target_progress = target
             self._thread_event.clear()
-
+            
             self._increment_thread = Thread(target=self._increment_prog, args=(inc, delay), daemon=True)
             self._increment_thread.start()
     
@@ -74,6 +73,7 @@ class Progress:
         self._thread_event.set()
         if self._increment_thread and self._increment_thread.is_alive():
             self._increment_thread.join() 
+            
 class InitWorker(QObject):
     progress = pyqtSignal(int)
     message = pyqtSignal(str)
