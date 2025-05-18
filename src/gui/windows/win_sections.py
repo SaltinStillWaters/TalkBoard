@@ -1,10 +1,10 @@
 import os
-from PyQt5.QtWidgets import QMainWindow, QFrame, QWidget, QLabel, QLineEdit, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy, QScrollArea, QMenu, QAction 
+from PyQt5.QtWidgets import QMainWindow, QFrame, QWidget, QLabel, QLineEdit, QVBoxLayout, QHBoxLayout, QSizePolicy, QScrollArea, QMenu, QAction 
 from PyQt5.QtCore import Qt
-from res import get_icon, get_pixmap, set_iconSize
+from res import get_pixmap
 from logic import read_json_files_from
 from gui.styles import load_stylesheet, add_frameShadow
-from gui.windows.widgets import BoardInstance, FlowLayout, ExpandingButton, SortButton
+from gui.windows.widgets import BoardInstance, FlowLayout, ExpandingButton, SortButton, HoverButton
 
 
 class UI_SectionWindow(QMainWindow):
@@ -127,10 +127,7 @@ class UI_SectionWindow(QMainWindow):
         self.nav_search_field.setFixedHeight(30)
 
         # Search Button
-        self.btn_search = QPushButton(self.nav_search_bar)
-        self.btn_search.setObjectName("btn_search")
-        self.btn_search.setIcon(get_icon("search.png"))
-        self.btn_search.setIconSize(set_iconSize(20, 20))
+        self.btn_search = HoverButton("search", "search.png", 20)
         
         # Adding the elements to the layout
         self.lyt_search_bar.addWidget(self.nav_search_field)
@@ -197,11 +194,7 @@ class UI_SectionWindow(QMainWindow):
 
         if (self.section == 'Trashbin'):
             # Back Button - To Dashboard
-            self.btn_back = QPushButton(self.frm_header)
-            self.btn_back.setObjectName("btn_home")
-            self.btn_back.setIcon(get_icon("back.png"))
-            self.btn_back.setIconSize(set_iconSize(35, 35))
-                # Allow to switch back and display the dashboard.
+            self.btn_back = HoverButton("home", "back.png", 35)
             self.btn_back.clicked.connect(self.switch_window) 
 
         # Name of the current window - Dashboard
@@ -249,16 +242,10 @@ class UI_SectionWindow(QMainWindow):
             self.lyt_hdr_content.addWidget(self.btn_create)
         else:
              # For Restoring all the boards in the Trashbin
-            self.btn_restore = QPushButton(self.frm_header)
-            self.btn_restore.setObjectName("btn_restore")
-            self.btn_restore.setIcon(get_icon("undo.png"))
-            self.btn_restore.setIconSize(set_iconSize(30, 30))
+            self.btn_restore = ExpandingButton("btn_restore", "undo.png", "Restore All", 30)
 
             # For Deleting all the boards in the Trashbin
-            self.btn_delete = QPushButton(self.frm_header)
-            self.btn_delete.setObjectName("btn_delete")
-            self.btn_delete.setIcon(get_icon("trash.png"))
-            self.btn_delete.setIconSize(set_iconSize(30, 30))
+            self.btn_delete = ExpandingButton("btn_delete", "trash.png", "Delete All", 30)
 
             # Add each element into the lyt_hdr_content
             self.lyt_hdr_content.addWidget(self.btn_back)

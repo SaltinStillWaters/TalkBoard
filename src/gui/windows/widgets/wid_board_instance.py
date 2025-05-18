@@ -2,8 +2,9 @@ from PyQt5.QtCore import Qt, QRect, QSize
 from PyQt5.QtWidgets import QWidget, QFrame, QLabel, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy, QMenu, QAction, QInputDialog, QMessageBox
 from gui.styles import load_stylesheet, add_frameShadow
 from res import get_icon, set_iconSize, get_pixmap
-from .wid_qwidget_clickable import ClickableWidget
 from logic import move_json_file, change_board_name, delete_json_file
+from .wid_qwidget_clickable import ClickableWidget
+from .wid_hover_button import HoverButton
 
 class BoardInstance(QWidget):
     def __init__(self, window_manager, section, json_file):
@@ -22,7 +23,7 @@ class BoardInstance(QWidget):
         
     def create_board_instance(self):
         board_title = self.json_filename
-        wid_board_instance = ClickableWidget(self)
+        wid_board_instance = QWidget(self)
         wid_board_instance.setObjectName("wid_board_instance")
         wid_board_instance.setProperty("widget_class", "wid_board_instance")
         wid_board_instance.setMinimumHeight(300)  # or something appropriate
@@ -82,10 +83,7 @@ class BoardInstance(QWidget):
 
         # --------------------------------------------------------------------------------------
         # Board Settings Button (⋮)
-        btn_board_instance_settings = QPushButton(frm_board_title)
-        btn_board_instance_settings.setObjectName("btn_board_instance_settings")
-        btn_board_instance_settings.setIcon(get_icon("more.png"))  # Your 3-dot icon
-        btn_board_instance_settings.setIconSize(set_iconSize(15, 15))
+        btn_board_instance_settings = HoverButton("btn_board_instance_settings", "more.png", 15)
         btn_board_instance_settings.setFixedSize(30, 30)
         btn_board_instance_settings.setCursor(Qt.PointingHandCursor)
 
@@ -128,11 +126,13 @@ class BoardInstance(QWidget):
 
         lbl_date_created = QLabel(frm_board_dates)
         lbl_date_created.setObjectName("lbl_date_created")
-        lbl_date_created.setText(f"DATE CREATED: {self.json_contents['date_created']}")
-
+        
         lbl_date_modified = QLabel(frm_board_dates)
         lbl_date_modified.setObjectName("lbl_date_modified")
-        lbl_date_modified.setText(f"LAST MODIFIED: {self.json_contents['date_modified']}")
+
+        # Setting the text of the label
+        lbl_date_created.setText(f"<b>DATE CREATED\t:\t</b> {self.json_contents['date_created']}")
+        lbl_date_modified.setText(f"<b>LAST MODIFIED\t:\t</b> {self.json_contents['date_modified']}")
 
         # --------------------------------------------------------------------------------------
         # Add Widgets to Layouts
@@ -156,7 +156,7 @@ class BoardInstance(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(wid_board_instance)
 
-        wid_board_instance.clicked.connect(lambda: self.open_board())
+        #wid_board_instance.clicked.connect(lambda: self.open_board())
         
 
     def open_board(self):

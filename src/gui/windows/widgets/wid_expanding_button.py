@@ -2,25 +2,21 @@ from PyQt5.QtWidgets import QPushButton
 from PyQt5.QtCore import QPropertyAnimation, QSize, QEasingCurve
 from PyQt5.QtGui import QFontMetrics
 from res import get_icon, set_iconSize
+from .wid_hover_button import HoverButton
 
-class ExpandingButton(QPushButton):
+class ExpandingButton(HoverButton):
     def __init__(self, object_name, icon_path, text, size = 25, parent=None):
-        super().__init__(parent)
+        super().__init__(object_name, icon_path, size, parent)
         self.full_text = text.upper()
 
         self.icon_path = icon_path
 
-        self.setObjectName(object_name)
         self.setText("")
-        self.setIcon(get_icon(self.icon_path))
-        self.setIconSize(set_iconSize(size, size))
-        if (size > 25):
-            self.setStyleSheet(f"font-size: 17px;")
 
         self.icon_width = size + 5
         self.text_padding = 20  # Padding between icon and text and border
 
-        self.normal_width = 40
+        self.normal_width = 50
         self.setFixedWidth(self.normal_width)
 
         self.anim = QPropertyAnimation(self, b"minimumWidth")
@@ -45,7 +41,7 @@ class ExpandingButton(QPushButton):
         super().enterEvent(event)
 
     def leaveEvent(self, event):
-        self.setIcon(get_icon(self.icon_path))
+        self.setIcon(get_icon(f"reg_{self.icon_path}"))
 
         self.anim.stop()
         self.anim.setStartValue(self.width())
