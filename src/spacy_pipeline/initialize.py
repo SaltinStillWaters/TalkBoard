@@ -1,8 +1,6 @@
 '''
 THIS IS THE ONLY MODULE YOU NEED IN spacy_pipeline/
 '''
-import spacy
-
 from spacy_pipeline.dep_parser.initialize import *
 from spacy_pipeline.ner.initialize import *
 

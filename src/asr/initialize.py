@@ -29,7 +29,7 @@ _ASR_DIR = Path(__file__).resolve().parent
 _DEST_DIR = _ASR_DIR / "models"
 
 
-def init_VOSK(model_name='en-us-0.22-lgraph', samplerate=16000, is_verbose=False, grammar_filename=None):
+def init_VOSK(progress_manager, model_name='en-us-0.22-lgraph', samplerate=16000, is_verbose=False, grammar_filename=None):
     """
     Public function that initializes a VOSK ASR model. Downloads the model if it does not exist locally.
 
@@ -48,7 +48,8 @@ def init_VOSK(model_name='en-us-0.22-lgraph', samplerate=16000, is_verbose=False
         Tuple[KaldiRecognizer, queue.Queue]: An initialized KaldiRecognizer and an audio queue.
     """
     try:
-        _download_model(model_name)
+        progress_manager.update_message('⏳ [Loading]', 'Loading VOSK model...')
+        _download_model(progress_manager, model_name)
 
         MODEL_PATH = os.path.join(_DEST_DIR, model_name)
         model = Model(MODEL_PATH)
@@ -58,14 +59,14 @@ def init_VOSK(model_name='en-us-0.22-lgraph', samplerate=16000, is_verbose=False
         except FileNotFoundError:
             raise Exception(f'❌ [Error] Cannot find file: {grammar_filename} for VOSK grammar')
 
-        return _load_model(model, samplerate, is_verbose, grammar)
+        return _load_model(progress_manager, model, samplerate, is_verbose, grammar)
 
     except Exception as e:
         print(e, '\nTerminating program...')
         sys.exit(1)
 
 
-def _download_model(model_name):
+def _download_model(progress_manager, model_name):
     """
     Checks if the specified VOSK model exists locally. Downloads and extracts it from Google Drive if missing.
 
@@ -75,8 +76,9 @@ def _download_model(model_name):
     Raises:
         Exception: If the model name is not mapped to a Google Drive ID.
     """
-    print(f'⏳ [Dependency Check] Checking if VOSK model: {model_name} exists locally...')
-
+    progress_manager.update_message('[Dependency Check]', f'Checking if model `{model_name}` exists locally')
+    progress_manager.update_progress(7, 1, .5)
+    
     ZIP_FILE = _DEST_DIR / f"{model_name}.zip"
     EXTRACTED_FOLDER = _DEST_DIR / model_name
 
@@ -85,20 +87,25 @@ def _download_model(model_name):
     if not os.path.exists(EXTRACTED_FOLDER):
         print('🔴 [Check Status] VOSK model does not exist locally')
 
+        progress_manager.update_message('⬇️ [Download]', f'Downloading model: {model_name}')
+        progress_manager.update_progress(20, 1, 3)
+        
         GDRIVE_IDS = {
             'en-us-0.22-lgraph': '1iefAAiFmptCparuGyEiAVjyKtP3TodZW',
             'small-en-us-0.15': '1i0cjGezN2fhIdlG3kduCF8SOm2OIbsHI',
         }
 
-        print(f'Downloading VOSK model: {model_name}...')
         try:
             file_id = GDRIVE_IDS[model_name]
         except KeyError:
             raise Exception(f'❌ [Error] VOSK model: {model_name} does not exist')
 
         gdown.download(f"https://drive.google.com/uc?id={file_id}", str(ZIP_FILE), quiet=False)
-
-        print('Extracting downloaded model...')
+       
+        
+        progress_manager.update_message('Extracting downloaded model...')
+        progress_manager.update_progress(25, 1, 2)
+        
         with zipfile.ZipFile(ZIP_FILE, 'r') as zip_ref:
             zip_ref.extractall(_DEST_DIR)
         os.remove(ZIP_FILE)
@@ -109,10 +116,10 @@ def _download_model(model_name):
             os.path.join(_DEST_DIR, f"{model_name}")
         )
     else:
+        progress_manager.update_progress(25, 1, .1)
         print('🟢 [Check Status] VOSK model exists locally')
 
-
-def _load_model(model, samplerate, is_verbose, grammar):
+def _load_model(progress_manager, model, samplerate, is_verbose, grammar):
     """
     Internal helper to create and configure a KaldiRecognizer with the specified settings.
 
@@ -125,6 +132,8 @@ def _load_model(model, samplerate, is_verbose, grammar):
     Returns:
         Tuple[KaldiRecognizer, queue.Queue]: A configured KaldiRecognizer and a queue to hold audio chunks.
     """
+    progress_manager.update_message('⚙️ [Initializing]', 'Configuring recognizer...')
+    progress_manager.update_progress(30, 1, 1)
     model_args = [model, samplerate]
     if grammar:
         model_args.append(grammar)
@@ -133,5 +142,4 @@ def _load_model(model, samplerate, is_verbose, grammar):
     rec.SetWords(is_verbose)  # Enables detailed output if verbose
 
     q = queue.Queue()  # Audio data queue for feeding into recognizer
-
     return rec, q

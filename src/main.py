@@ -1,20 +1,15 @@
-import sys, os
-
-# from linker.link import *
-# sys.exit(1)
-
-import initializer #Important! Initializes the models
+import sys
 
 from PyQt5.QtWidgets import QApplication
-from gui.windows import UI_SplashScreen #UI_WindowManager
+from gui.windows.win_splash_screen import UI_SplashScreen #UI_WindowManager
 
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = UI_SplashScreen()
     #window.setWindowIcon(get_icon("Talkboard_Icon.png"))
-    
     window.show()
+    app.processEvents()    
 
     # Load fonts globally
     # fonts = load_fonts()

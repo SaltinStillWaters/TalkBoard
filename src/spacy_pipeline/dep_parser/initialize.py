@@ -8,8 +8,6 @@ def load_parser(parser_tagger_path='dep_parse'):
     return spacy.load(_CURR_DIR / parser_tagger_path)
 
 
-
-
 ## Saving parser, tagger
 # full = spacy.load('en_core_web_sm')
 # nlp = spacy.blank('en')
