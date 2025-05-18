@@ -48,7 +48,7 @@ def init_VOSK(progress_manager, model_name='en-us-0.22-lgraph', samplerate=16000
         Tuple[KaldiRecognizer, queue.Queue]: An initialized KaldiRecognizer and an audio queue.
     """
     try:
-        progress_manager.update_message('⏳ [Loading]', 'Loading VOSK model...')
+        progress_manager.update_message('⏳ [Loading] Loading VOSK model...')
         _download_model(progress_manager, model_name)
 
         MODEL_PATH = os.path.join(_DEST_DIR, model_name)
@@ -76,8 +76,8 @@ def _download_model(progress_manager, model_name):
     Raises:
         Exception: If the model name is not mapped to a Google Drive ID.
     """
-    progress_manager.update_message('[Dependency Check]', f'Checking if model `{model_name}` exists locally')
-    progress_manager.update_progress(7, 1, .5)
+    progress_manager.update_message(f'[Dependency Check] Checking if model `{model_name}` exists locally')
+    progress_manager.update_progress(12, 1, .5)
     
     ZIP_FILE = _DEST_DIR / f"{model_name}.zip"
     EXTRACTED_FOLDER = _DEST_DIR / model_name
@@ -87,8 +87,8 @@ def _download_model(progress_manager, model_name):
     if not os.path.exists(EXTRACTED_FOLDER):
         print('🔴 [Check Status] VOSK model does not exist locally')
 
-        progress_manager.update_message('⬇️ [Download]', f'Downloading model: {model_name}')
-        progress_manager.update_progress(20, 1, 3)
+        progress_manager.update_message(f'⬇️ [Download] Downloading model: {model_name}')
+        progress_manager.update_progress(25, 1, 3)
         
         GDRIVE_IDS = {
             'en-us-0.22-lgraph': '1iefAAiFmptCparuGyEiAVjyKtP3TodZW',
@@ -104,7 +104,7 @@ def _download_model(progress_manager, model_name):
        
         
         progress_manager.update_message('Extracting downloaded model...')
-        progress_manager.update_progress(25, 1, 2)
+        progress_manager.update_progress(30, 1, 2)
         
         with zipfile.ZipFile(ZIP_FILE, 'r') as zip_ref:
             zip_ref.extractall(_DEST_DIR)
@@ -116,7 +116,7 @@ def _download_model(progress_manager, model_name):
             os.path.join(_DEST_DIR, f"{model_name}")
         )
     else:
-        progress_manager.update_progress(25, 1, .1)
+        progress_manager.update_progress(30, 1, .1)
         print('🟢 [Check Status] VOSK model exists locally')
 
 def _load_model(progress_manager, model, samplerate, is_verbose, grammar):
@@ -132,8 +132,8 @@ def _load_model(progress_manager, model, samplerate, is_verbose, grammar):
     Returns:
         Tuple[KaldiRecognizer, queue.Queue]: A configured KaldiRecognizer and a queue to hold audio chunks.
     """
-    progress_manager.update_message('⚙️ [Initializing]', 'Configuring recognizer...')
-    progress_manager.update_progress(30, 1, 1)
+    progress_manager.update_message('⚙️ [Initializing] Configuring recognizer...')
+    progress_manager.update_progress(35, 1, 1)
     model_args = [model, samplerate]
     if grammar:
         model_args.append(grammar)

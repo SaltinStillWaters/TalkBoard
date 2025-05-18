@@ -17,17 +17,17 @@ _NER_DIR = Path(__file__).resolve().parent
 # Directory to store downloaded/extracted models
 _MODEL_DIR = _NER_DIR / "models"
 
-def init_NER(nlp_pipeline, model_name):
+def init_NER(progress_manager, nlp_pipeline, model_name):
     try:
-        _download_model(model_name)
+        _download_model(progress_manager, model_name)
         
         ner_model_path = _MODEL_DIR / model_name
-        _add_ner_to_pipeline(nlp_pipeline, str(ner_model_path))
+        _add_ner_to_pipeline(progress_manager, nlp_pipeline, str(ner_model_path))
     except Exception as e:
         print(e, '\nTerminating program...')
         sys.exit(1)
         
-def _download_model(model_name):
+def _download_model(progress_manager, model_name):
     """
     Checks if the specified NER model exists locally. Downloads and extracts it from Google Drive if missing.
 
@@ -37,14 +37,17 @@ def _download_model(model_name):
     Raises:
         Exception: If the model name is not mapped to a Google Drive ID.
     """
-    print(f'⏳ [Dependency Check] Checking if NER model: {model_name} exists locally...')
-    
+    progress_manager.update_message(f'⏳ [Dependency Check] Checking if NER model: {model_name} exists locally...')
+    progress_manager.update_progress(40, 1, 1.5)
     ZIP_FILE = _MODEL_DIR / f"{model_name}.zip"
     EXTRACTED_FOLDER = _MODEL_DIR / model_name
     
     os.makedirs(_MODEL_DIR, exist_ok=True)
     
     if not os.path.exists(EXTRACTED_FOLDER):
+        progress_manager.update_message(f'Downloading NER model: {model_name}...')
+        progress_manager.update_progress(55, 1, 1)
+        
         print('🔴 [Check Status] NER model does not exist locally')
 
         GDRIVE_IDS = {
@@ -59,15 +62,21 @@ def _download_model(model_name):
 
         gdown.download(f"https://drive.google.com/uc?id={file_id}", str(ZIP_FILE), quiet=False)
 
-        print('Extracting downloaded model...')
+        progress_manager.update_message('Extracting downloaded model...')
+        progress_manager.update_progress(60, 1, 1)
+        
         with zipfile.ZipFile(ZIP_FILE, 'r') as zip_ref:
             zip_ref.extractall(_MODEL_DIR)
         os.remove(ZIP_FILE)
         print('Model extracted')
     else:
+        progress_manager.update_progress(60, 1, .1)
         print('🟢 [Check Status] NER model exists locally')
 
-def _add_ner_to_pipeline(nlp_pipeline, ner_model_path):
+def _add_ner_to_pipeline(progress_manager, nlp_pipeline, ner_model_path):
+    progress_manager.update_message('Integrating NER to pipeline')
+    progress_manager.update_process(65, 1, .5)
+    
     # Loads your fine-tuned Hugging Face NER model
     model_path = ner_model_path
     tokenizer = AutoTokenizer.from_pretrained(model_path)
