@@ -1,7 +1,7 @@
 from PyQt5.QtCore import Qt, QRect, QSize
 from PyQt5.QtWidgets import QWidget, QFrame, QLabel, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy, QMenu, QAction, QInputDialog, QMessageBox
 from gui.styles import load_stylesheet, add_frameShadow
-from res import get_icon, set_iconSize, get_pixmap
+from res import get_icon, set_iconSize, get_pixmap, get_font
 from logic import move_json_file, change_board_name, delete_json_file
 from .wid_qwidget_clickable import ClickableWidget
 from .wid_hover_button import HoverButton
@@ -29,7 +29,7 @@ class BoardInstance(QWidget):
         wid_board_instance.setMinimumHeight(300)  # or something appropriate
         wid_board_instance.setMinimumWidth(300)  # or something appropriate
         # Adds a shadow for depth effect
-        wid_board_instance.setGraphicsEffect(add_frameShadow(15, 0, 0, 0, 113, 45, 100))
+        wid_board_instance.setGraphicsEffect(add_frameShadow(500, 0, 0, 0, 113, 45, 100))
         wid_board_instance.setCursor(Qt.PointingHandCursor)  # Change cursor to indicate clickability
         wid_board_instance.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
 
@@ -75,6 +75,7 @@ class BoardInstance(QWidget):
         lbl_board_title = QLabel(frm_board_title)
         lbl_board_title.setObjectName("lbl_board_title")
         lbl_board_title.setText(board_title)
+        lbl_board_title.setFont(get_font(bold=True, italic=True))  # Italic subtitle
             # Allow QLabel to wrap text
         lbl_board_title.setWordWrap(True)  
             # Ensure it expands horizontally but wraps its height

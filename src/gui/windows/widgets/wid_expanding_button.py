@@ -64,4 +64,4 @@ class ExpandingButton(HoverButton):
     def calculate_expanded_width(self):
         font_metrics = QFontMetrics(self.font())
         text_width = font_metrics.width(self.full_text)
-        return self.icon_width + text_width + self.text_padding
+        return self.icon_width + text_width + self.text_padding + 8

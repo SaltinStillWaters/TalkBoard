@@ -8,13 +8,13 @@ class SortButton(HoverButton):
     sort_order = pyqtSignal(str)
 
     def __init__(self, parent=None):
-        super().__init__("sort", "sort.png", 25, parent)
+        super().__init__("sort", "sort.png", 30, parent)
 
         self.full_text = "SORT"
 
         self.setText("")
 
-        self.icon_width = 30
+        self.icon_width = 35
         self.text_padding = 20
         self.normal_width = 40
         self.setFixedWidth(self.normal_width)
