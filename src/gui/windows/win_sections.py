@@ -206,6 +206,7 @@ class UI_SectionWindow(QMainWindow):
         
         if (self.section == 'Dashboard'):
             self.btn_sort = SortButton()
+            self.btn_sort.sort_changed.connect(self.on_sort_changed)
         
             self.btn_create = ExpandingButton("btn_create", "create.png", "Create Board", 27)
             # Connect the button to the method that opens the board
@@ -289,16 +290,21 @@ class UI_SectionWindow(QMainWindow):
             folder = 'saved_files'
         else:
             folder = 'deleted_files'
+            
+        board_data = read_json_files_from(folder)  # However you load them
 
-        result = read_json_files_from(folder)
+        # Apply sort if specified
+        if hasattr(self, 'sort_mode'):
+            if self.sort_mode == 'name_asc':
+                board_data.sort(key=lambda b: b['name'].lower())
+            elif self.sort_mode == 'date_modified':
+                board_data.sort(key=lambda b: b['modified_date'])
+            # etc.
 
-        cnt = 0
-        for cnt, item in enumerate(result):
-            board = BoardInstance(self.window_manager, self.section, item)
-            board.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
-            self.lyt_content.addWidget(board)
+        for data in board_data:
+            board_widget = BoardInstance(self.window_manager, self.section, data)
+            self.lyt_content.addWidget(board_widget)
 
-        print(f'{cnt + 1} Board/s successfully displayed.')  # +1 to convert index to count
 
     def open_new_board(self):
         base_name = "Untitled Board"
@@ -346,3 +352,24 @@ class UI_SectionWindow(QMainWindow):
             self.window_manager.show_trashbin()
         else:
             self.window_manager.show_dashboard()
+
+    def refresh_boards(self):
+        # Clear current widgets from the layout
+        while self.lyt_content.count():
+            item = self.lyt_content.takeAt(0)
+            widget = item.widget()
+            if widget:
+                widget.deleteLater()
+
+        # Re-add boards
+        self.add_boards()
+
+        # Update layout
+        self.board_instance_holder.updateGeometry()
+        self.board_instance_holder.adjustSize()
+        self.scroll_area.viewport().update()
+
+    
+    def on_sort_changed(self, sort_by, sort_order):
+        self.sort_mode = f"{sort_by.lower()}_{sort_order.lower()}"
+        self.refresh_boards()

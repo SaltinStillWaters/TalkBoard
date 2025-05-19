@@ -12,8 +12,7 @@ class BoardInstance(QWidget):
 
         self.window_manager = window_manager
         self.section = section
-        self.json_filename = json_file['filename']
-        self.json_contents = json_file['content']
+        self.json_file = json_file
 
         self.setMinimumSize(300, 300)
         self.setMaximumWidth(400)  # Optional limit to prevent ultra wide boards
@@ -22,8 +21,8 @@ class BoardInstance(QWidget):
         self.create_board_instance()
         
     def create_board_instance(self):
-        board_title = self.json_filename
-        wid_board_instance = QWidget(self)
+        board_title = self.json_file['filename']
+        wid_board_instance = ClickableWidget(self)
         wid_board_instance.setObjectName("wid_board_instance")
         wid_board_instance.setProperty("widget_class", "wid_board_instance")
         wid_board_instance.setMinimumHeight(300)  # or something appropriate
@@ -132,8 +131,8 @@ class BoardInstance(QWidget):
         lbl_date_modified.setObjectName("lbl_date_modified")
 
         # Setting the text of the label
-        lbl_date_created.setText(f"<b>DATE CREATED\t:\t</b> {self.json_contents['date_created']}")
-        lbl_date_modified.setText(f"<b>LAST MODIFIED\t:\t</b> {self.json_contents['date_modified']}")
+        lbl_date_created.setText(f"<b>DATE CREATED\t:\t</b> {self.json_file['date_created']}")
+        lbl_date_modified.setText(f"<b>LAST MODIFIED\t:\t</b> {self.json_file['date_created']}")
 
         # --------------------------------------------------------------------------------------
         # Add Widgets to Layouts
@@ -157,13 +156,13 @@ class BoardInstance(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(wid_board_instance)
 
-        #wid_board_instance.clicked.connect(lambda: self.open_board())
+        wid_board_instance.clicked.connect(lambda: self.open_board())
         
 
     def open_board(self):
         try:
-            print(f"Opening board {self.json_filename}...")
-            self.window_manager.open_board(self.json_filename, True)
+            print(f"Opening board {self.json_file['filename']}...")
+            self.window_manager.open_board(self.json_file['filename'], True)
         except Exception as e:
             print(f"Error opening new board: {e}")
         
@@ -171,7 +170,7 @@ class BoardInstance(QWidget):
     def change_board_name(self):
         new_name, ok = QInputDialog.getText(self, 'Rename Board', 'Enter new board name:')
         if ok and new_name:
-            change_board_name("saved_files", self.json_filename, new_name)  # Adjust folder name as needed
+            change_board_name("saved_files", self.json_file['filename'], new_name)  # Adjust folder name as needed
 
     # Function to prompt for destination folder
     def confirm_move_board(self, origin, destination):
@@ -188,12 +187,12 @@ class BoardInstance(QWidget):
 
         if reply == QMessageBox.Yes:
             try:
-                #move_json_file(origin, self.json_filename, destination)
+                #move_json_file(origin, self.json_file['filename'], destination)
                 print(section_dest)
             except Exception as e:
                 QMessageBox.critical(self, 'Error', f"Failed to move board: {str(e)}")
 
     # Function to delete JSON file
     def delete_board(self):
-        #delete_json_file("deleted_files", self.json_filename)  # Adjust folder name as needed
+        #delete_json_file("deleted_files", self.json_file['filename'])  # Adjust folder name as needed
         print('A Board has been successfully deleted.')

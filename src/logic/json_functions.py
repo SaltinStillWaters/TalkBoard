@@ -22,7 +22,8 @@ def read_json_files_from(folder_name):
                 data = json.load(f)
                 json_data_list.append({
                     'filename': filename_without_extension,  # Store the filename without the extension
-                    'content': data
+                    'date_created': data['date_created'],
+                    'date_modified': data['date_modified']
                 })
 
     return json_data_list

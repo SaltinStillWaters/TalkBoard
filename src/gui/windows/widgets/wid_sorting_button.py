@@ -4,8 +4,7 @@ from res import get_icon, set_iconSize
 from .wid_hover_button import HoverButton
 
 class SortButton(HoverButton):
-    sort_by = pyqtSignal(str)
-    sort_order = pyqtSignal(str)
+    sort_changed = pyqtSignal(str, str)
 
     def __init__(self, parent=None):
         super().__init__("sort", "sort.png", 30, parent)
@@ -29,6 +28,9 @@ class SortButton(HoverButton):
         self.setMenu(None)  # prevent default popup
         self.clicked.connect(self.toggle_menu)
 
+        self.current_sort_by = "Alphabetical"
+        self.current_sort_order = "Ascending"
+
         self.setup_menu()
 
     def setup_menu(self):
@@ -46,7 +48,8 @@ class SortButton(HoverButton):
             action = QAction(option, self, checkable=True)
             self.menu.addAction(action)
             self.sort_by_group.addAction(action)
-            action.triggered.connect(lambda checked, opt=option: self.sort_by.emit(opt))
+
+            action.triggered.connect(lambda checked, opt=option: self.sort_by_handler(checked, opt))
 
         self.menu.addSeparator()
 
@@ -64,10 +67,8 @@ class SortButton(HoverButton):
             action = QAction(option, self, checkable=True)
             self.menu.addAction(action)
             self.sort_order_group.addAction(action)
-            action.triggered.connect(lambda checked, opt=option: self.sort_order.emit(opt))
 
-        self.menu.aboutToShow.connect(self.on_menu_open)
-        self.menu.aboutToHide.connect(self.on_menu_close)
+            action.triggered.connect(lambda checked, opt=option: self.sort_order_handler(checked, opt))
 
     def toggle_menu(self):
         if self.menu.isVisible():
@@ -143,3 +144,12 @@ class SortButton(HoverButton):
         return font_metrics.width(self.full_text) + self.icon_width + self.text_padding
 
 
+    def sort_by_handler(self, checked, opt):
+        if checked:
+            self.current_sort_by = opt
+            self.sort_changed.emit(self.current_sort_by, self.current_sort_order)
+
+    def sort_order_handler(self, checked, opt):
+        if checked:
+            self.current_sort_order = opt
+            self.sort_changed.emit(self.current_sort_by, self.current_sort_order)
