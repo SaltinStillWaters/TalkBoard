@@ -455,29 +455,32 @@ def mic_event(board):
 
     global vb
     if vb == 0:
-        board.add_math_ent("y = x**2")
+        board.add_math_ent("y = x*sin(x)")
         vb = 1
     elif vb == 1:
-        board.modify_math_ent(['differentiate', 'x'], 0)
+        board.modify_math_ent(['integrate', 'x'], 0)
         vb = 2
     elif vb == 2:
-        board.modify_math_ent(['execute_differentiate'], 0)
+        board.modify_math_ent(['integrate_with_steps'], 0)
         vb = 3
     elif vb == 3:
-        board.modify_math_ent(['execute_integration'], 0)
+        board.modify_math_ent(['next_integration_step'], 0)
         vb = 4
     elif vb == 4:
-        board.add_math_ent("y = 2*x")
+        board.modify_math_ent(['all_integration_steps'], 0)
         vb = 5
     elif vb == 5:
-        board.modify_math_ent(['integrate', 'x'], 1)
+        board.modify_math_ent(['integrate_with_steps'], 1)
         vb = 6
     elif vb == 6:
-        board.modify_math_ent(['integrate_with_steps'], 1)
+        board.modify_math_ent(['integrate', 'x'], 1)
         vb = 7
     elif vb == 7:
-        board.modify_math_ent(['all_integration_steps'], 1)
+        board.modify_math_ent(['execute_integrate'], 0)
         vb = 8
+    elif vb == 8:
+        board.modify_math_ent(['all_integration_steps'], 1)
+        vb = 9
     
 def undo_event(board):
     board.undo()

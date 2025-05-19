@@ -27,7 +27,7 @@ class Progress:
         main_msg = main if main else self._main_message 
         sub_msg = sub if sub else self._sub_message 
 
-        msg = f'{main_msg}: {sub_msg}'
+        msg = f'{main_msg}. {sub_msg}'
         self._message_callback(msg)
         
         self._main_message = main_msg
