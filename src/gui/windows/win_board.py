@@ -4,6 +4,7 @@ from PyQt5.QtWidgets import QWidget, QFrame, QLabel, QPushButton, QVBoxLayout, Q
 from res import get_icon, set_iconSize
 from gui.styles import load_stylesheet, add_frameShadow
 from logic import BoardFile, mic_event, undo_event, redo_event, save_event, export_event, zoom_in_event, zoom_out_event, load_event
+from .widgets import HoverButton
 
 class UI_BoardWindow(QWidget):
     # Accept window_manager and a parameter for window title
@@ -89,10 +90,7 @@ class UI_BoardWindow(QWidget):
         self.lyt_header.setSpacing(10) # Space between widgets
 
         # Back button - To Dashboard
-        self.btn_home = QPushButton(self.frm_header)
-        self.btn_home.setObjectName("btn_home")
-        self.btn_home.setIcon(get_icon("back.png"))
-        self.btn_home.setIconSize(set_iconSize(35, 35))
+        self.btn_home = HoverButton("btn_home", "back.png", 35)
             # Allow to switch back and display the dashboard.
         self.btn_home.clicked.connect(self.close_board_and_go_home)
 
@@ -103,10 +101,7 @@ class UI_BoardWindow(QWidget):
         self.lbl_board_title.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred) # Expands dynamically 
         
         # Board Settings Button
-        self.btn_board_settings = QPushButton(self.frm_header)
-        self.btn_board_settings.setObjectName("btn_board_settings")
-        self.btn_board_settings.setIcon(get_icon("more.png"))
-        self.btn_board_settings.setIconSize(set_iconSize(25, 25))
+        self.btn_board_settings = HoverButton("btn_board_settings", "more.png", 25)
         
         # Add each element into the lyt_hdr_content
         self.lyt_header.addWidget(self.btn_home)
@@ -162,9 +157,7 @@ class UI_BoardWindow(QWidget):
         ]
 
         for icon, function in buttons:
-            btn = QPushButton()
-            btn.setIcon(get_icon(icon))
-            btn.setIconSize(set_iconSize(40, 40))
+            btn = HoverButton(None, icon, 40)
             btn.clicked.connect(lambda _, f=function: f(self.board_file))
             self.lyt_toolbar.addWidget(btn)
 

@@ -1,10 +1,10 @@
 import os
-from PyQt5.QtWidgets import QMainWindow, QFrame, QWidget, QLabel, QLineEdit, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy, QScrollArea, QMenu, QAction 
+from PyQt5.QtWidgets import QMainWindow, QFrame, QWidget, QLabel, QLineEdit, QVBoxLayout, QHBoxLayout, QSizePolicy, QScrollArea, QMessageBox
 from PyQt5.QtCore import Qt
-from res import get_icon, get_pixmap, set_iconSize
-from logic import read_json_files_from
+from res import get_pixmap
+from logic import read_json_files_from, restore_all_json_files, delete_all_json_files
 from gui.styles import load_stylesheet, add_frameShadow
-from gui.windows.widgets import BoardInstance, FlowLayout, ExpandingButton, SortButton
+from gui.windows.widgets import BoardInstance, FlowLayout, ExpandingButton, SortButton, HoverButton
 
 
 class UI_SectionWindow(QMainWindow):
@@ -21,6 +21,8 @@ class UI_SectionWindow(QMainWindow):
 
         self.setWindowTitle(window_name)
         self.setObjectName("win_title")
+
+        self.sort_mode = None  # Initialize sort_mode
 
         # For setting up the layouts and elements of the window.
         self.setup_ui()
@@ -127,10 +129,7 @@ class UI_SectionWindow(QMainWindow):
         self.nav_search_field.setFixedHeight(30)
 
         # Search Button
-        self.btn_search = QPushButton(self.nav_search_bar)
-        self.btn_search.setObjectName("btn_search")
-        self.btn_search.setIcon(get_icon("search.png"))
-        self.btn_search.setIconSize(set_iconSize(20, 20))
+        self.btn_search = HoverButton("search", "search.png", 20)
         
         # Adding the elements to the layout
         self.lyt_search_bar.addWidget(self.nav_search_field)
@@ -197,11 +196,7 @@ class UI_SectionWindow(QMainWindow):
 
         if (self.section == 'Trashbin'):
             # Back Button - To Dashboard
-            self.btn_back = QPushButton(self.frm_header)
-            self.btn_back.setObjectName("btn_home")
-            self.btn_back.setIcon(get_icon("back.png"))
-            self.btn_back.setIconSize(set_iconSize(35, 35))
-                # Allow to switch back and display the dashboard.
+            self.btn_back = HoverButton("home", "back.png", 35)
             self.btn_back.clicked.connect(self.switch_window) 
 
         # Name of the current window - Dashboard
@@ -209,36 +204,14 @@ class UI_SectionWindow(QMainWindow):
         self.lbl_section.setObjectName("lbl_header")
         self.lbl_section.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)  # Expands dynamically   
         
-        
+        self.btn_sort = SortButton()
+        self.btn_sort.sort_changed.connect(self.on_sort_changed)
         
         if (self.section == 'Dashboard'):
             self.btn_sort = SortButton()
-            # # For Sorting the boards in the dashboard
-            # # Search Button
-            # self.btn_sort = QPushButton(self.nav_search_bar)
-            # self.btn_sort.setObjectName("btn_sort")
-            # self.btn_sort.setIcon(get_icon("up.png"))
-            # self.btn_sort.setIconSize(set_iconSize(30, 30))
-
-            # self.btn_sort_by = QPushButton("Sort by:")
-
-            # # Create the menu
-            # sort_menu = QMenu(self.btn_sort_by)
-            # self.btn_sort.setObjectName("btn_sort_by")
-            # action_name = QAction("By Name", self.btn_sort_by)
-            # action_modified = QAction("By Modified Date", self.btn_sort_by)
-            # action_created = QAction("By Created Date", self.btn_sort_by)
-
-            # # Connect actions to functions
-            # # action_edit.triggered.connect(lambda: self.change_board_name())
-            # # action_delete.triggered.connect(lambda: self.confirm_move_board('saved_files', 'deleted_files'))
-
-            # sort_menu.addAction(action_name)
-            # sort_menu.addAction(action_modified)
-            # sort_menu.addAction(action_created)
-
-
-            self.btn_create = ExpandingButton("btn_create", "create.png", "Create Board", 30)
+            self.btn_sort.sort_changed.connect(self.on_sort_changed)
+        
+            self.btn_create = ExpandingButton("btn_create", "create.png", "Create Board", 27)
             # Connect the button to the method that opens the board
             self.btn_create.clicked.connect(self.open_new_board)
 
@@ -249,20 +222,17 @@ class UI_SectionWindow(QMainWindow):
             self.lyt_hdr_content.addWidget(self.btn_create)
         else:
              # For Restoring all the boards in the Trashbin
-            self.btn_restore = QPushButton(self.frm_header)
-            self.btn_restore.setObjectName("btn_restore")
-            self.btn_restore.setIcon(get_icon("undo.png"))
-            self.btn_restore.setIconSize(set_iconSize(30, 30))
+            self.btn_restore = ExpandingButton("btn_restore", "undo.png", "Restore All", 30)
+            self.btn_restore.clicked.connect(self.restore_all_boards)
 
             # For Deleting all the boards in the Trashbin
-            self.btn_delete = QPushButton(self.frm_header)
-            self.btn_delete.setObjectName("btn_delete")
-            self.btn_delete.setIcon(get_icon("trash.png"))
-            self.btn_delete.setIconSize(set_iconSize(30, 30))
+            self.btn_delete = ExpandingButton("btn_delete", "trash.png", "Delete All", 30)
+            self.btn_delete.clicked.connect(self.delete_all_boards)
 
             # Add each element into the lyt_hdr_content
             self.lyt_hdr_content.addWidget(self.btn_back)
             self.lyt_hdr_content.addWidget(self.lbl_section)
+            self.lyt_hdr_content.addWidget(self.btn_sort)
             self.lyt_hdr_content.addWidget(self.btn_restore)
             self.lyt_hdr_content.addWidget(self.btn_delete) 
 
@@ -321,22 +291,6 @@ class UI_SectionWindow(QMainWindow):
         self.board_instance_holder.updateGeometry()
         self.adjust_holder_height()
 
-    def add_boards(self):
-        if (self.section == 'Dashboard'):
-            folder = 'saved_files'
-        else:
-            folder = 'deleted_files'
-
-        result = read_json_files_from(folder)
-
-        cnt = 0
-        for cnt, item in enumerate(result):
-            board = BoardInstance(self.window_manager, self.section, item)
-            board.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
-            self.lyt_content.addWidget(board)
-
-        print(f'{cnt + 1} Board/s successfully displayed.')  # +1 to convert index to count
-
     def open_new_board(self):
         base_name = "Untitled Board"
         count = 1
@@ -383,3 +337,100 @@ class UI_SectionWindow(QMainWindow):
             self.window_manager.show_trashbin()
         else:
             self.window_manager.show_dashboard()
+
+    def on_sort_changed(self, sort_by, sort_order):
+        self.sort_mode = f"{sort_by.lower().replace(' ', '_')}_{sort_order.lower()}"
+        print(f"Sort mode set to: {self.sort_mode}")  # Debug print
+        self.refresh_boards()
+
+    def refresh_boards(self):
+        # Clear current widgets from the layout
+        self.clear_board_widgets()
+
+        # Re-add boards with the current sort mode
+        self.add_boards()
+
+        # Update layout
+        self.board_instance_holder.updateGeometry()
+        self.board_instance_holder.adjustSize()
+        self.scroll_area.viewport().update()
+
+    def add_boards(self):
+        folder = 'saved_files' if self.section == 'Dashboard' else 'deleted_files'
+        board_data = read_json_files_from(folder)
+
+        # Sort the board data
+        sorted_data = self.sort_board_data(board_data)
+
+        # Clear current widgets from the layout
+        self.clear_board_widgets()
+
+        # Create and add board widgets
+        for data in sorted_data:
+            board_widget = BoardInstance(self.window_manager, self.section, data)
+            board_widget.board_modifications.connect(self.refresh_boards)
+            self.lyt_content.addWidget(board_widget)
+            
+        print(f"Loaded {len(sorted_data)} boards.")  # Debug print
+
+    def sort_board_data(self, board_data):
+        sorted_data = board_data  # Default to unsorted data
+
+        if hasattr(self, 'sort_mode'):
+            if self.sort_mode == 'alphabetical_ascending':
+                sorted_data = sorted(board_data, key=lambda b: b['filename'].lower())
+            elif self.sort_mode == 'alphabetical_descending':
+                sorted_data = sorted(board_data, key=lambda b: b['filename'].lower(), reverse=True)
+            elif self.sort_mode == 'date_created_ascending':
+                sorted_data = sorted(board_data, key=lambda b: b['date_created'])
+            elif self.sort_mode == 'date_created_descending':
+                sorted_data = sorted(board_data, key=lambda b: b['date_created'], reverse=True)
+            elif self.sort_mode == 'date_modified_ascending':
+                sorted_data = sorted(board_data, key=lambda b: b['date_modified'])
+            elif self.sort_mode == 'date_modified_descending':
+                sorted_data = sorted(board_data, key=lambda b: b['date_modified'], reverse=True)
+
+        print(f"Done Sorting")  # Debug print
+        return sorted_data
+    
+    def clear_board_widgets(self):
+        while self.lyt_content.count():
+            item = self.lyt_content.takeAt(0)
+            widget = item.widget()
+            if widget:
+                widget.deleteLater()
+
+    def restore_all_boards(self):
+        reply = QMessageBox.question(
+            self,
+            'Restore All Boards',
+            "Do you want to restore all boards in the Trashbin to the Dashboard?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No
+        )
+
+        if reply == QMessageBox.Yes:
+            try:
+                restore_all_json_files("deleted_files", "saved_files")
+                print("All boards restored to Dashboard.")
+                self.refresh_boards()
+            except Exception as e:
+                QMessageBox.critical(self, 'Error', f"Failed to restore all boards: {str(e)}")
+
+    
+    def delete_all_boards(self):
+        reply = QMessageBox.question(
+            self,
+            'Delete All Boards',
+            "Are you sure you want to permanently delete all boards in the Trashbin?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No
+        )
+
+        if reply == QMessageBox.Yes:
+            try:
+                delete_all_json_files("deleted_files")
+                print("All boards permanently deleted.")
+                self.refresh_boards()
+            except Exception as e:
+                QMessageBox.critical(self, 'Error', f"Failed to delete all boards: {str(e)}")

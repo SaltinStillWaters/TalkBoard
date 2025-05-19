@@ -1,0 +1,21 @@
+QLabel {
+    font-size: 16px;
+    color: #00712d;
+    font-weight: bold;
+}
+
+QPushButton {
+    font-size: 16px;
+    color: #00712d;
+    text-align: center;
+    margin: 5px 0px 5px 0px;
+}
+
+QPushButton:hover {
+    color: #FFFFFF;
+}
+
+QLineEdit {
+    height: 20px;
+    font-size: 16px;
+}

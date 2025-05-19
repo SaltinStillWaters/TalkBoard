@@ -25,3 +25,12 @@ QPushButton {
 QPushButton:hover {
   background-color: #00712d;
 }
+
+QMenu {
+  font-size: 15px;
+}
+
+ExpandingButton {
+  padding-left: 8px; /* space between icon and text */
+  text-align: left;
+}

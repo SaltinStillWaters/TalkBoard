@@ -1,18 +1,21 @@
-from PyQt5.QtCore import Qt, QRect, QSize
-from PyQt5.QtWidgets import QWidget, QFrame, QLabel, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy, QMenu, QAction, QInputDialog, QMessageBox
-from gui.styles import load_stylesheet, add_frameShadow
-from res import get_icon, set_iconSize, get_pixmap
-from .wid_qwidget_clickable import ClickableWidget
+from PyQt5.QtCore import Qt, pyqtSignal
+from PyQt5.QtWidgets import QWidget, QFrame, QLabel, QVBoxLayout, QHBoxLayout, QSizePolicy, QMenu, QAction, QInputDialog, QMessageBox
+from gui.styles import add_frameShadow
+from res import get_pixmap, get_font
 from logic import move_json_file, change_board_name, delete_json_file
+from .wid_qwidget_clickable import ClickableWidget
+from .wid_hover_button import HoverButton
+from .wid_dialog_input import CustomInputDialog
 
 class BoardInstance(QWidget):
+    board_modifications = pyqtSignal()
+
     def __init__(self, window_manager, section, json_file):
         super().__init__()
 
         self.window_manager = window_manager
         self.section = section
-        self.json_filename = json_file['filename']
-        self.json_contents = json_file['content']
+        self.json_file = json_file
 
         self.setMinimumSize(300, 300)
         self.setMaximumWidth(400)  # Optional limit to prevent ultra wide boards
@@ -21,14 +24,14 @@ class BoardInstance(QWidget):
         self.create_board_instance()
         
     def create_board_instance(self):
-        board_title = self.json_filename
+        board_title = self.json_file['filename']
         wid_board_instance = ClickableWidget(self)
         wid_board_instance.setObjectName("wid_board_instance")
         wid_board_instance.setProperty("widget_class", "wid_board_instance")
         wid_board_instance.setMinimumHeight(300)  # or something appropriate
         wid_board_instance.setMinimumWidth(300)  # or something appropriate
         # Adds a shadow for depth effect
-        wid_board_instance.setGraphicsEffect(add_frameShadow(15, 0, 0, 0, 113, 45, 100))
+        wid_board_instance.setGraphicsEffect(add_frameShadow(500, 0, 0, 0, 113, 45, 100))
         wid_board_instance.setCursor(Qt.PointingHandCursor)  # Change cursor to indicate clickability
         wid_board_instance.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
 
@@ -74,6 +77,7 @@ class BoardInstance(QWidget):
         lbl_board_title = QLabel(frm_board_title)
         lbl_board_title.setObjectName("lbl_board_title")
         lbl_board_title.setText(board_title)
+        lbl_board_title.setFont(get_font(bold=True, italic=True))  # Italic subtitle
             # Allow QLabel to wrap text
         lbl_board_title.setWordWrap(True)  
             # Ensure it expands horizontally but wraps its height
@@ -82,10 +86,7 @@ class BoardInstance(QWidget):
 
         # --------------------------------------------------------------------------------------
         # Board Settings Button (⋮)
-        btn_board_instance_settings = QPushButton(frm_board_title)
-        btn_board_instance_settings.setObjectName("btn_board_instance_settings")
-        btn_board_instance_settings.setIcon(get_icon("more.png"))  # Your 3-dot icon
-        btn_board_instance_settings.setIconSize(set_iconSize(15, 15))
+        btn_board_instance_settings = HoverButton("btn_board_instance_settings", "more.png", 15)
         btn_board_instance_settings.setFixedSize(30, 30)
         btn_board_instance_settings.setCursor(Qt.PointingHandCursor)
 
@@ -108,7 +109,7 @@ class BoardInstance(QWidget):
             action_delete = QAction("Delete Permanently", btn_board_instance_settings)
 
             action_restore.triggered.connect(lambda: self.confirm_move_board('deleted_files', 'saved_files'))  # Add functionality as needed
-            action_delete.triggered.connect(lambda: self.delete_json_file())
+            action_delete.triggered.connect(lambda: self.delete_board())
 
             menu.addAction(action_restore)
             menu.addAction(action_delete)
@@ -128,11 +129,13 @@ class BoardInstance(QWidget):
 
         lbl_date_created = QLabel(frm_board_dates)
         lbl_date_created.setObjectName("lbl_date_created")
-        lbl_date_created.setText(f"DATE CREATED: {self.json_contents['date_created']}")
-
+        
         lbl_date_modified = QLabel(frm_board_dates)
         lbl_date_modified.setObjectName("lbl_date_modified")
-        lbl_date_modified.setText(f"LAST MODIFIED: {self.json_contents['date_modified']}")
+
+        # Setting the text of the label
+        lbl_date_created.setText(f"<b>DATE CREATED\t:\t</b> {self.json_file['date_created']}")
+        lbl_date_modified.setText(f"<b>LAST MODIFIED\t:\t</b> {self.json_file['date_created']}")
 
         # --------------------------------------------------------------------------------------
         # Add Widgets to Layouts
@@ -158,23 +161,24 @@ class BoardInstance(QWidget):
 
         wid_board_instance.clicked.connect(lambda: self.open_board())
         
-
     def open_board(self):
         try:
-            print(f"Opening board {self.json_filename}...")
-            self.window_manager.open_board(self.json_filename, True)
+            print(f"Opening board {self.json_file['filename']}...")
+            self.window_manager.open_board(self.json_file['filename'], True)
         except Exception as e:
             print(f"Error opening new board: {e}")
         
-    # Function to prompt for new board name
     def change_board_name(self):
-        new_name, ok = QInputDialog.getText(self, 'Rename Board', 'Enter new board name:')
+        dialog = CustomInputDialog("Rename Board", "Enter new board name:", self)
+        new_name, ok = dialog.getText()
         if ok and new_name:
-            change_board_name("saved_files", self.json_filename, new_name)  # Adjust folder name as needed
+            success = change_board_name("saved_files", self.json_file['filename'], new_name)
+            if success:
+                # Trigger dashboard refresh here, e.g., emit a signal or call method
+                self.board_modifications.emit()  # if you use a signal
 
-    # Function to prompt for destination folder
     def confirm_move_board(self, origin, destination):
-        if (destination == 'saved_files'):
+        if destination == 'saved_files':
             section_dest = 'Board has been successfully restored.'
             message = 'move the board to Trashbin?'
         else:
@@ -187,12 +191,30 @@ class BoardInstance(QWidget):
 
         if reply == QMessageBox.Yes:
             try:
-                #move_json_file(origin, self.json_filename, destination)
+                move_json_file(origin, self.json_file['filename'], destination)
                 print(section_dest)
+
+                # Emit the signal here so dashboard can refresh
+                self.board_modifications.emit()
+
             except Exception as e:
                 QMessageBox.critical(self, 'Error', f"Failed to move board: {str(e)}")
 
+
     # Function to delete JSON file
     def delete_board(self):
-        #delete_json_file("deleted_files", self.json_filename)  # Adjust folder name as needed
-        print('A Board has been successfully deleted.')
+        reply = QMessageBox.question(
+            self,
+            'Delete Board',
+            "Are you sure you want to delete this board?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No
+        )
+
+        if reply == QMessageBox.Yes:
+            try:
+                delete_json_file("deleted_files", self.json_file['filename'])  # Adjust folder name as needed
+                print('A Board has been successfully deleted.')
+                self.board_modifications.emit()  # Notify dashboard to refresh
+            except Exception as e:
+                QMessageBox.critical(self, 'Error', f"Failed to delete board: {str(e)}")

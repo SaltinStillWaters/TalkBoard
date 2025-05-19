@@ -1,12 +1,14 @@
 from PyQt5.QtWidgets import QMainWindow, QStackedWidget
 from PyQt5.QtCore import Qt
 from gui.windows.win_board import UI_BoardWindow
+from res import get_icon
 from .win_sections import UI_SectionWindow
 
 class UI_WindowManager(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("TalkBoard")
+        self.setWindowIcon(get_icon("Talkboard_Icon.png"))
         self.setGeometry(100, 100, 1150, 750)   # Sets the window size and positon when restored to a specific size
         self.setMinimumSize(1100, 650)
 
@@ -50,12 +52,15 @@ class UI_WindowManager(QMainWindow):
     def show_dashboard(self):
         # Switching the current window to Dashboard.
         print("Switching to Dashboard")
+        self.dashboard_window.refresh_boards()  # Reload boards in Dashboard
         self.stack_window_manager.setCurrentWidget(self.dashboard_window)  # Switch back to Dashboard
 
     def show_trashbin(self):
         # Switching the current window to Trash Bin.
         print("Switching to Trash Bin")
+        self.trash_window.refresh_boards()  # Reload boards in Dashboard
         self.stack_window_manager.setCurrentWidget(self.trash_window)
+        
 
     def on_board_click(self, event):
         if event.button() == Qt.LeftButton:  # Check if the left mouse button was clicked

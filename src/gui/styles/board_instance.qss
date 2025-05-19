@@ -5,7 +5,7 @@
 */
 
 #wid_board_instance {
-    border: 1px solid black;
+    border: 1px solid #00712d;
     border-radius: 10px;
 }
 
@@ -14,16 +14,11 @@ QFrame, QLabel, QPushButton {
 }
 
 QLabel#lbl_board_title {
-    font-size: 20px;
-    font-style: bold;
+    font-size: 25px;
     color: #00712d;
 }
 
-QLabel#lbl_date_created {
-    font-size: 12px;
-}
-
-QLabel#lbl_date_modified {
+QLabel#lbl_date_created, QLabel#lbl_date_modified {
     font-size: 12px;
 }
 
@@ -42,7 +37,7 @@ QPushButton::menu-indicator {
 }
 
 QPushButton#btn_board_instance_settings:hover {
-    background-color: #D5ED9F;
+    background-color: #00712d;
 }
 
 QMenu {

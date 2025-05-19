@@ -1,10 +1,13 @@
 import os
-from PyQt5.QtGui import QIcon, QPixmap, QFontDatabase
+from PyQt5.QtGui import QIcon, QPixmap, QFontDatabase, QFont
 from PyQt5 import QtCore
 import json
 
 # Base directory for all resources files
 BASE_PATH = os.path.dirname(__file__)
+
+_font_family = "Arial"  # Default fallback
+
 
 def get_icon(filename):
     """
@@ -78,6 +81,17 @@ def load_fonts():
             font_ids.append(font_id)
 
     return font_ids  # List of loaded font IDs
+
+def set_font_family(family: str):
+    global _font_family
+    _font_family = family
+
+def get_font(size=15, bold=False, italic=False):
+    font = QFont(_font_family, size)
+    font.setBold(bold)
+    font.setItalic(italic)
+    return font
+
 
 def load_json(filename):
     """
