@@ -364,8 +364,9 @@ class UI_SectionWindow(QMainWindow):
         # Create and add board widgets
         for data in sorted_data:
             board_widget = BoardInstance(self.window_manager, self.section, data)
+            board_widget.board_modifications.connect(self.refresh_boards)
             self.lyt_content.addWidget(board_widget)
-
+            
         print(f"Loaded {len(sorted_data)} boards.")  # Debug print
 
     def sort_board_data(self, board_data):

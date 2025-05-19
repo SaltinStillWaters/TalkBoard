@@ -9,7 +9,6 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = UI_SplashScreen()
     window.setWindowIcon(get_icon("Talkboard_Icon.png"))
-    
     window.show()
 
     # Load fonts globally

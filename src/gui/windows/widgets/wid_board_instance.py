@@ -1,12 +1,15 @@
-from PyQt5.QtCore import Qt, QRect, QSize
-from PyQt5.QtWidgets import QWidget, QFrame, QLabel, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy, QMenu, QAction, QInputDialog, QMessageBox
-from gui.styles import load_stylesheet, add_frameShadow
-from res import get_icon, set_iconSize, get_pixmap, get_font
+from PyQt5.QtCore import Qt, pyqtSignal
+from PyQt5.QtWidgets import QWidget, QFrame, QLabel, QVBoxLayout, QHBoxLayout, QSizePolicy, QMenu, QAction, QInputDialog, QMessageBox
+from gui.styles import add_frameShadow
+from res import get_pixmap, get_font
 from logic import move_json_file, change_board_name, delete_json_file
 from .wid_qwidget_clickable import ClickableWidget
 from .wid_hover_button import HoverButton
+from .wid_dialog_input import CustomInputDialog
 
 class BoardInstance(QWidget):
+    board_modifications = pyqtSignal()
+
     def __init__(self, window_manager, section, json_file):
         super().__init__()
 
@@ -106,7 +109,7 @@ class BoardInstance(QWidget):
             action_delete = QAction("Delete Permanently", btn_board_instance_settings)
 
             action_restore.triggered.connect(lambda: self.confirm_move_board('deleted_files', 'saved_files'))  # Add functionality as needed
-            action_delete.triggered.connect(lambda: self.delete_json_file())
+            action_delete.triggered.connect(lambda: self.delete_board())
 
             menu.addAction(action_restore)
             menu.addAction(action_delete)
@@ -158,7 +161,6 @@ class BoardInstance(QWidget):
 
         wid_board_instance.clicked.connect(lambda: self.open_board())
         
-
     def open_board(self):
         try:
             print(f"Opening board {self.json_file['filename']}...")
@@ -166,15 +168,17 @@ class BoardInstance(QWidget):
         except Exception as e:
             print(f"Error opening new board: {e}")
         
-    # Function to prompt for new board name
     def change_board_name(self):
-        new_name, ok = QInputDialog.getText(self, 'Rename Board', 'Enter new board name:')
+        dialog = CustomInputDialog("Rename Board", "Enter new board name:", self)
+        new_name, ok = dialog.getText()
         if ok and new_name:
-            change_board_name("saved_files", self.json_file['filename'], new_name)  # Adjust folder name as needed
+            success = change_board_name("saved_files", self.json_file['filename'], new_name)
+            if success:
+                # Trigger dashboard refresh here, e.g., emit a signal or call method
+                self.board_modifications.emit()  # if you use a signal
 
-    # Function to prompt for destination folder
     def confirm_move_board(self, origin, destination):
-        if (destination == 'saved_files'):
+        if destination == 'saved_files':
             section_dest = 'Board has been successfully restored.'
             message = 'move the board to Trashbin?'
         else:
@@ -187,12 +191,30 @@ class BoardInstance(QWidget):
 
         if reply == QMessageBox.Yes:
             try:
-                #move_json_file(origin, self.json_file['filename'], destination)
+                move_json_file(origin, self.json_file['filename'], destination)
                 print(section_dest)
+
+                # Emit the signal here so dashboard can refresh
+                self.board_modifications.emit()
+
             except Exception as e:
                 QMessageBox.critical(self, 'Error', f"Failed to move board: {str(e)}")
 
+
     # Function to delete JSON file
     def delete_board(self):
-        #delete_json_file("deleted_files", self.json_file['filename'])  # Adjust folder name as needed
-        print('A Board has been successfully deleted.')
+        reply = QMessageBox.question(
+            self,
+            'Delete Board',
+            "Are you sure you want to delete this board?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No
+        )
+
+        if reply == QMessageBox.Yes:
+            try:
+                delete_json_file("deleted_files", self.json_file['filename'])  # Adjust folder name as needed
+                print('A Board has been successfully deleted.')
+                self.board_modifications.emit()  # Notify dashboard to refresh
+            except Exception as e:
+                QMessageBox.critical(self, 'Error', f"Failed to delete board: {str(e)}")

@@ -29,28 +29,31 @@ def read_json_files_from(folder_name):
     return json_data_list
 
 def change_board_name(folder_name, filename, new_name):
-    json_file_path = os.path.join("boards", folder_name, f"{filename}.json")
+    folder_path = os.path.join("boards", folder_name)
+    old_file_path = os.path.join(folder_path, f"{filename}.json")
+    new_file_path = os.path.join(folder_path, f"{new_name}.json")
 
-    if not os.path.exists(json_file_path):
-        # Create a new file or handle the error appropriately
-        print(f"File not found: {json_file_path}")
-        return  # Or create the file as needed
-    
-    with open(json_file_path, 'r', encoding='utf-8') as file:
-        data = json.load(file)
+    if not os.path.exists(old_file_path):
+        print(f"File not found: {old_file_path}")
+        return False
 
-    data['board_name'] = new_name  # Change 'board_name' to the appropriate key
+    if os.path.exists(new_file_path):
+        print(f"A file named {new_name}.json already exists.")
+        return False
 
-    with open(json_file_path, 'w', encoding='utf-8') as file:
-        json.dump(data, file, indent=4)
-
-    print(f"Board name successfully changed to {new_name}.")
+    try:
+        os.rename(old_file_path, new_file_path)
+        print(f"File renamed successfully: {filename}.json -> {new_name}.json")
+        return True
+    except Exception as e:
+        print(f"Error renaming file: {e}")
+        return False
 
 def move_json_file(folder_name, filename, destination_folder):
     json_file_path = os.path.join("boards", folder_name, f"{filename}.json")
     destination_path = os.path.join("boards", destination_folder)
 
-    if os.path.exists(dest):
+    if os.path.exists(destination_folder):
         reply = QMessageBox.question(
             None, "Overwrite?",
             "A board with this name already exists. Overwrite it?",
