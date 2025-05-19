@@ -369,7 +369,6 @@ class UI_SectionWindow(QMainWindow):
         print(f"Loaded {len(sorted_data)} boards.")  # Debug print
 
     def sort_board_data(self, board_data):
-        print(f"Before sorting: {board_data}")  # Debug print
         sorted_data = board_data  # Default to unsorted data
 
         if hasattr(self, 'sort_mode'):
@@ -386,7 +385,7 @@ class UI_SectionWindow(QMainWindow):
             elif self.sort_mode == 'date_modified_descending':
                 sorted_data = sorted(board_data, key=lambda b: b['date_modified'], reverse=True)
 
-        print(f"After sorting: {sorted_data}")  # Debug print
+        print(f"Done Sorting")  # Debug print
         return sorted_data
     
     def clear_board_widgets(self):
