@@ -52,12 +52,15 @@ class UI_WindowManager(QMainWindow):
     def show_dashboard(self):
         # Switching the current window to Dashboard.
         print("Switching to Dashboard")
+        self.dashboard_window.refresh_boards()  # Reload boards in Dashboard
         self.stack_window_manager.setCurrentWidget(self.dashboard_window)  # Switch back to Dashboard
 
     def show_trashbin(self):
         # Switching the current window to Trash Bin.
         print("Switching to Trash Bin")
+        self.trash_window.refresh_boards()  # Reload boards in Dashboard
         self.stack_window_manager.setCurrentWidget(self.trash_window)
+        
 
     def on_board_click(self, event):
         if event.button() == Qt.LeftButton:  # Check if the left mouse button was clicked
