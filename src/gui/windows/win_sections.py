@@ -22,6 +22,8 @@ class UI_SectionWindow(QMainWindow):
         self.setWindowTitle(window_name)
         self.setObjectName("win_title")
 
+        self.sort_mode = None  # Initialize sort_mode
+
         # For setting up the layouts and elements of the window.
         self.setup_ui()
 
@@ -285,27 +287,6 @@ class UI_SectionWindow(QMainWindow):
         self.board_instance_holder.updateGeometry()
         self.adjust_holder_height()
 
-    def add_boards(self):
-        if (self.section == 'Dashboard'):
-            folder = 'saved_files'
-        else:
-            folder = 'deleted_files'
-            
-        board_data = read_json_files_from(folder)  # However you load them
-
-        # Apply sort if specified
-        if hasattr(self, 'sort_mode'):
-            if self.sort_mode == 'name_asc':
-                board_data.sort(key=lambda b: b['name'].lower())
-            elif self.sort_mode == 'date_modified':
-                board_data.sort(key=lambda b: b['modified_date'])
-            # etc.
-
-        for data in board_data:
-            board_widget = BoardInstance(self.window_manager, self.section, data)
-            self.lyt_content.addWidget(board_widget)
-
-
     def open_new_board(self):
         base_name = "Untitled Board"
         count = 1
@@ -353,15 +334,16 @@ class UI_SectionWindow(QMainWindow):
         else:
             self.window_manager.show_dashboard()
 
+    def on_sort_changed(self, sort_by, sort_order):
+        self.sort_mode = f"{sort_by.lower().replace(' ', '_')}_{sort_order.lower()}"
+        print(f"Sort mode set to: {self.sort_mode}")  # Debug print
+        self.refresh_boards()
+
     def refresh_boards(self):
         # Clear current widgets from the layout
-        while self.lyt_content.count():
-            item = self.lyt_content.takeAt(0)
-            widget = item.widget()
-            if widget:
-                widget.deleteLater()
+        self.clear_board_widgets()
 
-        # Re-add boards
+        # Re-add boards with the current sort mode
         self.add_boards()
 
         # Update layout
@@ -369,7 +351,47 @@ class UI_SectionWindow(QMainWindow):
         self.board_instance_holder.adjustSize()
         self.scroll_area.viewport().update()
 
+    def add_boards(self):
+        folder = 'saved_files' if self.section == 'Dashboard' else 'deleted_files'
+        board_data = read_json_files_from(folder)
+
+        # Sort the board data
+        sorted_data = self.sort_board_data(board_data)
+
+        # Clear current widgets from the layout
+        self.clear_board_widgets()
+
+        # Create and add board widgets
+        for data in sorted_data:
+            board_widget = BoardInstance(self.window_manager, self.section, data)
+            self.lyt_content.addWidget(board_widget)
+
+        print(f"Loaded {len(sorted_data)} boards.")  # Debug print
+
+    def sort_board_data(self, board_data):
+        print(f"Before sorting: {board_data}")  # Debug print
+        sorted_data = board_data  # Default to unsorted data
+
+        if hasattr(self, 'sort_mode'):
+            if self.sort_mode == 'alphabetical_ascending':
+                sorted_data = sorted(board_data, key=lambda b: b['filename'].lower())
+            elif self.sort_mode == 'alphabetical_descending':
+                sorted_data = sorted(board_data, key=lambda b: b['filename'].lower(), reverse=True)
+            elif self.sort_mode == 'date_created_ascending':
+                sorted_data = sorted(board_data, key=lambda b: b['date_created'])
+            elif self.sort_mode == 'date_created_descending':
+                sorted_data = sorted(board_data, key=lambda b: b['date_created'], reverse=True)
+            elif self.sort_mode == 'date_modified_ascending':
+                sorted_data = sorted(board_data, key=lambda b: b['date_modified'])
+            elif self.sort_mode == 'date_modified_descending':
+                sorted_data = sorted(board_data, key=lambda b: b['date_modified'], reverse=True)
+
+        print(f"After sorting: {sorted_data}")  # Debug print
+        return sorted_data
     
-    def on_sort_changed(self, sort_by, sort_order):
-        self.sort_mode = f"{sort_by.lower()}_{sort_order.lower()}"
-        self.refresh_boards()
+    def clear_board_widgets(self):
+        while self.lyt_content.count():
+            item = self.lyt_content.takeAt(0)
+            widget = item.widget()
+            if widget:
+                widget.deleteLater()

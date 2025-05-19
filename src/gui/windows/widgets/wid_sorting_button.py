@@ -1,6 +1,6 @@
-from PyQt5.QtWidgets import QPushButton, QMenu, QAction, QLabel, QWidgetAction, QActionGroup
+from PyQt5.QtWidgets import QMenu, QAction, QLabel, QWidgetAction, QActionGroup
 from PyQt5.QtCore import pyqtSignal, QPropertyAnimation, QEasingCurve
-from res import get_icon, set_iconSize
+from res import get_icon
 from .wid_hover_button import HoverButton
 
 class SortButton(HoverButton):
@@ -10,12 +10,15 @@ class SortButton(HoverButton):
         super().__init__("sort", "sort.png", 30, parent)
 
         self.full_text = "SORT"
-
         self.setText("")
+
+        self.current_sort_by = "Alphabetical"
+        self.current_sort_order = "Ascending"
 
         self.icon_width = 35
         self.text_padding = 20
         self.normal_width = 40
+
         self.setFixedWidth(self.normal_width)
 
         self.anim = QPropertyAnimation(self, b"minimumWidth")
@@ -23,13 +26,10 @@ class SortButton(HoverButton):
         self.anim.setEasingCurve(QEasingCurve.OutQuad)
 
         self.menu_open = False
-
         self.menu = QMenu(self)
+
         self.setMenu(None)  # prevent default popup
         self.clicked.connect(self.toggle_menu)
-
-        self.current_sort_by = "Alphabetical"
-        self.current_sort_order = "Ascending"
 
         self.setup_menu()
 
@@ -48,7 +48,6 @@ class SortButton(HoverButton):
             action = QAction(option, self, checkable=True)
             self.menu.addAction(action)
             self.sort_by_group.addAction(action)
-
             action.triggered.connect(lambda checked, opt=option: self.sort_by_handler(checked, opt))
 
         self.menu.addSeparator()
@@ -67,8 +66,22 @@ class SortButton(HoverButton):
             action = QAction(option, self, checkable=True)
             self.menu.addAction(action)
             self.sort_order_group.addAction(action)
-
             action.triggered.connect(lambda checked, opt=option: self.sort_order_handler(checked, opt))
+
+        self.menu.aboutToShow.connect(self.on_menu_open)
+        self.menu.aboutToHide.connect(self.on_menu_close)
+
+    def sort_by_handler(self, checked, opt):
+        if checked:
+            self.current_sort_by = opt
+            print(f"Sort By: {self.current_sort_by}")  # Debug print
+            self.sort_changed.emit(self.current_sort_by, self.current_sort_order)
+
+    def sort_order_handler(self, checked, opt):
+        if checked:
+            self.current_sort_order = opt
+            print(f"Sort Order: {self.current_sort_order}")  # Debug print
+            self.sort_changed.emit(self.current_sort_by, self.current_sort_order)
 
     def toggle_menu(self):
         if self.menu.isVisible():
@@ -84,20 +97,19 @@ class SortButton(HoverButton):
         self.menu_open = False
         self.setIcon(get_icon(f"reg_{self.icon_path}"))
 
-        if not self.underMouse():
+        # Start shrinking animation regardless of mouse state
+        if self.width() > self.normal_width:
             self.anim.stop()
             self.anim.setStartValue(self.width())
             self.anim.setEndValue(self.normal_width)
             self.anim.start()
-
+            # Clear text once animation finishes
             try:
                 self.anim.finished.disconnect()
             except TypeError:
                 pass
-
             self.anim.finished.connect(self._check_mouse_and_clear_text)
-        else:
-            self._check_mouse_and_clear_text()
+
 
     def enterEvent(self, event):
         self.setText(self.full_text)
@@ -144,12 +156,3 @@ class SortButton(HoverButton):
         return font_metrics.width(self.full_text) + self.icon_width + self.text_padding
 
 
-    def sort_by_handler(self, checked, opt):
-        if checked:
-            self.current_sort_by = opt
-            self.sort_changed.emit(self.current_sort_by, self.current_sort_order)
-
-    def sort_order_handler(self, checked, opt):
-        if checked:
-            self.current_sort_order = opt
-            self.sort_changed.emit(self.current_sort_by, self.current_sort_order)
