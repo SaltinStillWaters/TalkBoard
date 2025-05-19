@@ -147,7 +147,7 @@ def handle_integrate(ctx: CommandContext):
         ctx.board.modify_math_ent([ctx.command['text']], _CSM.get(ctx.board, 'equation_tracker'))
     
     if not _CSM.get(ctx.board, 'allow_sympy_except'):
-        ctx.command['text'] = 'execute_' + ctx.command['text']
+        ctx.command['text'] = 'all_integration_steps'
         ctx.board.modify_math_ent([ctx.command['text']], _CSM.get(ctx.board, 'equation_tracker'))
     _CSM.set(ctx.board, 'allow_sympy_except', False)
     
