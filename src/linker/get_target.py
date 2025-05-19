@@ -8,21 +8,36 @@ _prep2direction = {
 }
 
 def get_direction(command_ent, attr_ents):
+    if not command_ent:
+        return None
+    
+    if isinstance(command_ent, str):
+        first_attr = attr_ents[0].text
+        if 'right' in first_attr:
+            return 'to_right'
+        elif 'left' in first_attr:
+            return 'to_left'
+        else:
+            return 'both'
+            
     command_root = command_ent.root
-
+    proximity_matches = []
+    
     for attr in attr_ents:
         attr_root = attr.root
         direction = None
         # role = None
 
         # Check if related to the command
-        is_related = (
-            command_root in attr_root.ancestors or
-            attr_root in command_root.children or
-            attr_root.head == command_root
-        ) or abs(attr_root.i - command_root.i) <= 5
-
-        if not is_related:
+        if (
+                command_root in attr_root.ancestors or
+                attr_root in command_root.children or
+                attr_root.head == command_root
+        ):
+            confidence = 2
+        elif abs(attr_root.i - command_root.i) <= 20:
+            confidence = 1
+        else:
             continue
 
         # Looks for prepositional modifier ("to", "from", etc.)
@@ -44,18 +59,32 @@ def get_direction(command_ent, attr_ents):
         # else:
         #     role = 'proximity'
 
+        if 'right' not in attr.text and 'left' not in attr.text:
+            return 'both'
+            
+        # For tranpose
         direction = _prep2direction.get(direction, None)
+        result = None
         match direction:
             case 'source':
                 if 'right' in attr.text:
-                    return 'to_left'
+                    result = 'to_left'
                 elif 'left' in attr.text:
-                    return 'to_right'
+                    result = 'to_right'
             case 'dest' | None:
                 if 'right' in attr.text:
-                    return 'to_right'
+                    result = 'to_right'
                 elif 'left' in attr.text:
-                    return 'to_left'
+                    result = 'to_left'
+                
+        if confidence == 1:
+            proximity_matches.append(result)
+        else:
+            return result
+    
+    if len(proximity_matches) > 0:
+        return proximity_matches[0]
+    return None
                 
     ## Debug output
     # print("Command Attributes with Direction:")

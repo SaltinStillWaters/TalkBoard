@@ -1,3 +1,4 @@
+import traceback
 from .get_target import get_direction
 
 class CommandStateManager:
@@ -48,7 +49,7 @@ class CommandStateManager:
 _CSM = CommandStateManager
 
 class CommandContext:
-    def __init__(self, board, command, audio_text: str, targets, target_types: list, packed_ents: list, exp_eq_list: list):
+    def __init__(self, board, command, audio_text: str, targets, target_types: list, packed_ents: list, exp_eq_list: list, direction: str | None):
         self.board = board
         self.command = command
         self.audio_text = audio_text
@@ -56,7 +57,8 @@ class CommandContext:
         self.target_types = target_types
         self.packed_ents = packed_ents
         self.exp_eq_list = exp_eq_list
-
+        self.direction = direction
+        
 def handle_0_ctx(ctx: CommandContext):
     ctx.board.modify_math_ent([ctx.command['text']], _CSM.get(ctx.board, 'equation_tracker'))
 
@@ -72,8 +74,21 @@ def handle_switch(ctx: CommandContext):
         print(ex)
                 
 def handle_1_expr(ctx: CommandContext):
+    try:
+        direction = ctx.command['direction']
+        if 'left' in direction:
+            direction = 'lhs'
+        elif 'right' in direction:
+            direction = 'rhs'
+        else:
+            direction = None
+    except Exception as e:
+        print('got exception', e)
+        traceback.print_exc()
+        direction = None
+        
     if ctx.targets:  # check that there's at least 1 target 
-        ctx.board.modify_math_ent([ctx.command['text'], ctx.targets[0]], _CSM.get(ctx.board, 'equation_tracker'))
+        ctx.board.modify_math_ent([ctx.command['text'], ctx.targets[0], direction], _CSM.get(ctx.board, 'equation_tracker'))
     else:
         print(f'[{ctx.command["text"]} failed. Missing 1 target expression]')
 
@@ -98,10 +113,17 @@ def handle_setup(ctx: CommandContext):
     _CSM.display(ctx.board)
 
     if ctx.command['text']: # if ctx.command['text'] is not blank, then it is for integ/deriv
-        if expr:
-            ctx.board.modify_math_ent([ctx.command['text'], expr], _CSM.get(ctx.board, 'equation_tracker'))
+        if eq:
+            if expr:
+                ctx.board.modify_math_ent([ctx.command['text'], expr], _CSM.get(ctx.board, 'equation_tracker'))
+            else:
+                ctx.board.modify_math_ent([ctx.command['text']], _CSM.get(ctx.board, 'equation_tracker'))            
         else:
-            ctx.board.modify_math_ent([ctx.command['text']], _CSM.get(ctx.board, 'equation_tracker'))            
+            if ctx.command['text'] == 'differentiate':
+                handle_differentiate(ctx)
+            elif ctx.command['text'] == 'integrate':
+                # handle integrate
+                pass
 
 def handle_differentiate(ctx: CommandContext):
     _CSM.set(ctx.board, 'allow_sympy_except', True)
@@ -118,17 +140,31 @@ def handle_differentiate(ctx: CommandContext):
 
 def handle_integrate(ctx: CommandContext):
     _CSM.set(ctx.board, 'allow_sympy_except', True)
-    ctx.board.modify_math_ent([ctx.command['text']],  _CSM.get(ctx.board, 'equation_tracker'))
+    expr = get_first_expr(ctx.targets, ctx.target_types)
+    if expr:
+        ctx.board.modify_math_ent([ctx.command['text'], expr], _CSM.get(ctx.board, 'equation_tracker'))
+    else:
+        ctx.board.modify_math_ent([ctx.command['text']], _CSM.get(ctx.board, 'equation_tracker'))
     
+    if not _CSM.get(ctx.board, 'allow_sympy_except'):
+        ctx.command['text'] = 'execute_' + ctx.command['text']
+        ctx.board.modify_math_ent([ctx.command['text']], _CSM.get(ctx.board, 'equation_tracker'))
     _CSM.set(ctx.board, 'allow_sympy_except', False)
-    ctx.command['text'] = 'execute_' + ctx.command['text']
-    ctx.board.modify_math_ent([ctx.command['text']],  _CSM.get(ctx.board, 'equation_tracker'))
+    
+    # _CSM.set(ctx.board, 'allow_sympy_except', True)
+    # ctx.board.modify_math_ent([ctx.command['text']], _CSM.get(ctx.board, 'equation_tracker'))
+    
+    # _CSM.set(ctx.board, 'allow_sympy_except', False)
+    # ctx.command['text'] = 'execute_' + ctx.command['text']
+    # ctx.board.modify_math_ent([ctx.command['text']],  _CSM.get(ctx.board, 'equation_tracker'))
 
 def handle_graph(ctx: CommandContext):
     ctx.board.add_graph()
 
 def handle_transpose(ctx: CommandContext):
-    direction = get_direction(ctx.command['ent'], ctx.packed_ents.get('command_attribute', []))
+    if not ctx.direction:
+        ctx.direction = '' # so that it defaults when modife_math_ent() is called
+        
     expr = get_first_expr(ctx.targets, ctx.target_types)
 
     # falls back to '_term' if expr is present
@@ -138,7 +174,7 @@ def handle_transpose(ctx: CommandContext):
     if ctx.command['text'] == 'transpose_term':
         ctx.board.modify_math_ent([ctx.command['text']])
     elif ctx.command['text'] == 'transpose_all':
-        ctx.board.modify_math_ent([ctx.command['text'], direction],  _CSM.get(ctx.board, 'equation_tracker'))
+        ctx.board.modify_math_ent([ctx.command['text'], ctx.direction],  _CSM.get(ctx.board, 'equation_tracker'))
     
 COMMAND_HANDLERS = {
     'switch': handle_switch,

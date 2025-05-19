@@ -78,15 +78,15 @@ def get_command(doc_ents: tuple, text: str):
             result['text'] = 'setup_differentiate'
         elif _cmd2op['integrate_no_method'].search(text):
             result['text'] = 'setup_integrate'
-
+        elif _cmd2op['switch'].search(text):
+            result['text'] = 'switch'
+            
         return result, packed_ents
     
     # Special cases:
     if 'no_method' in result['text'] and _cmd2op['switch'].search(text):
-        print('------->1')
         result['text'] = 'switch'
     elif 'setup' in result['text']:
-        print('------->2')
         if _cmd2op['differentiate_no_method'].search(text):
             result['text'] += '_differentiate'
         elif _cmd2op['integrate_no_method'].search(text):
@@ -99,7 +99,6 @@ def get_command(doc_ents: tuple, text: str):
     elif result['text'].endswith('_no_method'):
         result['text'] = result['text'].removesuffix('_no_method')
 
-    print(result, packed_ents)
     return result, packed_ents
         
 # Packs ents from doc.ents into a dict

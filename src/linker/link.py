@@ -3,7 +3,7 @@ from .command_handler import COMMAND_HANDLERS, CommandContext
 from initializer import NLP_PIPELINE
 from .get_command import get_command
 from .get_target import get_target
-
+from .get_target import get_direction
 
 # Gets the target exps and eqs, that the command is referring to using the dependency parser
 def getTargetsAndTypes(command_ent, exp_eq_ents, exp_eq_list):
@@ -20,9 +20,11 @@ def getTargetsAndTypes(command_ent, exp_eq_ents, exp_eq_list):
 
 def linker(board, audio_text: str, exp_eq_list: list[dict]):
     doc = NLP_PIPELINE(audio_text)
+    
     print(doc.ents)
     command, packed_ents = get_command(doc.ents, audio_text)
     targets, target_types = getTargetsAndTypes(command.get('ent'), packed_ents.get('exp_eq'), exp_eq_list)
+    direction = get_direction(command, packed_ents.get('command_attribute', []))
     
     ctx = CommandContext(
         board=board,
@@ -32,9 +34,10 @@ def linker(board, audio_text: str, exp_eq_list: list[dict]):
         target_types=target_types,
         packed_ents=packed_ents,
         exp_eq_list=exp_eq_list,
+        direction = direction
     )
     
-    print(command, targets, packed_ents, exp_eq_list)
+    print(command, direction, targets, packed_ents, exp_eq_list)
     handler_fn = COMMAND_HANDLERS.get(command['text'])
     if handler_fn:
         handler_fn(ctx)

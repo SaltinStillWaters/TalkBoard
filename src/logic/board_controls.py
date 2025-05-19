@@ -17,7 +17,7 @@ import linker.link as link
 from linker.command_handler import CommandStateManager as CSM
 import random
 import math
- 
+
 class BoardFile(QWidget):
     def __init__(self, parent=None, json_file = None):
         super().__init__(parent)
@@ -224,31 +224,31 @@ class BoardFile(QWidget):
         # MUST IMPLEMENT ERROR CATCHING.
         try:
             if command[0] == 'add':
-                if len(command) > 1:
+                if len(command) > 2:
                     math_ent.add(Expression(command[1]), command[2])
                 else:    
                     math_ent.add(Expression(command[1]))
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
             elif command[0] == 'sub':
-                if len(command) > 1:
+                if len(command) > 2:
                     math_ent.sub(Expression(command[1]), command[2])
                 else:
                     math_ent.sub(Expression(command[1]))
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
             elif command[0] == 'mult':
-                if len(command) > 1:
+                if len(command) > 2:
                     math_ent.mult(Expression(command[1]), command[2])
                 else:
                     math_ent.mult(Expression(command[1]))
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
             elif command[0] == 'div':
-                if len(command) > 1:
+                if len(command) > 2:
                     math_ent.div(Expression(command[1]), command[2])
                 else:
                     math_ent.div(Expression(command[1]))
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
             elif command[0] == 'exponentiate':
-                if len(command) > 1:
+                if len(command) > 2:
                     math_ent.exponentiate(Expression(command[1]), command[2])
                 else:
                     math_ent.raise_to(Expression(command[1]))
