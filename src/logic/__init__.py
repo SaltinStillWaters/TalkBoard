@@ -1,2 +1,2 @@
 from .board_controls import BoardFile, mic_event, undo_event, redo_event, save_event, export_event, zoom_in_event, zoom_out_event, load_event
-from .json_functions import read_json_files_from, change_board_name, move_json_file, delete_json_file
+from .json_functions import read_json_files_from, change_board_name, move_json_file, delete_json_file, delete_all_json_files, restore_all_json_files

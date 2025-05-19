@@ -76,3 +76,30 @@ def delete_json_file(folder_name, filename):
         print("JSON file deleted permanently.")
     else:
         print("JSON file does not exist.")
+
+def delete_all_json_files(folder_name):
+    folder_path = os.path.join("boards", folder_name)
+
+    if not os.path.exists(folder_path):
+        print("Folder does not exist.")
+        return
+
+    for filename in os.listdir(folder_path):
+        if filename.endswith(".json"):
+            os.remove(os.path.join(folder_path, filename))
+
+    print("All JSON files deleted permanently from", folder_name)
+
+def restore_all_json_files(origin_folder, destination_folder):
+    origin_path = os.path.join("boards", origin_folder)
+    destination_path = os.path.join("boards", destination_folder)
+
+    if not os.path.exists(origin_path) or not os.path.exists(destination_path):
+        print("One or both folders do not exist.")
+        return
+
+    for filename in os.listdir(origin_path):
+        if filename.endswith(".json"):
+            shutil.move(os.path.join(origin_path, filename), os.path.join(destination_path, filename))
+
+    print("All JSON files restored from", origin_folder, "to", destination_folder)

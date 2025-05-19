@@ -1,8 +1,8 @@
 import os
-from PyQt5.QtWidgets import QMainWindow, QFrame, QWidget, QLabel, QLineEdit, QVBoxLayout, QHBoxLayout, QSizePolicy, QScrollArea, QMenu, QAction 
+from PyQt5.QtWidgets import QMainWindow, QFrame, QWidget, QLabel, QLineEdit, QVBoxLayout, QHBoxLayout, QSizePolicy, QScrollArea, QMessageBox
 from PyQt5.QtCore import Qt
 from res import get_pixmap
-from logic import read_json_files_from
+from logic import read_json_files_from, restore_all_json_files, delete_all_json_files
 from gui.styles import load_stylesheet, add_frameShadow
 from gui.windows.widgets import BoardInstance, FlowLayout, ExpandingButton, SortButton, HoverButton
 
@@ -204,7 +204,8 @@ class UI_SectionWindow(QMainWindow):
         self.lbl_section.setObjectName("lbl_header")
         self.lbl_section.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)  # Expands dynamically   
         
-        
+        self.btn_sort = SortButton()
+        self.btn_sort.sort_changed.connect(self.on_sort_changed)
         
         if (self.section == 'Dashboard'):
             self.btn_sort = SortButton()
@@ -222,13 +223,16 @@ class UI_SectionWindow(QMainWindow):
         else:
              # For Restoring all the boards in the Trashbin
             self.btn_restore = ExpandingButton("btn_restore", "undo.png", "Restore All", 30)
+            self.btn_restore.clicked.connect(self.restore_all_boards)
 
             # For Deleting all the boards in the Trashbin
             self.btn_delete = ExpandingButton("btn_delete", "trash.png", "Delete All", 30)
+            self.btn_delete.clicked.connect(self.delete_all_boards)
 
             # Add each element into the lyt_hdr_content
             self.lyt_hdr_content.addWidget(self.btn_back)
             self.lyt_hdr_content.addWidget(self.lbl_section)
+            self.lyt_hdr_content.addWidget(self.btn_sort)
             self.lyt_hdr_content.addWidget(self.btn_restore)
             self.lyt_hdr_content.addWidget(self.btn_delete) 
 
@@ -395,3 +399,38 @@ class UI_SectionWindow(QMainWindow):
             widget = item.widget()
             if widget:
                 widget.deleteLater()
+
+    def restore_all_boards(self):
+        reply = QMessageBox.question(
+            self,
+            'Restore All Boards',
+            "Do you want to restore all boards in the Trashbin to the Dashboard?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No
+        )
+
+        if reply == QMessageBox.Yes:
+            try:
+                restore_all_json_files("deleted_files", "saved_files")
+                print("All boards restored to Dashboard.")
+                self.refresh_boards()
+            except Exception as e:
+                QMessageBox.critical(self, 'Error', f"Failed to restore all boards: {str(e)}")
+
+    
+    def delete_all_boards(self):
+        reply = QMessageBox.question(
+            self,
+            'Delete All Boards',
+            "Are you sure you want to permanently delete all boards in the Trashbin?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No
+        )
+
+        if reply == QMessageBox.Yes:
+            try:
+                delete_all_json_files("deleted_files")
+                print("All boards permanently deleted.")
+                self.refresh_boards()
+            except Exception as e:
+                QMessageBox.critical(self, 'Error', f"Failed to delete all boards: {str(e)}")
