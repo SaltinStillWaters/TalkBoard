@@ -1,8 +1,8 @@
 import sounddevice as sd
 import json
-
-from config import *
-from utils.text_utils import *
+import threading
+from enum import Enum
+from .initialize import *
 from initializer import ASR_REC, ASR_QUEUE
 
 # Only allows asr_caller() to be exported outside this module
@@ -10,90 +10,91 @@ __all__ = ['asr_caller']
 
 rec, q = ASR_REC, ASR_QUEUE
 
-def asr_caller():
-    """
-        Call this every time the voice input method is changed,
-        or if the Click-to-Speak button was press.
-    """
-    match voice_mode:
-        case Voice_Mode.ALWAYS_ON:
-            return _get_voice_unli()
-        case Voice_Mode.CLICK_TO_SPEAK:
-            return _get_voice()
-        case Voice_Mode.HOLD:
-            return _get_voice_hold()
-            
-def _callback(indata, frames, time, status):
-    if status:
-        print(f'Audio status: {status}')
-    q.put(bytes(indata))
+class Voice_Mode(Enum):
+    ALWAYS_ON = 0
+    CLICK_TO_SPEAK = 1
+    HOLD = 2
+    
+# Instantiate an ASR obj first, then call asr_caller if you need to get input.
+# To switch, simply use switch mode. Config.py will no longer be used
+# If ALWAY_ON is the mode, then you need to supply a callback to asr_caller()
+#   the output will be sent to that callback
+class ASR:
+    def __init__(self):
+        self._always_on_thread = None
+        self._voice_mode = Voice_Mode.ALWAYS_ON
+        self._stop_event = threading.Event()
+        
+    def _callback(self, indata, frames, time, status):
+        if status:
+            print(f'Audio status: {status}')
+        q.put(bytes(indata))
 
-# Click to Speak
-def _get_voice():
-    with sd.RawInputStream(samplerate=16000, blocksize=8000, dtype='int16', channels=1, callback=_callback):
-        while True:
-            data = q.get()
-            if rec.AcceptWaveform(data):
-                res = rec.Result()
-                res = json.loads(res).get('text', '').strip()
-                print(f'> {res}')
-                rec.Reset()
+
+    def asr_caller(self, on_result=None):
+        print(self._voice_mode)
+        match self._voice_mode:
+            case Voice_Mode.ALWAYS_ON:
+                if self._always_on_thread is None or not self._always_on_thread.is_alive():
+                    print('started')
+                    self._stop_event.clear()
+                    self._always_on_thread = threading.Thread(
+                                                target=self._get_voice_unli,
+                                                args=(on_result,),
+                                                daemon=False
+                                            )
+                    self._always_on_thread.start()
                 
-                if res and not res == "[unk]":
-                    break
-        return res
-
-# Hold
-def _get_voice_hold(end_listener=None):
-    with sd.RawInputStream(samplerate=16000, blocksize=8000, dtype='int16', channels=1, callback=_callback):
-        while True:
-            if end_listener and not end_listener():
-                break
+            case Voice_Mode.CLICK_TO_SPEAK:
+                return self._get_voice()
+    
+    def switch_mode(self, new_mode: Voice_Mode):
+        if self._voice_mode == new_mode:
+            return
+        
+        if new_mode == Voice_Mode.CLICK_TO_SPEAK:
+            self.stop_always_on()
             
-            data = q.get()
-            rec.AcceptWaveform(data)
+        self._voice_mode = new_mode
             
-        res = json.loads(rec.FinalResult()).get("text", "").strip()
-        print(f"> {res}")
-        rec.Reset()
-        return res
+    def stop_always_on(self):
+        if self._always_on_thread and self._always_on_thread.is_alive():
+            self._stop_event.set()
+            if threading.current_thread() != self._always_on_thread:
+                self._always_on_thread.join()
+            self._always_on_thread = None
+            
+    # Always on
+    def _get_voice_unli(self, on_result):
+        with sd.RawInputStream(samplerate=16000, blocksize=8000, dtype='int16', channels=1, callback=self._callback):
+            while self._voice_mode == Voice_Mode.ALWAYS_ON:
+                if self._stop_event.is_set():
+                    return
                 
-# Always on
-def _get_voice_unli():
-    with sd.RawInputStream(samplerate=16000, blocksize=8000, dtype='int16', channels=1, callback=_callback):
-        is_start = False
-        print('Say start to begin:')
-        while True and voice_mode == Voice_Mode.ALWAYS_ON:
-            data = q.get()
-            if not is_start:
-                is_start = listen_for_start(data)
-                if is_start:
-                    # apparently this is needed for the 'start' audio to not be carried over 
-                    continue
-            elif rec.AcceptWaveform(data):
-                res = rec.Result()
-                res = json.loads(res).get('text', '').strip()
-                print(f'> {res}')
-                rec.Reset()
-                
-                if res and not res == "[unk]":
-                    is_start = False
-                    #add way to return val here
-
-def listen_for_start(data):
-    if not rec.AcceptWaveform(data):
-        try:
-            print(f'waiting to start...')
-            
-            res = rec.PartialResult()
-            res = json.loads(res).get('partial', '').strip()
-            
-            if 'start' in res:
-                print('started!')
-                return True
-
-        except json.JSONDecodeError:
-            pass
-        finally:
-            rec.Reset()
-    return False
+                data = q.get()
+                if rec.AcceptWaveform(data):
+                    res = rec.Result()
+                    res = json.loads(res).get('text', '').strip()
+                    # print(f'> {res}')
+                    rec.Reset()
+                    
+                    if res and not res == "[unk]":
+                        on_result(res)
+                        
+    # Click to Speak
+    def _get_voice(self):
+        with sd.RawInputStream(samplerate=16000, blocksize=8000, dtype='int16', channels=1, callback=self._callback):
+            while True:
+                data = q.get()
+                if rec.AcceptWaveform(data):
+                    res = rec.Result()
+                    res = json.loads(res).get('text', '').strip()
+                    print(f'> {res}')
+                    rec.Reset()
+                    
+                    if res and not res == "[unk]":
+                        break
+            return res
+    
+    def get_mode(self):
+        return self._voice_mode
