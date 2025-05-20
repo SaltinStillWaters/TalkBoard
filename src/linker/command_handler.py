@@ -175,15 +175,19 @@ def handle_transpose(ctx: CommandContext):
     elif ctx.command['text'] == 'transpose_all':
         ctx.board.modify_math_ent([ctx.command['text'], ctx.direction],  _CSM.get(ctx.board, 'equation_tracker'))
 
-def handle_next(ctx: CommandContext):
+# Absolutely no other args except the command
+def handle_no_args(ctx: CommandContext):
     ctx.board.modify_math_ent([ctx.command['text']])
 
     
 COMMAND_HANDLERS = {
     'switch': handle_switch,
 
-    'next_integration_step': handle_next,
-    'all_integration_steps': handle_next,
+    'next_integration_step': handle_no_args,
+    'all_integration_steps': handle_no_args,
+    
+    'undo': handle_no_args,
+    'redo': handle_no_args,
     
     'differentiate': handle_differentiate,
 

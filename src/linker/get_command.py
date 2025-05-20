@@ -41,6 +41,8 @@ _raw_patterns = {
     'switch': r'\bswitch\b',
     'next_integration_step': r'\b(proceed|step)\b',
     'all_integration_steps': r'\b(display all|skip)\b',
+    'undo': r'\bundo\b',
+    'redo': r'\bredo\b',
 }
 
 # Compiles the regexes in _raw_patterns
