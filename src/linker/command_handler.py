@@ -98,17 +98,17 @@ def handle_setup(ctx: CommandContext):
     print('command_text', ctx.command['text'])
     ctx.command['text'] = ctx.command['text'].removeprefix('setup').removeprefix('_') 
     print('command_text', ctx.command['text'])
-
+    print('TARGETS:', targets, target_types)
     eq = get_first_eq(targets, target_types)
     expr = get_first_expr(targets, target_types)
-    
+    print('eq:', eq, 'exp:', expr)
     if eq:
         ctx.board.add_math_ent(eq)
         _CSM.set(ctx.board, 'equation_tracker', _CSM.get(ctx.board, 'equation_count'))
         _CSM.inc(ctx.board, 'equation_count')
         _CSM.display(ctx.board)
     else:
-        print('CANNOT DO. EXPECTS AN EQ, GOT AN EXPR')
+        print('Can be Ignored. CANNOT DO. EXPECTS AN EQ, GOT AN EXPR')
     _CSM.display(ctx.board)
 
     if ctx.command['text']: # if ctx.command['text'] is not blank, then it is for integ/deriv
@@ -121,18 +121,21 @@ def handle_setup(ctx: CommandContext):
             if ctx.command['text'] == 'differentiate':
                 handle_differentiate(ctx)
             elif ctx.command['text'] == 'integrate':
-                # handle integrate
-                pass
+                handle_integrate(ctx)
+
 
 def handle_differentiate(ctx: CommandContext):
     _CSM.set(ctx.board, 'allow_sympy_except', True)
     expr = get_first_expr(ctx.targets, ctx.target_types)
     if expr:
+        print('done diff/integ with expr')
         ctx.board.modify_math_ent([ctx.command['text'], expr], _CSM.get(ctx.board, 'equation_tracker'))
     else:
+        print('done diff/integ without expr')
         ctx.board.modify_math_ent([ctx.command['text']], _CSM.get(ctx.board, 'equation_tracker'))
     
     if not _CSM.get(ctx.board, 'allow_sympy_except'):
+        print('done exec diff/integ expr')
         ctx.command['text'] = 'execute_' + ctx.command['text']
         ctx.board.modify_math_ent([ctx.command['text']], _CSM.get(ctx.board, 'equation_tracker'))
     _CSM.set(ctx.board, 'allow_sympy_except', False)
@@ -249,6 +252,7 @@ def get_args_setup(targets: list[str], target_types: list[str], exp_eq_list):
     
     math_eq = next((x['text'] for x in exp_eq_list if x['type'] == 'equation'), None)
 
+    # supplies eq and exp if get_targets didnt yield results
     if len(targets) == 0:
         if math_expr:
             targets.append(math_expr)
@@ -267,5 +271,5 @@ def get_args_setup(targets: list[str], target_types: list[str], exp_eq_list):
     if len(targets) >= 2:
         if target_types[0] == 'equation' and target_types[1] == 'expression':
             targets[0], targets[1] = targets[1], targets[0]
-            
+            target_types[0], target_types[1] = target_types[1], target_types[0]
     return targets, target_types    
