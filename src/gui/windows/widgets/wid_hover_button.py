@@ -1,5 +1,6 @@
 from PyQt5.QtWidgets import QPushButton
 from PyQt5.QtGui import QEnterEvent
+from PyQt5.QtCore import Qt
 from res import get_icon, set_iconSize
 
 class HoverButton(QPushButton):
@@ -12,6 +13,9 @@ class HoverButton(QPushButton):
             self.setObjectName(f"btn_{object_name}")
         self.setIcon(get_icon(f"reg_{self.icon_path}"))
         self.setIconSize(set_iconSize(size, size))
+
+        self.setAttribute(Qt.WA_Hover, True)
+        self.setAttribute(Qt.WA_StyledBackground, True)
         
 
     def enterEvent(self, event: QEnterEvent):

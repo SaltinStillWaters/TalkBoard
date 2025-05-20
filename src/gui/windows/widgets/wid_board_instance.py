@@ -93,10 +93,15 @@ class BoardInstance(ClickableWidget):
         menu = QMenu(btn_board_instance_settings)
 
         if self.section == 'Dashboard':
+            action_open = QAction("Open", btn_board_instance_settings)
             action_edit = QAction("Rename", btn_board_instance_settings)
             action_delete = QAction("Move to Trashbin", btn_board_instance_settings)
+
+            action_open.triggered.connect(lambda: self.open_board())
             action_edit.triggered.connect(lambda: self.change_board_name())
             action_delete.triggered.connect(lambda: self.confirm_move_board('saved_files', 'deleted_files'))
+            
+            menu.addAction(action_open)
             menu.addAction(action_edit)
             menu.addAction(action_delete)
         elif self.section == 'Trashbin':

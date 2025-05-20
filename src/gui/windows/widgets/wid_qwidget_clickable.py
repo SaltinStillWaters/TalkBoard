@@ -9,6 +9,8 @@ class ClickableWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.is_selected = False
+        self.setAttribute(Qt.WA_Hover, True)
+        self.setAttribute(Qt.WA_StyledBackground, True)
 
     def mouseDoubleClickEvent(self, event):
         if event.button() == Qt.LeftButton:
