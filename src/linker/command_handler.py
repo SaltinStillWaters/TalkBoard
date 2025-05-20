@@ -174,9 +174,16 @@ def handle_transpose(ctx: CommandContext):
         ctx.board.modify_math_ent([ctx.command['text']])
     elif ctx.command['text'] == 'transpose_all':
         ctx.board.modify_math_ent([ctx.command['text'], ctx.direction],  _CSM.get(ctx.board, 'equation_tracker'))
+
+def handle_next(ctx: CommandContext):
+    ctx.board.modify_math_ent([ctx.command['text']])
+
     
 COMMAND_HANDLERS = {
     'switch': handle_switch,
+
+    'next_integration_step': handle_next,
+    'all_integration_steps': handle_next,
     
     'differentiate': handle_differentiate,
 
@@ -202,9 +209,6 @@ COMMAND_HANDLERS = {
     'execute_integration': handle_0_ctx,
     
     'integrate_with_steps': handle_0_ctx,
-    ##==========> HERE
-    'next_integration_step': handle_0_ctx,
-    'all_integration_steps': handle_0_ctx,
         
     'add': handle_1_expr,
     'sub': handle_1_expr,

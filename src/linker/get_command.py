@@ -38,7 +38,9 @@ _raw_patterns = {
     'differentiate_no_method': r'\b(deriv|differenti)',
     'integrate_no_method': r'\b(integra)',
     
-    'switch': r'\bswitch\b'
+    'switch': r'\bswitch\b',
+    'next_integration_step': r'\b(proceed|step)\b',
+    'all_integration_steps': r'\b(display all|skip)\b',
 }
 
 # Compiles the regexes in _raw_patterns
@@ -80,6 +82,10 @@ def get_command(doc_ents: tuple, text: str):
             result['text'] = 'setup_integrate'
         elif _cmd2op['switch'].search(text):
             result['text'] = 'switch'
+        elif _cmd2op['next_step'].search(text):
+            result['text'] = 'next_step'
+        elif _cmd2op['display_all_steps'].search(text):
+            result['text'] = 'display_all_steps'
             
         return result, packed_ents
     
