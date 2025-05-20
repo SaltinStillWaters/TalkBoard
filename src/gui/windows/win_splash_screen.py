@@ -89,7 +89,7 @@ class InitWorker(QObject):
         
     def run(self):
         self.progress_manager.update_message('Initializing core libraries...')
-        self.progress_manager.update_progress(10, delay=1)
+        self.progress_manager.update_progress(10, delay=2)
         
         from initializer import global_initialize
         global_initialize(self.progress_manager)
