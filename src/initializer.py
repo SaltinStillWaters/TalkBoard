@@ -20,6 +20,6 @@ NLP_PIPELINE = None
 def global_initialize(progress_manager):
     global ASR_QUEUE, ASR_REC, NLP_PIPELINE
     
-    ASR_REC, ASR_QUEUE = init_VOSK(progress_manager, grammar_filename='utils/vosk_grammar.txt')
+    #ASR_REC, ASR_QUEUE = init_VOSK(progress_manager, grammar_filename='utils/vosk_grammar.txt')
     
-    NLP_PIPELINE = init_pipeline(progress_manager)
+    #NLP_PIPELINE = init_pipeline(progress_manager)
