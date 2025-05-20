@@ -1,11 +1,15 @@
+import sounddevice as sd
 import sys
 from PyQt5 import QtCore, QtGui, QtWidgets
-from PyQt5.QtWidgets import QWidget, QFrame, QLabel, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy, QScrollArea
+from PyQt5.QtWidgets import QWidget, QFrame, QLabel, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy, QScrollArea, QMenu, QAction, QWidgetAction, QActionGroup, QRadioButton
 from res import get_icon, set_iconSize
 from gui.styles import load_stylesheet, add_frameShadow
+from gui.windows.widgets.wid_mic_menu import MicOptionsButton
 from logic import BoardFile, mic_event, undo_event, redo_event, save_event, export_event, zoom_in_event, zoom_out_event, load_event
 from .widgets import HoverButton
-
+from PyQt5.QtCore import Qt, QPoint
+from config import Voice_Mode
+from asr.caller import ASR
 class UI_BoardWindow(QWidget):
     # Accept window_manager and a parameter for window title
     # If window title is not supplied, then default will be untitle board.
@@ -41,12 +45,13 @@ class UI_BoardWindow(QWidget):
 
         # Draws and displays each section in the window.
         self.show_header()
+        
+        self.scroll_body = QScrollArea()
         self.show_body()
+        self.scroll_body.setWidget(self.frm_body)
 
         self.main_layout.addWidget(self.frm_header)
         
-        self.scroll_body = QScrollArea()
-        self.scroll_body.setWidget(self.frm_body)
         self.scroll_body.setWidgetResizable(True)
         self.main_layout.addWidget(self.scroll_body)
         
@@ -56,7 +61,7 @@ class UI_BoardWindow(QWidget):
     
         self.central_widget.setLayout(self.main_layout)
 
-        self.toolbar.setFixedSize(400, 100)
+        self.toolbar.setFixedSize(440, 100)
 
         self.positionToolbar()
     
@@ -117,13 +122,13 @@ class UI_BoardWindow(QWidget):
         self.lyt_body = QVBoxLayout(self.frm_body)
 
         print('in Board...')
-
+        self.asr_instance = ASR()
 
         # Board File Area
         if (self.is_existing_file == False):
-            self.board_file = BoardFile(self.frm_body)
+            self.board_file = BoardFile(self.scroll_body, self.asr_instance, self.frm_body)
         else:
-            self.board_file = BoardFile(self.frm_body, json_file=self.json_file)
+            self.board_file = BoardFile(self.scroll_body, self.asr_instance, self.frm_body, json_file=self.json_file)
             
         self.board_file.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         self.lyt_body.addWidget(self.board_file, 1)
@@ -147,7 +152,6 @@ class UI_BoardWindow(QWidget):
 
         # Toolbar Buttons
         buttons = [
-            ("mic.png", mic_event),
             ("undo.png", undo_event),
             ("redo.png", redo_event),
             ("save.png", save_event),
@@ -156,6 +160,9 @@ class UI_BoardWindow(QWidget):
             #("z_out.png", zoom_out_event)
         ]
 
+        self.show_mic_button()
+        self.lyt_toolbar.addWidget(self.micbtn)
+        
         for icon, function in buttons:
             btn = HoverButton(None, icon, 40)
             btn.clicked.connect(lambda _, f=function: f(self.board_file))
@@ -163,6 +170,26 @@ class UI_BoardWindow(QWidget):
 
         self.toolbar.setLayout(self.lyt_toolbar)
 
+    def show_mic_button(self):
+        self.micbtn = QWidget(self.toolbar)
+        main_mic_btn = QPushButton(self.micbtn)
+        main_mic_btn.setIcon(get_icon("mic.png"))
+        main_mic_btn.setIconSize(set_iconSize(40, 40))
+        main_mic_btn.clicked.connect(lambda _, f=mic_event: f(self.board_file))
+        main_mic_btn.setObjectName('main_mic_btn')
+
+        self.opt_mic_btn = MicOptionsButton(self.asr_instance, self.micbtn)
+        self.opt_mic_btn.setObjectName('opt_mic_btn')
+
+
+        layout = QHBoxLayout()
+
+        layout.addWidget(main_mic_btn)
+        layout.addWidget(self.opt_mic_btn)
+        layout.setContentsMargins(0, 0, 0, 0)
+
+        self.micbtn.setLayout(layout)
+        
     def close_board_and_go_home(self):
         # Let the window manager handle cleanup
         self.window_manager.close_board(self)

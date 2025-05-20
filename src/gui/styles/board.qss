@@ -23,6 +23,17 @@ QWidget#toolbar {
     border-radius: 20px;
 }
 
+QPushButton#main_mic_btn {
+    padding: 10px 0px 10px 10px;
+}
+
+QPushButton#opt_mic_btn {
+    padding: 10px 0px 10px 0px;
+}
+
+QPushButton#opt_mic_btn {
+    padding: 10px 0px 10px 0px;
+}
 
 /*
     -------------------------------------

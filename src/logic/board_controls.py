@@ -1,8 +1,8 @@
 import copy
 import json
 import os
-from PyQt5.QtWidgets import QWidget, QSizePolicy, QVBoxLayout, QFileDialog
-from PyQt5.QtCore import Qt, QSizeF, QMarginsF, QStandardPaths
+from PyQt5.QtWidgets import QWidget, QSizePolicy, QVBoxLayout, QFileDialog, QApplication
+from PyQt5.QtCore import Qt, QTimer
 from PyQt5.QtGui import QPainter, QColor, QFont, QImage, QPdfWriter
 from .equation_snapshot import EquationSnapshot
 #from asr.caller import *
@@ -19,9 +19,10 @@ import random
 import math
 
 class BoardFile(QWidget):
-    def __init__(self, parent=None, json_file = None):
+    def __init__(self, scrollarea, asr_instance, parent=None, json_file = None):
         super().__init__(parent)
         self.parent = parent
+        self.scrollarea = scrollarea
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.font = QFont("Arial", 14)
         self.color = QColor("black")
@@ -103,7 +104,8 @@ class BoardFile(QWidget):
         
         self.board_data_changed()
         
-        self.layout.addWidget(equation_label, stretch = 0, alignment=Qt.AlignmentFlag.AlignTop)
+        self.clear_board()
+        self.gen_board()
 
     def undo(self):
         """ Undo the last added EquationLabel. """
@@ -192,7 +194,18 @@ class BoardFile(QWidget):
                     snapshot = EquationSnapshot(self.board_data.math_ent_list[i], j, self, self.board_data.color_dict[i], i)
                 snapshot.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
                 self.layout.addWidget(snapshot, stretch = 0, alignment=Qt.AlignmentFlag.AlignTop)
-    
+        
+        buffer = QWidget()
+        buffer.setFixedHeight(100)
+        self.layout.addWidget(buffer, stretch = 0, alignment=Qt.AlignmentFlag.AlignTop)
+        self.adjustSize()
+        QApplication.processEvents()
+        self.scroll_to_bottom()
+
+    def scroll_to_bottom(self):
+        def do_scroll():
+            self.scrollarea.verticalScrollBar().setValue(self.scrollarea.verticalScrollBar().maximum())
+        QTimer.singleShot(0, do_scroll)
     def action_done(self):
         self.undo_stack.append(copy.deepcopy(self.board_data))
     
