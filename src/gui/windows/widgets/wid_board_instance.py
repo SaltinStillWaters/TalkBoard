@@ -6,6 +6,7 @@ from logic import move_json_file, change_board_name, delete_json_file
 from .wid_qwidget_clickable import ClickableWidget
 from .wid_hover_button import HoverButton
 from .wid_dialog_input import CustomInputDialog
+from .wid_dialog_message import CustomMessageDialog
 
 class BoardInstance(QWidget):
     board_modifications = pyqtSignal()
@@ -171,11 +172,24 @@ class BoardInstance(QWidget):
     def change_board_name(self):
         dialog = CustomInputDialog("Rename Board", "Enter new board name:", self)
         new_name, ok = dialog.getText()
+
         if ok and new_name:
-            success = change_board_name("saved_files", self.json_file['filename'], new_name)
-            if success:
-                # Trigger dashboard refresh here, e.g., emit a signal or call method
-                self.board_modifications.emit()  # if you use a signal
+            confirm = CustomMessageDialog.question(
+                self,
+                "Rename Board",
+                f"Are you sure you want to rename the board to '{new_name}'?"
+            )
+
+            if confirm:
+                try:
+                    success = change_board_name("saved_files", self.json_file['filename'], new_name)
+                    if success:
+                        # Optional: you can show a styled success dialog too
+                        self.board_modifications.emit()
+                    else:
+                        CustomMessageDialog.question(self, "Rename Failed", "Board name may already exist.")
+                except Exception as e:
+                    CustomMessageDialog.question(self, "Error", f"An error occurred:\n{str(e)}")
 
     def confirm_move_board(self, origin, destination):
         if destination == 'saved_files':
@@ -185,11 +199,10 @@ class BoardInstance(QWidget):
             section_dest = 'Board has been successfully moved to Trashbin'
             message = 'restore the board?'
 
-        reply = QMessageBox.question(self, 'Move Board',
-                                    f"Are you sure you want to {message}",
-                                    QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        reply = CustomMessageDialog.question(self, 'Move Board',
+                                    f"Are you sure you want to {message}")
 
-        if reply == QMessageBox.Yes:
+        if reply == CustomMessageDialog.Yes:
             try:
                 move_json_file(origin, self.json_file['filename'], destination)
                 print(section_dest)
@@ -198,12 +211,12 @@ class BoardInstance(QWidget):
                 self.board_modifications.emit()
 
             except Exception as e:
-                QMessageBox.critical(self, 'Error', f"Failed to move board: {str(e)}")
+                CustomMessageDialog.critical(self, 'Error', f"Failed to move board: {str(e)}")
 
 
     # Function to delete JSON file
     def delete_board(self):
-        reply = QMessageBox.question(
+        reply = CustomMessageDialog.question(
             self,
             'Delete Board',
             "Are you sure you want to delete this board?",
@@ -211,10 +224,10 @@ class BoardInstance(QWidget):
             QMessageBox.No
         )
 
-        if reply == QMessageBox.Yes:
+        if reply == CustomMessageDialog.Yes:
             try:
                 delete_json_file("deleted_files", self.json_file['filename'])  # Adjust folder name as needed
                 print('A Board has been successfully deleted.')
                 self.board_modifications.emit()  # Notify dashboard to refresh
             except Exception as e:
-                QMessageBox.critical(self, 'Error', f"Failed to delete board: {str(e)}")
+                CustomMessageDialog.critical(self, 'Error', f"Failed to delete board: {str(e)}")
