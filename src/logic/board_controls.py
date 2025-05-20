@@ -264,9 +264,9 @@ class BoardFile(QWidget):
                 else:
                     math_ent.div(Expression(command[1]))
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-            elif command[0] == 'exponentiate':
+            elif command[0] == 'raise_to':
                 if len(command) > 2:
-                    math_ent.exponentiate(Expression(command[1]), command[2])
+                    math_ent.raise_to(Expression(command[1]), command[2])
                 else:
                     math_ent.raise_to(Expression(command[1]))
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
@@ -282,14 +282,11 @@ class BoardFile(QWidget):
             elif command[0] == 'cuberoot':
                 math_ent.cuberoot()
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-            elif command[0] == 'factor_out_all':
-                math_ent.factor()
-                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
             elif command[0] == 'factor_out':
                 if len(command) > 1:
                     math_ent.factor_out(Expression(command[1]))
                 else:
-                    math_ent.factor()
+                    math_ent.factor_out_all()
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
             elif command[0] == 'simplify':
                 math_ent.simplify()

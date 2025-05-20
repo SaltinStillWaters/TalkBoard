@@ -26,7 +26,7 @@ _raw_patterns = {
     'squareroot': r'\bsquare +root\b',
     'cuberoot': r'\bcube +root\b',
     'transpose': r'\btranspose\b|\btrans',
-    'factor': r'\bfactor\b',
+    'factor_out': r'\bfactor out\b',
     
     'product_rule': r'\bproduct +rule\b',
     'quotient_rule': r'\bquotient +rule\b',

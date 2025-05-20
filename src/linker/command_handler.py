@@ -1,5 +1,4 @@
 import traceback
-from .get_target import get_direction
 
 class CommandStateManager:
     _state_by_board = {}
@@ -199,11 +198,11 @@ COMMAND_HANDLERS = {
     'chain_rule': handle_0_ctx,
     'simplify': handle_0_ctx,
     
-    ##==========> HERE
     'execute_differentiation': handle_0_ctx,
     'execute_integration': handle_0_ctx,
     
     'integrate_with_steps': handle_0_ctx,
+    ##==========> HERE
     'next_integration_step': handle_0_ctx,
     'all_integration_steps': handle_0_ctx,
         
@@ -211,7 +210,8 @@ COMMAND_HANDLERS = {
     'sub': handle_1_expr,
     'mult': handle_1_expr,
     'div': handle_1_expr,
-    'exponentiate': handle_1_expr,
+    'raise_to': handle_1_expr,
+    'factor_out': handle_1_expr,
     
     'transpose_term': handle_transpose,
     'transpose_all': handle_transpose,
