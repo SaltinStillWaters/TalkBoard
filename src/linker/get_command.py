@@ -52,7 +52,7 @@ _cmd2op = {key: re.compile(val, re.IGNORECASE) for key, val in _raw_patterns.ite
 _all_qualifiers = re.compile(r'\b(all|whole|entire|complete|everything)\b')
 
 # maps the command from the voice input to the sympy command
-def get_command(doc_ents: tuple, text: str):
+def get_command(doc, doc_ents: tuple, text: str):
     packed_ents = _pack_ents(doc_ents)
     result = {}
     
@@ -75,20 +75,23 @@ def get_command(doc_ents: tuple, text: str):
             if result and 'no_method' not in result['text']:
                 break
     
-    print('doc ents:', doc_ents, 'packed ents:', packed_ents)
     # Early return, since no command found
     if not result:
         if _cmd2op['differentiate_no_method'].search(text):
             result['text'] = 'setup_differentiate'
+            result['ent'] = get_span(doc, 'differentiate_no_method')
         elif _cmd2op['integrate_no_method'].search(text):
             result['text'] = 'setup_integrate'
+            result['ent'] = get_span(doc, 'integrate_no_method')
         elif _cmd2op['switch'].search(text):
             result['text'] = 'switch'
+            result['ent'] = get_span(doc, 'switch')
         elif _cmd2op['next_step'].search(text):
             result['text'] = 'next_step'
         elif _cmd2op['display_all_steps'].search(text):
             result['text'] = 'display_all_steps'
             
+        print('command:', result, 'packed ents:', packed_ents)
         return result, packed_ents
     
     # Special cases:
@@ -107,8 +110,19 @@ def get_command(doc_ents: tuple, text: str):
     elif result['text'].endswith('_no_method'):
         result['text'] = result['text'].removesuffix('_no_method')
 
+    print('command:', result, 'packed ents:', packed_ents)
     return result, packed_ents
-        
+
+def get_span(doc, pattern_key: str):
+    pattern = _raw_patterns.get(pattern_key)
+    if not pattern:
+        return None
+    
+    matched = re.search(pattern, doc.text, flags=re.IGNORECASE)
+    if matched:
+        return doc.char_span(matched.start(), matched.end(), alignment_mode="expand")
+    return None
+
 # Packs ents from doc.ents into a dict
 def _pack_ents(doc_ents: tuple):
     temp_dict = {}
