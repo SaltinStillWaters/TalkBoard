@@ -14,7 +14,7 @@ class ExpandingButton(HoverButton):
         self.setText("")
 
         self.icon_width = size + 5
-        self.text_padding = 20  # Padding between icon and text and border
+        self.text_padding = 10  # Padding between icon and text and border
 
         self.normal_width = 50
         self.setFixedWidth(self.normal_width)
