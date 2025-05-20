@@ -4,22 +4,40 @@
     -------------------------------------
 */
 
-#wid_board_instance {
+/* Default */
+[board_state="default"] {
     border: 1px solid #00712d;
     border-radius: 10px;
 }
 
-QFrame, QLabel, QPushButton {
+[board_state="default"] QFrame,
+[board_state="default"] QLabel,
+[board_state="default"] QPushButton {
     border: none;  /* Add this to prevent default outlines */
+    background-color: transparent;
 }
 
-QLabel#lbl_board_title {
+[board_state="default"] QFrame#frm_board_deets {
+    border-top: 1px solid #00712d;
+}
+
+[board_state="default"] QLabel#lbl_board_title {
     font-size: 25px;
     color: #00712d;
 }
 
-QLabel#lbl_date_created, QLabel#lbl_date_modified {
+[board_state="default"] QLabel#lbl_date_created, 
+[board_state="default"] QLabel#lbl_date_modified {
     font-size: 12px;
+}
+
+
+
+/* Hovered */
+[board_state="hover"] {
+    background-color: #9BC7AD;
+    border: 1px solid #00712d;
+    border-radius: 10px;
 }
 
 /*

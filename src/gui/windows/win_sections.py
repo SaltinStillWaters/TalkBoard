@@ -23,6 +23,7 @@ class UI_SectionWindow(QMainWindow):
         self.setObjectName("win_title")
 
         self.sort_mode = None  # Initialize sort_mode
+        self.board_instances = []
 
         # For setting up the layouts and elements of the window.
         self.setup_ui()
@@ -353,14 +354,14 @@ class UI_SectionWindow(QMainWindow):
         # Sort the board data
         sorted_data = self.sort_board_data(board_data)
 
-        # Clear current widgets from the layout
-        self.clear_board_widgets()
 
         # Create and add board widgets
         for data in sorted_data:
-            board_widget = BoardInstance(self.window_manager, self.section, data)
-            board_widget.board_modifications.connect(self.refresh_boards)
-            self.lyt_content.addWidget(board_widget)
+            board = BoardInstance(self.window_manager, self.section, data)
+            board.board_selected.connect(self.handle_board_selected)
+            board.board_modifications.connect(self.refresh_boards)
+            self.lyt_content.addWidget(board)
+            self.board_instances.append(board)
             
         print(f"Loaded {len(sorted_data)} boards.")  # Debug print
 
@@ -385,11 +386,20 @@ class UI_SectionWindow(QMainWindow):
         return sorted_data
     
     def clear_board_widgets(self):
-        while self.lyt_content.count():
-            item = self.lyt_content.takeAt(0)
-            widget = item.widget()
-            if widget:
-                widget.deleteLater()
+        # Reset selected board (or any other stored reference)
+        self.selected_board = None
+
+        for board in self.board_instances:
+            try:
+                board.board_selected.disconnect()
+                board.board_modifications.disconnect()
+            except TypeError:
+                # Signals were already disconnected or not connected
+                pass
+            board.setParent(None)         # Detach from layout
+            board.deleteLater()           # Mark for deletion
+        self.board_instances.clear()      # Clear internal reference list
+
 
     def restore_all_boards(self):
         reply = CustomMessageDialog.question(
@@ -406,7 +416,6 @@ class UI_SectionWindow(QMainWindow):
             except Exception as e:
                 CustomMessageDialog.critical(self, 'Error', f"Failed to restore all boards: {str(e)}")
 
-    
     def delete_all_boards(self):
         reply = CustomMessageDialog.question(
             self,
@@ -421,3 +430,8 @@ class UI_SectionWindow(QMainWindow):
                 self.refresh_boards()
             except Exception as e:
                 CustomMessageDialog.critical(self, 'Error', f"Failed to delete all boards: {str(e)}")
+    
+    def handle_board_selected(self, selected_board):
+        for board in self.board_instances:
+            if board != selected_board:
+                board.deselect()
