@@ -92,10 +92,6 @@ QScrollBar::sub-page:vertical {
     -------------------------------------
 */
 
-QPushButton#btn_create_board {
-    border: 1px solid #00712d;
-}
-
 SortButton#QLabel {
     font-size: 15px;
     color: #00712d;

@@ -4,7 +4,7 @@ from PyQt5.QtCore import Qt
 from res import get_pixmap
 from logic import read_json_files_from, restore_all_json_files, delete_all_json_files
 from gui.styles import load_stylesheet, add_frameShadow
-from gui.windows.widgets import BoardInstance, FlowLayout, ExpandingButton, SortButton, HoverButton
+from gui.windows.widgets import BoardInstance, FlowLayout, ExpandingButton, SortButton, HoverButton, CustomMessageDialog
 
 
 class UI_SectionWindow(QMainWindow):
@@ -55,15 +55,6 @@ class UI_SectionWindow(QMainWindow):
         # Sets the layout of this window.
         self.central_widget.setLayout(self.main_layout)
         self.setCentralWidget(self.central_widget)
-
-        # # Menu Bar & Status Bar
-        # self.menubar = QMenuBar(self)
-        # self.menubar.setObjectName("menubar")
-        # self.setMenuBar(self.menubar)
-
-        # self.statusbar = QStatusBar(self)
-        # self.statusbar.setObjectName("statusbar")
-        # self.setStatusBar(self.statusbar)
 
     def show_navbar(self):
         # For the Nav Bar section
@@ -401,12 +392,10 @@ class UI_SectionWindow(QMainWindow):
                 widget.deleteLater()
 
     def restore_all_boards(self):
-        reply = QMessageBox.question(
+        reply = CustomMessageDialog.question(
             self,
             'Restore All Boards',
             "Do you want to restore all boards in the Trashbin to the Dashboard?",
-            QMessageBox.Yes | QMessageBox.No,
-            QMessageBox.No
         )
 
         if reply == QMessageBox.Yes:
@@ -415,16 +404,14 @@ class UI_SectionWindow(QMainWindow):
                 print("All boards restored to Dashboard.")
                 self.refresh_boards()
             except Exception as e:
-                QMessageBox.critical(self, 'Error', f"Failed to restore all boards: {str(e)}")
+                CustomMessageDialog.critical(self, 'Error', f"Failed to restore all boards: {str(e)}")
 
     
     def delete_all_boards(self):
-        reply = QMessageBox.question(
+        reply = CustomMessageDialog.question(
             self,
             'Delete All Boards',
-            "Are you sure you want to permanently delete all boards in the Trashbin?",
-            QMessageBox.Yes | QMessageBox.No,
-            QMessageBox.No
+            "Are you sure you want to permanently delete all boards in the Trashbin?"
         )
 
         if reply == QMessageBox.Yes:
@@ -433,4 +420,4 @@ class UI_SectionWindow(QMainWindow):
                 print("All boards permanently deleted.")
                 self.refresh_boards()
             except Exception as e:
-                QMessageBox.critical(self, 'Error', f"Failed to delete all boards: {str(e)}")
+                CustomMessageDialog.critical(self, 'Error', f"Failed to delete all boards: {str(e)}")

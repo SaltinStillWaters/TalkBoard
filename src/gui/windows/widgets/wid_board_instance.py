@@ -194,15 +194,15 @@ class BoardInstance(QWidget):
     def confirm_move_board(self, origin, destination):
         if destination == 'saved_files':
             section_dest = 'Board has been successfully restored.'
-            message = 'move the board to Trashbin?'
+            message = 'restore the board?'
         else:
             section_dest = 'Board has been successfully moved to Trashbin'
-            message = 'restore the board?'
+            message = 'move the board to Trashbin?'
 
         reply = CustomMessageDialog.question(self, 'Move Board',
                                     f"Are you sure you want to {message}")
 
-        if reply == CustomMessageDialog.Yes:
+        if reply:
             try:
                 move_json_file(origin, self.json_file['filename'], destination)
                 print(section_dest)
@@ -219,15 +219,12 @@ class BoardInstance(QWidget):
         reply = CustomMessageDialog.question(
             self,
             'Delete Board',
-            "Are you sure you want to delete this board?",
-            QMessageBox.Yes | QMessageBox.No,
-            QMessageBox.No
+            "Are you sure you want to permanently delete this board?"
         )
 
-        if reply == CustomMessageDialog.Yes:
+        if reply:
             try:
-                delete_json_file("deleted_files", self.json_file['filename'])  # Adjust folder name as needed
-                print('A Board has been successfully deleted.')
-                self.board_modifications.emit()  # Notify dashboard to refresh
+                delete_json_file("deleted_files", self.json_file['filename'])
+                self.board_modifications.emit()
             except Exception as e:
-                CustomMessageDialog.critical(self, 'Error', f"Failed to delete board: {str(e)}")
+                CustomMessageDialog.critical(self, "Error", f"Failed to delete board:\n{str(e)}")

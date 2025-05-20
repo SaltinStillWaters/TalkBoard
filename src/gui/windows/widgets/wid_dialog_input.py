@@ -8,8 +8,9 @@ class CustomInputDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(title)
         self.setFixedSize(500, 150) 
-        self.setWindowModality(Qt.WindowModal)
-        self.setWindowIcon(get_icon("Talkboard_Icon.png"))
+        self.setModal(True)
+        self.setWindowFlags(Qt.Dialog | Qt.CustomizeWindowHint | Qt.WindowTitleHint)
+        self.setWindowIcon(get_icon("reg_edit.png"))
         
 
         dialog_stylesheet = load_stylesheet("dialog_boxes.qss")            # Loads the style sheets
