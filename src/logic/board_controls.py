@@ -1,11 +1,17 @@
 import copy
 import json
 import os
+import random
+import math
+
+import linker.link as link
+
+
 from PyQt5.QtWidgets import QWidget, QSizePolicy, QVBoxLayout, QFileDialog, QApplication
-from PyQt5.QtCore import Qt, QTimer
+from PyQt5.QtCore import Qt, QTimer, QSizeF, QMarginsF, QStandardPaths
 from PyQt5.QtGui import QPainter, QColor, QFont, QImage, QPdfWriter
+
 from .equation_snapshot import EquationSnapshot
-#from asr.caller import *
 from .math_ent import MathEnt
 from .equation import Equation
 from .expression import Expression
@@ -13,10 +19,7 @@ from .math_ent_wrapper import MathEntWrapper
 from .board_data import BoardData
 from .graph_widget import GraphWidget
 from .toast_widget import Toast
-# import linker.link as link
-# from linker.command_handler import CommandStateManager as CSM
-import random
-import math
+from linker.command_handler import CommandStateManager as CSM
 
 class BoardFile(QWidget):
     def __init__(self, scrollarea, asr_instance, parent=None, json_file = None):
@@ -206,6 +209,7 @@ class BoardFile(QWidget):
         def do_scroll():
             self.scrollarea.verticalScrollBar().setValue(self.scrollarea.verticalScrollBar().maximum())
         QTimer.singleShot(0, do_scroll)
+        
     def action_done(self):
         self.undo_stack.append(copy.deepcopy(self.board_data))
     
@@ -277,6 +281,15 @@ class BoardFile(QWidget):
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
             elif command[0] == 'cuberoot':
                 math_ent.cuberoot()
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
+            elif command[0] == 'factor_out_all':
+                math_ent.factor()
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
+            elif command[0] == 'factor_out':
+                if len(command) > 1:
+                    math_ent.factor_out(Expression(command[1]))
+                else:
+                    math_ent.factor()
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
             elif command[0] == 'simplify':
                 math_ent.simplify()
