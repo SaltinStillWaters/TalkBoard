@@ -21,10 +21,10 @@ def getTargetsAndTypes(command_ent, exp_eq_ents, exp_eq_list):
 def linker(board, audio_text: str, exp_eq_list: list[dict]):
     doc = NLP_PIPELINE(audio_text)
     
-    print(doc.ents)
-    command, packed_ents = get_command(doc.ents, audio_text)
+    print('doc ents:', doc.ents)
+    command, packed_ents = get_command(doc, doc.ents, audio_text)
     targets, target_types = getTargetsAndTypes(command.get('ent'), packed_ents.get('exp_eq'), exp_eq_list)
-    direction = get_direction(command, packed_ents.get('command_attribute', []))
+    direction = get_direction(command.get('ent'), packed_ents.get('command_attribute', []))
     
     ctx = CommandContext(
         board=board,
