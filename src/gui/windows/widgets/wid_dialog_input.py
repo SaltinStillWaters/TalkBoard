@@ -7,7 +7,7 @@ class CustomInputDialog(QDialog):
     def __init__(self, title, label, parent=None):
         super().__init__(parent)
         self.setWindowTitle(title)
-        self.setFixedSize(500, 300) 
+        self.setFixedSize(500, 200) 
         self.setWindowModality(Qt.WindowModal)
         self.setWindowIcon(get_icon("Talkboard_Icon.png"))
         
