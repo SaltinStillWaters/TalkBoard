@@ -111,10 +111,10 @@ def get_command(doc, doc_ents: tuple, text: str):
         elif _cmd2op['raise_to'].search(text):
             result['text'] = 'raise_to'
             result['ent'] = get_span(doc, 'raise_to')
-        elif _cmd2op['next_integration_step'].search(text):
-            result['text'] = 'next_integration_step'
         elif _cmd2op['all_integration_steps'].search(text):
             result['text'] = 'all_integration_steps'
+        elif _cmd2op['next_integration_step'].search(text):
+            result['text'] = 'next_integration_step'
             
         print('EARLY command:', result, 'packed ents:', packed_ents)
         return result, packed_ents
