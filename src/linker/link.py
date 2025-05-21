@@ -38,7 +38,7 @@ def linker(board, audio_text: str, exp_eq_list: list[dict]):
     )
     
     print(command, direction, targets, packed_ents, exp_eq_list)
-    handler_fn = COMMAND_HANDLERS.get(command['text'])
+    handler_fn = COMMAND_HANDLERS.get(command.get('text'))
     if handler_fn:
         handler_fn(ctx)
     else:
