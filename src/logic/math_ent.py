@@ -18,7 +18,7 @@ class MathEnt:
             return False
         try:
             temp = sympy.parse_expr(equation, evaluate = False, transformations="all")
-            if isinstance(temp, sympy.S.BooleanFalse) or isinstance(temp, sympy.S.BooleanTrue):
+            if isinstance(temp, sympy.S.BooleanFalse):
                 return False
             return True
         except:
