@@ -116,9 +116,6 @@ class UI_BoardWindow(QWidget):
         self.frm_body = QWidget(self)
         self.lyt_body = QVBoxLayout(self.frm_body)
 
-        print('in Board...')
-
-
         # Board File Area
         if (self.is_existing_file == False):
             self.board_file = BoardFile(self.frm_body)

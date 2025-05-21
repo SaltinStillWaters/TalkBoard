@@ -32,7 +32,6 @@
 }
 
 
-
 /* Hovered */
 [board_state="hover"] {
     background-color: #9BC7AD;

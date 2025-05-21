@@ -111,13 +111,16 @@ class UI_SplashScreen(QWidget):
     def __init__(self):
         super().__init__()
 
+        # Initializa the attributes of the splash screen
         self.setObjectName("win_splash_screen")
         self.setWindowFlag(Qt.FramelessWindowHint)
         self.setFixedSize(600, 400)
 
-        splash_stylesheet = load_stylesheet("splash_screen.qss") # Loads the style sheets
-        self.setStyleSheet(splash_stylesheet) # Loads the styles
+        # Loads the styles
+        splash_stylesheet = load_stylesheet("splash_screen.qss")
+        self.setStyleSheet(splash_stylesheet) 
 
+        # Setups the splash screen
         self.setup_ui()
 
         print("Opening Talkboard...")
@@ -130,17 +133,19 @@ class UI_SplashScreen(QWidget):
 
     def setup_ui(self):
         # Main layout for the splash screen
-        main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(60, 250, 60, 0)  # Positioning inside main window
+        lyt_main = QVBoxLayout(self)
+        lyt_main.setContentsMargins(60, 250, 60, 0)  # Positioning inside main window
 
+        # For the elements inside the splash screen
         self.frm_splash = QFrame()
         self.frm_splash.setObjectName("frm_splash")
-        self.frm_splash.setFixedSize(480, 80)  # Optional: set fixed size for the splash box
+        self.frm_splash.setFixedSize(480, 80)
 
         lyt_splash = QVBoxLayout()
         lyt_splash.setContentsMargins(0, 0, 0, 0)
         lyt_splash.setObjectName("lyt_splash")
 
+        # For the Loading... and the loading percentage.
         frm_status = QFrame()
         frm_status.setObjectName("frm_status")
 
@@ -163,6 +168,7 @@ class UI_SplashScreen(QWidget):
         self.lbl_splash_items = QLabel("Initializing core libraries...")
         self.lbl_splash_items.setObjectName("lbl_splash_items")
 
+        # Adding Widgets to the layout
         lyt_status.addWidget(self.lbl_splash_status)
         lyt_status.addWidget(self.lbl_splash_percent)
         frm_status.setLayout(lyt_status)
@@ -173,7 +179,7 @@ class UI_SplashScreen(QWidget):
         self.frm_splash.setLayout(lyt_splash)
 
         # Add the splash frame to the main layout
-        main_layout.addWidget(self.frm_splash)
+        lyt_main.addWidget(self.frm_splash)
 
     def update_progress(self, percent: int):
         self.bar_splash_progress.setValue(percent)

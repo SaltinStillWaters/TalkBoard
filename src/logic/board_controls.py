@@ -34,22 +34,14 @@ class BoardFile(QWidget):
         self.layout.setAlignment(Qt.AlignTop)
         self.setLayout(self.layout)
         
-        # To be reviewed... ~ Marnel
         if json_file is not None:
-            print('in Board_File...')
             board_data_dict = self.load_board(json_file)
-            print('done Loading Board_File...')
 
             if board_data_dict is not None:
                 self.board_data = BoardData.from_dict(board_data_dict) 
-                print('done Passing Board_File...')
                 self.gen_board()
-                print('done Generating Board_File...')
         else:
             self.board_data = BoardData()
-
-        # self.board_data = BoardData()
-        # self.current_math_ent_index = None
         
         self.undo_stack = [copy.deepcopy(self.board_data)]
         self.redo_stack = []  
@@ -165,8 +157,6 @@ class BoardFile(QWidget):
         else:
             print(f"The file {file_path} does not exist.")
             return None  # Return None if file doesn't exist
-
-
     
     def clear_board(self):
         while self.layout.count():
