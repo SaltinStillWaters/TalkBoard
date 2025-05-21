@@ -175,14 +175,14 @@ def tag_math_entities(text):
     for match in re.finditer(pattern_eq, text):
         entities.append({'text': match.group().strip(), 'type': 'equation'})
     
-    text = re.sub(pattern_eq, ' <EQUATION> ', text)
+    text = re.sub(pattern_eq, ' <equation> ', text)
 
     # Find expressions (exclude those already detected as equations)
     for match in re.finditer(pattern_expr, text):
         entities.append({'text': match.group().strip(), 'type': 'expression'})
 
     # Replace equations and expressions with tags
-    tagged = re.sub(pattern_expr, ' <EXPRESSION> ', text)
+    tagged = re.sub(pattern_expr, ' <expression> ', text)
 
     return tagged.strip(), entities
 

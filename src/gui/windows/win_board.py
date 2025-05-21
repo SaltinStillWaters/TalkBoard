@@ -170,7 +170,7 @@ class UI_BoardWindow(QWidget):
         self.toolbar.setLayout(self.lyt_toolbar)
 
     def show_mic_button(self):
-        self.asr_instance = ASR()
+        self.asr_instance = ASR(self.board_file)
         self.micbtn = QWidget(self.toolbar)
         main_mic_btn = QPushButton(self.micbtn)
         main_mic_btn.setIcon(get_icon("mic.png"))

@@ -19,7 +19,7 @@ from .math_ent_wrapper import MathEntWrapper
 from .board_data import BoardData
 from .graph_widget import GraphWidget
 from .toast_widget import Toast
-from linker.command_handler import CommandStateManager as CSM
+
 
 class BoardFile(QWidget):
     def __init__(self, scrollarea, parent=None, json_file = None):
@@ -425,138 +425,18 @@ class BoardFile(QWidget):
         self.render(painter)
         painter.end()
 
-# Control functions
-op = 'raise it to the power of'
-vb = 0
-test_inputs = [
-    # {
-    #     'sentence': "lets define the integral of <equation> respect to <expression>",
-    #     'entities': [
-    #         {'text': 'y = 3*x+55', 'type': 'equation'},
-    #         {'text': 'x', 'type': 'expression'}
-    #     ]
-    # },
-    {
-        'sentence': "lets define <equation>",
-        'entities': [
-            {'text': 'y=x+2', 'type': 'equation'}
-        ]
-    },
-    {
-        'sentence': "graph the equation",
-        'entities': []
-    },
-    {
-        'sentence': "undo",
-        'entities': []
-    },
-    {
-        'sentence': "redo",
-        'entities': []
-    },
-    {
-        'sentence': "lets define <equation>",
-        'entities': [
-            {'text': 'y=x+3', 'type': 'equation'}
-        ]
-    },
-    {
-        'sentence': "switch to <expression>",
-        'entities': [
-            {'text': '3', 'type': 'expression'}
-        ]
-    },
-    # {
-    #     'sentence': f"then lets draw the equation",
-    #     'entities': []
-    # },
-    {
-        'sentence': "now lets solve for the integral",
-        'entities': []
-    },
-    {
-        'sentence': f"proceed",
-        'entities': []
-    },
-    {
-        'sentence': f"then transpose everything to the left side",
-        'entities': []
-    },
-    {
-        'sentence': f"simplify",
-        'entities': []
-    },
-    {
-        'sentence': f"now lets {op} <expression> to both sides",
-        'entities': [
-            {'text': '10', 'type': 'expression'},
-        ]
-    },
-    {
-        'sentence': f"then {op} <expression> to the left side",
-        'entities': [
-            {'text': '10', 'type': 'expression'},
-        ]
-    },
-    {
-        'sentence': f"then {op} <expression>",
-        'entities': [
-            {'text': '10', 'type': 'expression'},
-        ]
-    },
-    {
-        'sentence': f"simplify",
-        'entities': []
-    },
-    {
-        'sentence': f"then get the {op} of the left hand side",
-        'entities': []
-    },
-    {
-        'sentence': f"now lets apply  the {op} to the right side",
-        'entities': []
-    },
-    {
-        'sentence': f"now apply {op} to both sides",
-        'entities': []
-    },
-    {
-        'sentence': f"now {op} both sides",
-        'entities': []
-    },
-    {
-        'sentence': "lets execute the derivative operation",
-        'entities': [
-            {'text': 'x+1', 'type': 'expression'},
-        ]
-    },
-    {
-        'sentence': "then subtract <expression>",
-        'entities': [
-            {'text': 'x**2', 'type': 'expression'}
-        ]
-    },
-    {
-        'sentence': "lastly square the expression",
-        'entities': []
-    },
-    {
-        'sentence': "then switch to equation <expression>",
-        'entities': [
-            {'text': '0', 'type': 'expression'}
-        ]
-    },
-    {
-        'sentence': "lastly square the expression",
-        'entities': []
-    },
-]
-
+def on_result(board, processed):
+    print(processed)
+    print(type(processed))
+    link.linker(board, processed['sentence'], processed['entities'])
+    
 def mic_event(board, asr_instance):
-    print('\n', '>'*150, '\n')
-    global vb
-    link.linker(board, test_inputs[vb]['sentence'], test_inputs[vb]['entities'])
-    vb += 1
+    asr_instance.asr_caller(on_result)
+    
+    # print('\n', '>'*150, '\n')
+    # global vb
+    # link.linker(board, test_inputs[vb]['sentence'], test_inputs[vb]['entities'])
+    # vb += 1
     
     # input = asr_caller()
     # print('input: ', input)

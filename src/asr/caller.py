@@ -20,11 +20,13 @@ class Voice_Mode(Enum):
 # To switch, simply use switch mode. Config.py will no longer be used
 # If ALWAY_ON is the mode, then you need to supply a callback to asr_caller()
 #   the output will be sent to that callback
+
 class ASR:
-    def __init__(self):
+    def __init__(self, board):
         self._always_on_thread = None
-        self._voice_mode = Voice_Mode.ALWAYS_ON
+        self._voice_mode = Voice_Mode.CLICK_TO_SPEAK
         self._stop_event = threading.Event()
+        self.board = board
         
     def _callback(self, indata, frames, time, status):
         if status:
@@ -47,7 +49,7 @@ class ASR:
                     self._always_on_thread.start()
                 
             case Voice_Mode.CLICK_TO_SPEAK:
-                return self._get_voice()
+                return self._get_voice(on_result)
     
     def switch_mode(self, new_mode: Voice_Mode):
         if self._voice_mode == new_mode:
@@ -81,12 +83,12 @@ class ASR:
                     
                     if res and not res == "[unk]":
                         processed = result_catcher(res)
-                        if on_result:
-                            on_result(processed)
+                        on_result(self.board, processed)
 
                         
     # Click to Speak
-    def _get_voice(self):
+    def _get_voice(self, on_result):
+        print('??did run')
         with sd.RawInputStream(samplerate=16000, blocksize=8000, dtype='int16', channels=1, callback=self._callback):
             while True:
                 data = q.get()
@@ -98,5 +100,10 @@ class ASR:
                     
                     if res and not res == "[unk]":
                         processed = result_catcher(res)
-                        return processed
-            return res
+                        on_result(self.board, processed)
+                        print('??did run')
+                        break
+
+    
+    def get_mode(self):
+        return self._voice_mode
