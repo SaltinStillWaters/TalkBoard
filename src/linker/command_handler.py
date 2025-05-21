@@ -74,7 +74,7 @@ def handle_switch(ctx: CommandContext):
                 
 def handle_1_expr(ctx: CommandContext):
     try:
-        direction = ctx.command['direction']
+        direction = ctx.command.get('direction')
         if 'left' in direction:
             direction = 'lhs'
         elif 'right' in direction:
@@ -161,20 +161,22 @@ def handle_integrate(ctx: CommandContext):
     # ctx.board.modify_math_ent([ctx.command['text']],  _CSM.get(ctx.board, 'equation_tracker'))
 
 def handle_graph(ctx: CommandContext):
-    ctx.board.add_graph()
+    ctx.board.add_graph(_CSM.get(ctx.board, 'equation_tracker'))
 
 def handle_transpose(ctx: CommandContext):
     if not ctx.direction:
-        ctx.direction = '' # so that it defaults when modife_math_ent() is called
+        ctx.direction = '' # so that it defaults when modify_math_ent() is called
         
     expr = get_first_expr(ctx.targets, ctx.target_types)
 
     # falls back to '_term' if expr is present
     # can be changed if you think '_all' takes precedence
     ctx.command['text'] = 'transpose_term' if expr else ctx.command['text']
-    
     if ctx.command['text'] == 'transpose_term':
-        ctx.board.modify_math_ent([ctx.command['text']])
+        if expr:
+            ctx.board.modify_math_ent([ctx.command['text'], expr], _CSM.get(ctx.board, 'equation_tracker'))
+        else:
+            print('Missing expression to transpose')
     elif ctx.command['text'] == 'transpose_all':
         ctx.board.modify_math_ent([ctx.command['text'], ctx.direction],  _CSM.get(ctx.board, 'equation_tracker'))
 
