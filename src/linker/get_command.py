@@ -120,7 +120,19 @@ def get_command(doc, doc_ents: tuple, text: str):
         return result, packed_ents
     
     # Special cases:
+    if 'setup' in result['text']:
+        print('setup')
+        if _cmd2op['differentiate_no_method'].search(text):
+            result['text'] += '_differentiate'
+        elif _cmd2op['integrate_no_method'].search(text):
+            result['text'] += '_integrate'
     if 'no_method' in result['text']:
+        print('setup')
+        if _cmd2op['differentiate_no_method'].search(text):
+            result['text'] += '_differentiate'
+        elif _cmd2op['integrate_no_method'].search(text):
+            result['text'] += '_integrate'
+        print('no_method')
         if _cmd2op['switch'].search(text):
             result['text'] = 'switch'
             result['ent'] = get_span(doc, 'switch')
@@ -130,12 +142,9 @@ def get_command(doc, doc_ents: tuple, text: str):
         elif _cmd2op['redo'].search(text):
             result['text'] = 'redo'  
             result['ent'] = get_span(doc, 'redo')
+        elif result['text'].endswith('_no_method'):
+            result['text'] = result['text'].removesuffix('_no_method')
             
-    if 'setup' in result['text']:
-        if _cmd2op['differentiate_no_method'].search(text):
-            result['text'] += '_differentiate'
-        elif _cmd2op['integrate_no_method'].search(text):
-            result['text'] += '_integrate'
     elif result['text'] == 'transpose':
         if _all_qualifiers.search(text):
             result['text'] += '_all'
@@ -147,8 +156,7 @@ def get_command(doc, doc_ents: tuple, text: str):
     elif result['text'] == 'cube':
         if _cmd2op['cuberoot'].search(text):
             result['text'] += 'root'
-    elif result['text'].endswith('_no_method'):
-        result['text'] = result['text'].removesuffix('_no_method')
+    
 
     print('command:', result, 'packed ents:', packed_ents)
     return result, packed_ents
