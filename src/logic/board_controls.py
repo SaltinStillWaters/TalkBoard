@@ -248,7 +248,7 @@ class BoardFile(QWidget):
         if index is not None:
             self.current_math_ent_index = index
         # Get math_ent
-        if index is None:
+        if self.current_math_ent_index is None:
             Toast('No index provided.', 2000, self.parent)
             return
         try:

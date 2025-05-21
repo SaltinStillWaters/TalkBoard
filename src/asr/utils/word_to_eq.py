@@ -119,10 +119,10 @@ def result_catcher(raw_input):
     text = raw_input.strip().lower()
 
     for phrase, func in function_phrases.items():
-        text = text.replace(phrase, func)
+        text = re.sub(r'(^|\s+)' + re.escape(phrase) + r'($|\s+)', func, text)
 
     for phrase, symbol in operator_to_symbol.items():   
-        text = text.replace(phrase, symbol)
+        text = re.sub(r'(^|\s+)' + re.escape(phrase) + r'($|\s+)', symbol, text)
     
     processed_input = text
 
