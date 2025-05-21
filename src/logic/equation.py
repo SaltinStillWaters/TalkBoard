@@ -307,7 +307,7 @@ class Equation(MathEnt):
             self.eq = sympy.Eq(sympy.collect(self.eq.lhs, math_ent.expr), sympy.collect(self.eq.rhs, math_ent.expr))
             self._history.append(str(self))
     
-    def factor(self):
+    def factor_out_all(self):
         self.eq = sympy.Eq(sympy.factor(self.eq.lhs), sympy.factor(self.eq.rhs))
         self._history.append(str(self))
     

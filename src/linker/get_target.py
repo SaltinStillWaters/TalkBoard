@@ -8,6 +8,7 @@ _prep2direction = {
 }
 
 def get_direction(command_ent, attr_ents):
+    # print('\n', command_ent, '\n')
     if not command_ent:
         return None
     
@@ -94,7 +95,7 @@ def get_direction(command_ent, attr_ents):
 
 # Used to get the target expr/eq of a command
 def get_target(command_ent, exp_eq_ents):
-    print(command_ent, type(command_ent))
+    # print(command_ent, type(command_ent))
     command_root = command_ent.root
     target_indices = []
     target_types = []
@@ -116,7 +117,7 @@ def get_target(command_ent, exp_eq_ents):
             roles.append(expr_root.dep_)
 
         # Fallback: if relation is not clear, use distance
-        elif is_related or abs(expr_root.i - command_root.i) <= 5:
+        elif is_related or abs(expr_root.i - command_root.i) <= 20:
             target_indices.append(index)
             target_types.append(expr.text[1:-1])
             roles.append('proximity')
@@ -125,5 +126,4 @@ def get_target(command_ent, exp_eq_ents):
     # print("Targets:")
     # for expr, dep in zip(target_indices, roles):
     #     print(f"  {expr.text} -> {dep}")
-    
     return target_indices, target_types

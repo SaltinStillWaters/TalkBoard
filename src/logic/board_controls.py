@@ -1,11 +1,17 @@
 import copy
 import json
 import os
+import random
+import math
+
+import linker.link as link
+
+
 from PyQt5.QtWidgets import QWidget, QSizePolicy, QVBoxLayout, QFileDialog, QApplication
-from PyQt5.QtCore import Qt, QTimer
+from PyQt5.QtCore import Qt, QTimer, QSizeF, QMarginsF, QStandardPaths
 from PyQt5.QtGui import QPainter, QColor, QFont, QImage, QPdfWriter
+
 from .equation_snapshot import EquationSnapshot
-#from asr.caller import *
 from .math_ent import MathEnt
 from .equation import Equation
 from .expression import Expression
@@ -13,10 +19,7 @@ from .math_ent_wrapper import MathEntWrapper
 from .board_data import BoardData
 from .graph_widget import GraphWidget
 from .toast_widget import Toast
-# import linker.link as link
-# from linker.command_handler import CommandStateManager as CSM
-import random
-import math
+from linker.command_handler import CommandStateManager as CSM
 
 class BoardFile(QWidget):
     def __init__(self, scrollarea, asr_instance, parent=None, json_file = None):
@@ -196,6 +199,7 @@ class BoardFile(QWidget):
         def do_scroll():
             self.scrollarea.verticalScrollBar().setValue(self.scrollarea.verticalScrollBar().maximum())
         QTimer.singleShot(0, do_scroll)
+        
     def action_done(self):
         self.undo_stack.append(copy.deepcopy(self.board_data))
     
@@ -250,9 +254,9 @@ class BoardFile(QWidget):
                 else:
                     math_ent.div(Expression(command[1]))
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
-            elif command[0] == 'exponentiate':
+            elif command[0] == 'raise_to':
                 if len(command) > 2:
-                    math_ent.exponentiate(Expression(command[1]), command[2])
+                    math_ent.raise_to(Expression(command[1]), command[2])
                 else:
                     math_ent.raise_to(Expression(command[1]))
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
@@ -267,6 +271,12 @@ class BoardFile(QWidget):
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
             elif command[0] == 'cuberoot':
                 math_ent.cuberoot()
+                self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
+            elif command[0] == 'factor_out':
+                if len(command) > 1:
+                    math_ent.factor_out(Expression(command[1]))
+                else:
+                    math_ent.factor_out_all()
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
             elif command[0] == 'simplify':
                 math_ent.simplify()
@@ -332,7 +342,7 @@ class BoardFile(QWidget):
                     self.integ_start_index = None
                     self.integ_end_index = None
             elif command[0] == 'transpose_term':
-                math_ent.transpose_term(command[1])
+                math_ent.transpose_term(Expression(command[1]))
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
             elif command[0] == 'transpose_all':
                 if len(command) > 1:
@@ -395,19 +405,83 @@ class BoardFile(QWidget):
         painter.end()
 
 # Control functions
+op = 'raise it to the power of'
 vb = 0
 test_inputs = [
+    # {
+    #     'sentence': "lets define the integral of <equation> respect to <expression>",
+    #     'entities': [
+    #         {'text': 'y = 3*x+55', 'type': 'equation'},
+    #         {'text': 'x', 'type': 'expression'}
+    #     ]
+    # },
     {
         'sentence': "lets define <equation>",
         'entities': [
-            {'text': 'y=x**2+2*x', 'type': 'equation'}
+            {'text': 'y=x+2', 'type': 'equation'}
+        ]
+    },
+    # {
+    #     'sentence': f"then lets draw the equation",
+    #     'entities': []
+    # },
+    {
+        'sentence': f"now lets transpose <expression> to the left hand side",
+        'entities': [
+            {'text': '2', 'type': 'expression'},
         ]
     },
     {
-        'sentence': "now get the derivative with respect to <expression>",
+        'sentence': f"then transpose everything to the left side",
+        'entities': []
+    },
+    {
+        'sentence': f"simplify",
+        'entities': []
+    },
+    {
+        'sentence': "and apply the derivative with respect to <expression>",
         'entities': [
             {'text': 'x', 'type': 'expression'}
         ]
+    },
+    {
+        'sentence': f"now lets {op} <expression> to both sides",
+        'entities': [
+            {'text': '10', 'type': 'expression'},
+        ]
+    },
+    {
+        'sentence': f"then {op} <expression> to the left side",
+        'entities': [
+            {'text': '10', 'type': 'expression'},
+        ]
+    },
+    {
+        'sentence': f"then {op} <expression>",
+        'entities': [
+            {'text': '10', 'type': 'expression'},
+        ]
+    },
+    {
+        'sentence': f"simplify",
+        'entities': []
+    },
+    {
+        'sentence': f"then get the {op} of the left hand side",
+        'entities': []
+    },
+    {
+        'sentence': f"now lets apply  the {op} to the right side",
+        'entities': []
+    },
+    {
+        'sentence': f"now apply {op} to both sides",
+        'entities': []
+    },
+    {
+        'sentence': f"now {op} both sides",
+        'entities': []
     },
     {
         'sentence': "lets execute the derivative operation",
@@ -426,12 +500,6 @@ test_inputs = [
         'entities': []
     },
     {
-        'sentence': "lets define the derivative of <equation>",
-        'entities': [
-            {'text': 'y = 3*x+55', 'type': 'equation'},
-        ]
-    },
-    {
         'sentence': "then switch to equation <expression>",
         'entities': [
             {'text': '0', 'type': 'expression'}
@@ -444,10 +512,10 @@ test_inputs = [
 ]
 
 def mic_event(board):
-    # print('>'*20)
-    # global vb
-    # link.linker(board, test_inputs[vb]['sentence'], test_inputs[vb]['entities'])
-    # vb += 1
+    print('\n', '>'*150, '\n')
+    global vb
+    link.linker(board, test_inputs[vb]['sentence'], test_inputs[vb]['entities'])
+    vb += 1
     
     # input = asr_caller()
     # print('input: ', input)
@@ -456,34 +524,34 @@ def mic_event(board):
     # except:
     #     print('cant do it')
 
-    global vb
-    if vb == 0:
-        board.add_math_ent("y = x*sin(x)")
-        vb = 1
-    elif vb == 1:
-        board.modify_math_ent(['integrate', 'x'], 0)
-        vb = 2
-    elif vb == 2:
-        board.modify_math_ent(['integrate_with_steps'], 0)
-        vb = 3
-    elif vb == 3:
-        board.modify_math_ent(['next_integration_step'], 0)
-        vb = 4
-    elif vb == 4:
-        board.modify_math_ent(['all_integration_steps'], 0)
-        vb = 5
-    elif vb == 5:
-        board.modify_math_ent(['integrate_with_steps'], 1)
-        vb = 6
-    elif vb == 6:
-        board.modify_math_ent(['integrate', 'x'], 1)
-        vb = 7
-    elif vb == 7:
-        board.modify_math_ent(['execute_integrate'], 0)
-        vb = 8
-    elif vb == 8:
-        board.modify_math_ent(['all_integration_steps'], 1)
-        vb = 9
+    # global vb
+    # if vb == 0:
+    #     board.add_math_ent("y = x + 2")
+    #     vb = 1
+    # elif vb == 1:
+    #     board.modify_math_ent(['transpose_term', '2'], 0)
+    #     vb = 2
+    # elif vb == 2:
+    #     board.modify_math_ent(['transpose_all', 'to_left'], 0)
+    #     vb = 3
+    # elif vb == 3:
+    #     board.modify_math_ent(['next_integration_step'], 0)
+    #     vb = 4
+    # elif vb == 4:
+    #     board.modify_math_ent(['all_integration_steps'], 0)
+    #     vb = 5
+    # elif vb == 5:
+    #     board.modify_math_ent(['integrate_with_steps'], 1)
+    #     vb = 6
+    # elif vb == 6:
+    #     board.modify_math_ent(['integrate', 'x'], 1)
+    #     vb = 7
+    # elif vb == 7:
+    #     board.modify_math_ent(['execute_integrate'], 0)
+    #     vb = 8
+    # elif vb == 8:
+    #     board.modify_math_ent(['all_integration_steps'], 1)
+    #     vb = 9
     
 def undo_event(board):
     board.undo()

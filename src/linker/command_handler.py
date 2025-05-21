@@ -1,5 +1,4 @@
 import traceback
-from .get_target import get_direction
 
 class CommandStateManager:
     _state_by_board = {}
@@ -75,7 +74,7 @@ def handle_switch(ctx: CommandContext):
                 
 def handle_1_expr(ctx: CommandContext):
     try:
-        direction = ctx.command['direction']
+        direction = ctx.command.get('direction')
         if 'left' in direction:
             direction = 'lhs'
         elif 'right' in direction:
@@ -99,17 +98,17 @@ def handle_setup(ctx: CommandContext):
     print('command_text', ctx.command['text'])
     ctx.command['text'] = ctx.command['text'].removeprefix('setup').removeprefix('_') 
     print('command_text', ctx.command['text'])
-
+    print('TARGETS:', targets, target_types)
     eq = get_first_eq(targets, target_types)
     expr = get_first_expr(targets, target_types)
-    
+    print('eq:', eq, 'exp:', expr)
     if eq:
         ctx.board.add_math_ent(eq)
         _CSM.set(ctx.board, 'equation_tracker', _CSM.get(ctx.board, 'equation_count'))
         _CSM.inc(ctx.board, 'equation_count')
         _CSM.display(ctx.board)
     else:
-        print('CANNOT DO. EXPECTS AN EQ, GOT AN EXPR')
+        print('Can be Ignored. CANNOT DO. EXPECTS AN EQ, GOT AN EXPR')
     _CSM.display(ctx.board)
 
     if ctx.command['text']: # if ctx.command['text'] is not blank, then it is for integ/deriv
@@ -122,18 +121,21 @@ def handle_setup(ctx: CommandContext):
             if ctx.command['text'] == 'differentiate':
                 handle_differentiate(ctx)
             elif ctx.command['text'] == 'integrate':
-                # handle integrate
-                pass
+                handle_integrate(ctx)
+
 
 def handle_differentiate(ctx: CommandContext):
     _CSM.set(ctx.board, 'allow_sympy_except', True)
     expr = get_first_expr(ctx.targets, ctx.target_types)
     if expr:
+        print('done diff/integ with expr')
         ctx.board.modify_math_ent([ctx.command['text'], expr], _CSM.get(ctx.board, 'equation_tracker'))
     else:
+        print('done diff/integ without expr')
         ctx.board.modify_math_ent([ctx.command['text']], _CSM.get(ctx.board, 'equation_tracker'))
     
     if not _CSM.get(ctx.board, 'allow_sympy_except'):
+        print('done exec diff/integ expr')
         ctx.command['text'] = 'execute_' + ctx.command['text']
         ctx.board.modify_math_ent([ctx.command['text']], _CSM.get(ctx.board, 'equation_tracker'))
     _CSM.set(ctx.board, 'allow_sympy_except', False)
@@ -159,25 +161,38 @@ def handle_integrate(ctx: CommandContext):
     # ctx.board.modify_math_ent([ctx.command['text']],  _CSM.get(ctx.board, 'equation_tracker'))
 
 def handle_graph(ctx: CommandContext):
-    ctx.board.add_graph()
+    ctx.board.add_graph(_CSM.get(ctx.board, 'equation_tracker'))
 
 def handle_transpose(ctx: CommandContext):
     if not ctx.direction:
-        ctx.direction = '' # so that it defaults when modife_math_ent() is called
+        ctx.direction = '' # so that it defaults when modify_math_ent() is called
         
     expr = get_first_expr(ctx.targets, ctx.target_types)
 
     # falls back to '_term' if expr is present
     # can be changed if you think '_all' takes precedence
     ctx.command['text'] = 'transpose_term' if expr else ctx.command['text']
-    
     if ctx.command['text'] == 'transpose_term':
-        ctx.board.modify_math_ent([ctx.command['text']])
+        if expr:
+            ctx.board.modify_math_ent([ctx.command['text'], expr], _CSM.get(ctx.board, 'equation_tracker'))
+        else:
+            print('Missing expression to transpose')
     elif ctx.command['text'] == 'transpose_all':
         ctx.board.modify_math_ent([ctx.command['text'], ctx.direction],  _CSM.get(ctx.board, 'equation_tracker'))
+
+# Absolutely no other args except the command
+def handle_no_args(ctx: CommandContext):
+    ctx.board.modify_math_ent([ctx.command['text']])
+
     
 COMMAND_HANDLERS = {
     'switch': handle_switch,
+
+    'next_integration_step': handle_no_args,
+    'all_integration_steps': handle_no_args,
+    
+    'undo': handle_no_args,
+    'redo': handle_no_args,
     
     'differentiate': handle_differentiate,
 
@@ -199,19 +214,17 @@ COMMAND_HANDLERS = {
     'chain_rule': handle_0_ctx,
     'simplify': handle_0_ctx,
     
-    ##==========> HERE
     'execute_differentiation': handle_0_ctx,
     'execute_integration': handle_0_ctx,
     
     'integrate_with_steps': handle_0_ctx,
-    'next_integration_step': handle_0_ctx,
-    'all_integration_steps': handle_0_ctx,
         
     'add': handle_1_expr,
     'sub': handle_1_expr,
     'mult': handle_1_expr,
     'div': handle_1_expr,
-    'exponentiate': handle_1_expr,
+    'raise_to': handle_1_expr,
+    'factor_out': handle_1_expr,
     
     'transpose_term': handle_transpose,
     'transpose_all': handle_transpose,
@@ -241,6 +254,7 @@ def get_args_setup(targets: list[str], target_types: list[str], exp_eq_list):
     
     math_eq = next((x['text'] for x in exp_eq_list if x['type'] == 'equation'), None)
 
+    # supplies eq and exp if get_targets didnt yield results
     if len(targets) == 0:
         if math_expr:
             targets.append(math_expr)
@@ -259,5 +273,5 @@ def get_args_setup(targets: list[str], target_types: list[str], exp_eq_list):
     if len(targets) >= 2:
         if target_types[0] == 'equation' and target_types[1] == 'expression':
             targets[0], targets[1] = targets[1], targets[0]
-            
+            target_types[0], target_types[1] = target_types[1], target_types[0]
     return targets, target_types    
