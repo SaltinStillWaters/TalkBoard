@@ -73,6 +73,22 @@ class BoardFile(QWidget):
                 return False
         return True
 
+    def redisplay(self, index):
+        """Redisplays the latest state of an existing equation/expression."""
+        if index < 0 or index >= len(self.board_data.math_ent_list):
+            Toast(f"Invalid index {index}.", 2000, self.parent)
+            return
+
+        self.current_math_ent_index = index
+        math_ent = self.board_data.math_ent_list[index].math_ent
+        history_index = math_ent.get_history_len() - 1
+
+        self.board_data.math_ent_seq.append((index, history_index))
+        self.board_data_changed()
+        self.clear_board()
+        self.gen_board()
+
+
     def add_math_ent(self, text):
         """ Adds a new EquationLabel and stores it in the undo stack. """
         if MathEnt.is_eq(text):
@@ -220,7 +236,7 @@ class BoardFile(QWidget):
         
     # command should be a tuple of (command, other args, ...)
     def modify_math_ent(self, command, index = None):
-        # print('-> From sympy. command:', command)
+        print('-> From sympy. command:', command)
         if index is not None:
             self.current_math_ent_index = index
         # Get math_ent
@@ -314,8 +330,10 @@ class BoardFile(QWidget):
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
             elif command[0] == 'integrate':
                 if len(command) > 1:
+                    print('INTEGRATING with exp')
                     math_ent.setup_integration(Expression(command[1]))
                 else:
+                    print('INTEGRATING without exp')
                     math_ent.setup_integration()
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
             elif command[0] == 'execute_integrate':
@@ -339,7 +357,6 @@ class BoardFile(QWidget):
                         self.integ_start_index = None
                         self.integ_end_index = None
             elif command[0] == 'all_integration_steps':
-                print('HIIIIIII')
                 if self.in_integ_steps:
                     while self.integ_start_index < self.integ_end_index:
                         self.board_data.math_ent_seq.append((self.current_math_ent_index, self.integ_start_index))
@@ -428,15 +445,33 @@ test_inputs = [
             {'text': 'y=x+2', 'type': 'equation'}
         ]
     },
+    {
+        'sentence': "lets define <equation>",
+        'entities': [
+            {'text': 'y=x+3', 'type': 'equation'}
+        ]
+    },
+    {
+        'sentence': "switch to <expression>",
+        'entities': [
+            {'text': '1', 'type': 'expression'}
+        ]
+    },
     # {
     #     'sentence': f"then lets draw the equation",
     #     'entities': []
     # },
     {
-        'sentence': f"now lets transpose <expression> to the left hand side",
-        'entities': [
-            {'text': '2', 'type': 'expression'},
-        ]
+        'sentence': "and apply the integral symbol",
+        'entities': []
+    },
+    {
+        'sentence': "now lets solve for the integral",
+        'entities': []
+    },
+    {
+        'sentence': f"proceed",
+        'entities': []
     },
     {
         'sentence': f"then transpose everything to the left side",
@@ -445,12 +480,6 @@ test_inputs = [
     {
         'sentence': f"simplify",
         'entities': []
-    },
-    {
-        'sentence': "and apply the derivative with respect to <expression>",
-        'entities': [
-            {'text': 'x', 'type': 'expression'}
-        ]
     },
     {
         'sentence': f"now lets {op} <expression> to both sides",
