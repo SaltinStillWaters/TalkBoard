@@ -122,13 +122,12 @@ class UI_BoardWindow(QWidget):
         self.lyt_body = QVBoxLayout(self.frm_body)
 
         print('in Board...')
-        self.asr_instance = ASR()
 
         # Board File Area
         if (self.is_existing_file == False):
-            self.board_file = BoardFile(self.scroll_body, self.asr_instance, self.frm_body)
+            self.board_file = BoardFile(self.scroll_body, self.frm_body)
         else:
-            self.board_file = BoardFile(self.scroll_body, self.asr_instance, self.frm_body, json_file=self.json_file)
+            self.board_file = BoardFile(self.scroll_body, self.frm_body, json_file=self.json_file)
             
         self.board_file.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         self.lyt_body.addWidget(self.board_file, 1)
@@ -171,11 +170,12 @@ class UI_BoardWindow(QWidget):
         self.toolbar.setLayout(self.lyt_toolbar)
 
     def show_mic_button(self):
+        self.asr_instance = ASR()
         self.micbtn = QWidget(self.toolbar)
         main_mic_btn = QPushButton(self.micbtn)
         main_mic_btn.setIcon(get_icon("mic.png"))
         main_mic_btn.setIconSize(set_iconSize(40, 40))
-        main_mic_btn.clicked.connect(lambda _, f=mic_event: f(self.board_file))
+        main_mic_btn.clicked.connect(lambda _, f=mic_event: f(self.board_file, self.asr_instance))
         main_mic_btn.setObjectName('main_mic_btn')
 
         self.opt_mic_btn = MicOptionsButton(self.asr_instance, self.micbtn)

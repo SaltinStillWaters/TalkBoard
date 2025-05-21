@@ -22,7 +22,7 @@ from .toast_widget import Toast
 from linker.command_handler import CommandStateManager as CSM
 
 class BoardFile(QWidget):
-    def __init__(self, scrollarea, asr_instance, parent=None, json_file = None):
+    def __init__(self, scrollarea, parent=None, json_file = None):
         super().__init__(parent)
         self.parent = parent
         self.scrollarea = scrollarea
@@ -552,7 +552,7 @@ test_inputs = [
     },
 ]
 
-def mic_event(board):
+def mic_event(board, asr_instance):
     print('\n', '>'*150, '\n')
     global vb
     link.linker(board, test_inputs[vb]['sentence'], test_inputs[vb]['entities'])
