@@ -24,7 +24,6 @@ class Integral:
         return mi.manualintegrate(self.expr, self.variable)
     
     def steps_to_expr(self, rule):
-        print(rule)
         if isinstance(rule, mi.AddRule):
             added = []
             for s in rule.substeps:
@@ -64,6 +63,9 @@ class Integral:
             else:
                 v = self.steps[-1]
             self.steps.append(sympy.Eq(sympy.sympify('v'), v))
+            text_u = sympy.Symbol('u')
+            text_v = sympy.Symbol('v')
+            self.steps.append(sympy.Eq(sympy.Integral(rule.integrand, rule.variable), text_u*text_v - sympy.Integral(text_v, text_u)))
             self.steps.append(sympy.Eq(sympy.Integral(rule.integrand, rule.variable), rule.u*v - sympy.Integral(v*du)))
             self.steps_to_expr(rule.second_step)
             if isinstance(self.steps[-1], sympy.Eq):
@@ -84,6 +86,9 @@ class Integral:
             self.steps.append(sympy.Eq(sympy.Integral(rule.integrand, rule.variable), sympy.integrate(rule.integrand, rule.variable)))
 
         elif isinstance(rule, mi.ReciprocalRule):
+            self.steps.append(sympy.Eq(sympy.Integral(rule.integrand, rule.variable), sympy.integrate(rule.integrand, rule.variable)))
+        
+        elif isinstance(rule, mi.ConstantRule):
             self.steps.append(sympy.Eq(sympy.Integral(rule.integrand, rule.variable), sympy.integrate(rule.integrand, rule.variable)))
         
         elif isinstance(rule, mi.ExpRule):
