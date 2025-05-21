@@ -1,5 +1,5 @@
 import traceback
-
+from logic.toast_widget import Toast
 class CommandStateManager:
     _state_by_board = {}
 
@@ -68,7 +68,7 @@ def handle_switch(ctx: CommandContext):
         new_track = int(math_expr) - 1
         ctx.board.redisplay(new_track)
         if new_track >= _CSM.get(ctx.board, 'equation_count'):
-            raise Exception('No equation exists')
+            Toast('Index is undefined.', 2000, ctx.board)
     except Exception as ex:
         print(ex)
                 
@@ -186,6 +186,11 @@ def handle_transpose(ctx: CommandContext):
 def handle_no_args(ctx: CommandContext):
     ctx.board.modify_math_ent([ctx.command['text']])
 
+def handle_undo_redo(ctx: CommandContext):
+    if ctx.command['text'] == 'undo':
+        ctx.board.undo()
+    if ctx.command['text'] == 'redo':
+        ctx.board.redo()
     
 COMMAND_HANDLERS = {
     'switch': handle_switch,
@@ -193,8 +198,8 @@ COMMAND_HANDLERS = {
     'next_integration_step': handle_no_args,
     'all_integration_steps': handle_no_args,
     
-    'undo': handle_no_args,
-    'redo': handle_no_args,
+    'undo': handle_undo_redo,
+    'redo': handle_undo_redo,
     
     'differentiate': handle_differentiate,
 

@@ -4,7 +4,7 @@ import threading
 from enum import Enum
 from .initialize import *
 from initializer import ASR_REC, ASR_QUEUE
-
+import linker.link as link
 # Only allows asr_caller() to be exported outside this module
 __all__ = ['asr_caller']
 

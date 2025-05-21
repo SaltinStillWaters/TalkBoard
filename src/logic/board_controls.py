@@ -74,8 +74,10 @@ class BoardFile(QWidget):
         return True
 
     def redisplay(self, index):
+        print('redisplay', index, len(self.board_data.math_ent_list))
         """Redisplays the latest state of an existing equation/expression."""
         if index < 0 or index >= len(self.board_data.math_ent_list):
+            print('toast')
             Toast(f"Invalid index {index}.", 2000, self.parent)
             return
 
@@ -380,13 +382,8 @@ class BoardFile(QWidget):
                 print('Unrecognized command:', command[0])
         except Exception as e:
             print(str(e))
-            print('ALLOW', CSM.get(self, 'allow_sympy_except'))
-            
-            if not CSM.get(self, 'allow_sympy_except'):
-                Toast(str(e), 2000, self.parent)
+            Toast(str(e), 2000, self.parent)
                 
-            CSM.set(self, 'allow_sympy_except', False)
-        
         self.board_data_changed()
         self.clear_board()
         self.gen_board()
@@ -446,6 +443,18 @@ test_inputs = [
         ]
     },
     {
+        'sentence': "graph the equation",
+        'entities': []
+    },
+    {
+        'sentence': "undo",
+        'entities': []
+    },
+    {
+        'sentence': "redo",
+        'entities': []
+    },
+    {
         'sentence': "lets define <equation>",
         'entities': [
             {'text': 'y=x+3', 'type': 'equation'}
@@ -454,17 +463,13 @@ test_inputs = [
     {
         'sentence': "switch to <expression>",
         'entities': [
-            {'text': '1', 'type': 'expression'}
+            {'text': '3', 'type': 'expression'}
         ]
     },
     # {
     #     'sentence': f"then lets draw the equation",
     #     'entities': []
     # },
-    {
-        'sentence': "and apply the integral symbol",
-        'entities': []
-    },
     {
         'sentence': "now lets solve for the integral",
         'entities': []

@@ -38,11 +38,11 @@ _raw_patterns = {
     'differentiate_no_method': r'\b(deriv|differenti)',
     'integrate_no_method': r'\b(integra)',
     
-    'switch': r'\bswitch\b',
+    'switch': r'switch',
     'next_integration_step': r'\b(proceed|step)\b',
     'all_integration_steps': r'\b(display all|skip)\b',
-    'undo': r'\bundo\b',
-    'redo': r'\bredo\b',
+    'undo': r'undo',
+    'redo': r'redo',
 }
 
 # Compiles the regexes in _raw_patterns
@@ -96,6 +96,12 @@ def get_command(doc, doc_ents: tuple, text: str):
         elif _cmd2op['switch'].search(text):
             result['text'] = 'switch'
             result['ent'] = get_span(doc, 'switch')
+        elif _cmd2op['undo'].search(text):
+            result['text'] = 'undo'
+            result['ent'] = get_span(doc, 'undo')
+        elif _cmd2op['redo'].search(text):
+            result['text'] = 'redo'
+            result['ent'] = get_span(doc, 'redo')
         elif _cmd2op['cuberoot'].search(text):
             result['text'] = 'cuberoot'
             result['ent'] = get_span(doc, 'cuberoot')
@@ -114,9 +120,18 @@ def get_command(doc, doc_ents: tuple, text: str):
         return result, packed_ents
     
     # Special cases:
-    if 'no_method' in result['text'] and _cmd2op['switch'].search(text):
-        result['text'] = 'switch'
-    elif 'setup' in result['text']:
+    if 'no_method' in result['text']:
+        if _cmd2op['switch'].search(text):
+            result['text'] = 'switch'
+            result['ent'] = get_span(doc, 'switch')
+        elif _cmd2op['undo'].search(text):
+            result['text'] = 'undo'
+            result['ent'] = get_span(doc, 'undo')
+        elif _cmd2op['redo'].search(text):
+            result['text'] = 'redo'  
+            result['ent'] = get_span(doc, 'redo')
+            
+    if 'setup' in result['text']:
         if _cmd2op['differentiate_no_method'].search(text):
             result['text'] += '_differentiate'
         elif _cmd2op['integrate_no_method'].search(text):
