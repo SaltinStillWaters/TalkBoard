@@ -17,7 +17,9 @@ class MathEnt:
         if "=" not in equation:
             return False
         try:
-            sympy.parse_expr(equation, evaluate = False, transformations="all")
+            temp = sympy.parse_expr(equation, evaluate = False, transformations="all")
+            if isinstance(temp, sympy.S.BooleanFalse) or isinstance(temp, sympy.S.BooleanTrue):
+                return False
             return True
         except:
             return False
