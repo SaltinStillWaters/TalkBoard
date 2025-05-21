@@ -149,11 +149,11 @@ class Expression(MathEnt):
             raise IntegralSetupError()
         
         integral_obj = Integral(self.expr.args[0], self.expr.args[1])
-        integral_obj.steps_to_expr(integral_obj.get_steps())
+        integral_obj.steps_to_expr(integral_obj.get_steps(), show_preview=False)
         
         str_steps = [str(step) for step in integral_obj.steps]
         self._history.extend(str_steps)
-        self.expr = sympy.parse_expr(integral_obj.steps[-1], evaluate = False)
+        self.expr = integral_obj.get_result()
         self.in_integration = False
         
     def simplify(self):
