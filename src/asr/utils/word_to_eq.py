@@ -1,0 +1,231 @@
+from word2number import w2n
+import re
+
+# Math detection patterns - Enhanced to better capture nested functions
+pattern_expr = r'(^|\s)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*)((\+|\-|(\*\*)|\*|\/|\^)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*))*($|\s)'
+
+pattern_eq = r'(^|\s)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*)((\+|\-|(\*\*)|\*|\/|\^)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*))*\=(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*)((\+|\-|(\*\*)|\*|\/|\^)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*))*($|\s)'
+
+# Word to number mappings
+supported_nums = {
+    'zero': 0, 'one': 1, 'two': 2, 'three': 3, 'four': 4,
+    'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9,
+    'ten': 10, 'eleven': 11, 'twelve': 12, 'thirteen': 13,
+    'fourteen': 14, 'fifteen': 15, 'sixteen': 16, 'seventeen': 17,
+    'eighteen': 18, 'nineteen': 19, 'twenty': 20, 'thirty': 30,
+    'forty': 40, 'fifty': 50, 'sixty': 60, 'seventy': 70,
+    'eighty': 80, 'ninety': 90, 'hundred': 100, 'thousand': 1000,
+    'and' : 0
+}
+
+# Single digit words
+single_digits = {'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'}
+
+# Enhanced function phrases with more variations
+function_phrases = {
+    "natural logarithm of": "ln ",
+    "natural log of": "ln ",
+    "logarithm of": "log ",
+    "log of": "log ",
+    "log": "log ",
+    "cosine of": "cos ",
+    "cos": "cos ",
+    "cotangent of": "cot ",
+    "cot": "cot ",
+    "cotan": "cot ",
+    "cotan of": "cot ",
+    "cosecant of": "csc ",
+    "cosec": "csc ",
+    "cosec of": "csc ",
+    "sine of": "sin ",
+    "sin": "sin ",
+    "tangent of": "tan ",
+    "tan of": "tan ",
+    "secant of": "sec ",
+    "sec of": "sec ",
+    "exponential of": "exp ",
+    "e two the": "exp ",
+    "square root of": "sqrt ",
+    "squared": "^2 ",
+    "square": "^2 ",
+    "cubed": "^3 ",
+    "cube": "^3 ",
+    "point": ".",
+    "negative": "-",
+    "with respect two": "with respect to",
+    "respect two": "respect to",
+    "a half": "1/2",
+    "half": "/2",
+    "halves": "/2",
+    "a third": "1/3",
+    "third": "/3",
+    "thirds": "/3",
+    "a fourth": "1/4",
+    "fourth": "/4",
+    "fourths": "/4",
+    "a fifth": "1/5",
+    "fifth": "/5",
+    "fifths": "/5",
+    "a sixth": "1/6",
+    "sixth": "/6",
+    "sixths": "/6",
+    "a seventh": "1/7",
+    "seventh": "/7",
+    "sevenths": "/7",
+    "an eighth": "1/8",
+    "a eighth": "1/8",
+    "eighth": "/8",
+    "eighths": "/8",
+    "a ninth": "1/9",
+    "ninth": "/9",
+    "ninths": "/9",
+    "a tenth": "1/10",
+    "tenth": "/10",
+    "tenths": "/10",
+}
+
+# Operator to symbol mappings
+operator_to_symbol = {
+    'open': '(',
+    'close': ')',
+    'plus': '+',
+    'minus': '-',
+    'times': '*',
+    'multiplied by': '*',
+    'multiplied': '*',
+    'divided by' : '/',
+    'divided': '/',
+    'over': '/',
+    'equals': '=',
+    'equal': '=',
+    'raised two the power of': '^',
+    'raise two the power of': '^',
+    'raised two the': '^',
+    'raise two the': '^',
+    'raised two': '^',
+    'raise two': '^',
+}
+
+def result_catcher(raw_input):
+    """
+    Catch the result of the caller to convert keywords to their respective math vals and tag equations and expressions.
+    """
+    text = raw_input.strip().lower()
+
+    for phrase, func in function_phrases.items():
+        text = text.replace(phrase, func)
+
+    for phrase, symbol in operator_to_symbol.items():   
+        text = text.replace(phrase, symbol)
+    
+    processed_input = text
+
+    result = ''
+    number_sequence = ''
+    
+    words = processed_input.split()
+    i = 0
+    while i < len(words):
+        just_added = False
+        word = words[i]
+
+        # Build up number sequences from supported number words or digits or '.' for decimal
+        if word in supported_nums:
+            number_sequence += ' ' + word
+
+        # Lookahead to next word if any
+        next_word = words[i+1] if i+1 < len(words) else None
+
+        # If number_sequence exists and next word is NOT a variable or number word, flush it
+        if number_sequence and (not next_word or next_word not in supported_nums):
+            parsed_num = parse_number(number_sequence)
+            result += ' ' + parsed_num
+            number_sequence = ''
+            just_added = True
+        
+        if not number_sequence and not just_added:
+            result += ' ' + word
+        i += 1
+
+    # If any number is left unprocessed
+    if number_sequence:
+        parsed_num = parse_number(number_sequence)
+        result += ' ' + parsed_num
+
+    
+    result = re.sub(r'\s*\.\s*', '.', result.strip())
+
+    tagged_sentence, entities = tag_math_entities(result)
+
+    return {
+        'sentence': tagged_sentence,
+        'entities': entities
+    }
+
+    
+
+def tag_math_entities(text):
+    """
+    Identifies and tags mathematical expressions and equations in text.
+    Returns both the tagged text and a list of identified entities.
+    """
+    entities = []
+
+    # Find equations first (to differentiate them from expressions)
+    for match in re.finditer(pattern_eq, text):
+        entities.append({'text': match.group().strip(), 'type': 'equation'})
+    
+    text = re.sub(pattern_eq, ' <EQUATION> ', text)
+
+    # Find expressions (exclude those already detected as equations)
+    for match in re.finditer(pattern_expr, text):
+        entities.append({'text': match.group().strip(), 'type': 'expression'})
+
+    # Replace equations and expressions with tags
+    tagged = re.sub(pattern_expr, ' <EXPRESSION> ', text)
+
+    return tagged.strip(), entities
+
+# Check if a sequence contains only single-digit numbers
+def is_single_digit_sequence(seq):
+    words = seq.strip().split()
+    return all(word in single_digits for word in words)
+
+# Parse a sequence of number words into a numeric string
+def parse_number(seq):
+    try:
+        seq = seq.strip()
+        if is_single_digit_sequence(seq):
+            return ''.join(str(supported_nums[w]) for w in seq.split())
+        return str(w2n.word_to_num(seq))
+    except Exception as e:
+        print(f"[WARN] Could not parse number sequence: '{seq}'")
+        return seq
+
+# Test 
+# directly run word_to_eq.py
+def test():
+    test_cases = [
+        "we have the two natural logarithm of x",
+        "the sine of x plus cosine of y equals one",
+        "natural logarithm of x squared plus five",
+        "we need to calculate the square root of sixteen",
+        "logarithm of three x squared",
+        "natural logarithm of x plus five y",
+        "cosine of square root of twenty five",
+        "sine of x plus logarithm of y minus five",
+        "tangent of cosine of sine of x",
+        "x raised two the power of two",
+        "x raised two three point 5",
+        "I have open two hundred fifty dollars"
+    ]
+    
+    for test in test_cases:
+        result = result_catcher(test)
+        print(f"\nInput: {test}")
+        print(f"Output sentence: {result['sentence']}")
+        print(f"Entities: {result['entities']}")
+        
+
+if __name__ == "__main__":
+    test()

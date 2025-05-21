@@ -10,8 +10,8 @@ class Equation(MathEnt):
         super().__init__()
         equation = equation.split("=")
         self.eq = sympy.Eq(
-            sympy.parse_expr(equation[0], evaluate = False),
-            sympy.parse_expr(equation[1], evaluate = False)
+            sympy.parse_expr(equation[0], evaluate = False, transformations='all'),
+            sympy.parse_expr(equation[1], evaluate = False, transformations='all')
         )
         self._history = [str(self)]
         

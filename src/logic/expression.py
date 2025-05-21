@@ -7,7 +7,7 @@ import sympy
 class Expression(MathEnt):
     def __init__(self, expression: str = ""):
         super().__init__()
-        self.expr = sympy.parse_expr(expression, evaluate = False)
+        self.expr = sympy.parse_expr(expression, evaluate = False, transformations='all')
         self._history = [str(self)]
         
         self.in_derivation = False

@@ -4,7 +4,8 @@ import threading
 from enum import Enum
 from .initialize import *
 from initializer import ASR_REC, ASR_QUEUE
-import linker.link as link
+from .utils.word_to_eq import result_catcher
+
 # Only allows asr_caller() to be exported outside this module
 __all__ = ['asr_caller']
 
@@ -79,7 +80,10 @@ class ASR:
                     rec.Reset()
                     
                     if res and not res == "[unk]":
-                        on_result(res)
+                        processed = result_catcher(res)
+                        if on_result:
+                            on_result(processed)
+
                         
     # Click to Speak
     def _get_voice(self):
@@ -93,8 +97,6 @@ class ASR:
                     rec.Reset()
                     
                     if res and not res == "[unk]":
-                        break
+                        processed = result_catcher(res)
+                        return processed
             return res
-    
-    def get_mode(self):
-        return self._voice_mode
