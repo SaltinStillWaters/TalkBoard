@@ -89,13 +89,11 @@ class BoardFile(QWidget):
         index = self.board_data.get_math_ent_no()
         self.board_data.color_dict[index] = new_color
         
-        equation_label = EquationSnapshot(wrapper, 0, self, new_color, index, True)
-        
         # add the math_ent to the board_data
         self.board_data.math_ent_list.append(wrapper)
         self.board_data.math_ent_seq.append((index, 0))
         
-        self.current_math_ent_index = wrapper
+        self.current_math_ent_index = index
         
         self.board_data_changed()
         
@@ -170,6 +168,7 @@ class BoardFile(QWidget):
                 child.widget().deleteLater()
                 
     def gen_board(self):
+        last_i = -1
         for i, j in self.board_data.math_ent_seq:
             if i == -1:
                 math_ent = self.board_data.math_ent_list[j[0]].math_ent
@@ -182,9 +181,13 @@ class BoardFile(QWidget):
                 self.layout.addWidget(graph, stretch = 0, alignment=Qt.AlignmentFlag.AlignTop)
             else:
                 if j == 0:
-                    snapshot = EquationSnapshot(self.board_data.math_ent_list[i], j, self, self.board_data.color_dict[i], i, True)
+                    snapshot = EquationSnapshot(self.board_data.math_ent_list[i], j, self, self.board_data.color_dict[i], i, True, True)
                 else:
-                    snapshot = EquationSnapshot(self.board_data.math_ent_list[i], j, self, self.board_data.color_dict[i], i)
+                    if last_i == -1 or last_i != i:
+                        snapshot = EquationSnapshot(self.board_data.math_ent_list[i], j, self, self.board_data.color_dict[i], i, True)
+                    elif last_i == i:
+                        snapshot = EquationSnapshot(self.board_data.math_ent_list[i], j, self, self.board_data.color_dict[i], i)
+                last_i = i
                 snapshot.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
                 self.layout.addWidget(snapshot, stretch = 0, alignment=Qt.AlignmentFlag.AlignTop)
         
@@ -321,10 +324,9 @@ class BoardFile(QWidget):
                 
             # SPECIAL CASE NEEDS ATTENTION BECAUSE OF FIXED STEPS
             elif command[0] == 'integrate_with_steps':
-                self.integ_start_index = math_ent.get_history_len() + 1
+                self.integ_start_index = math_ent.get_history_len()
                 math_ent.integrate_with_steps()
                 self.integ_end_index = math_ent.get_history_len()
-                
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, self.integ_start_index))
                 self.integ_start_index += 1
                 self.in_integ_steps = self.integ_start_index < self.integ_end_index
@@ -337,6 +339,7 @@ class BoardFile(QWidget):
                         self.integ_start_index = None
                         self.integ_end_index = None
             elif command[0] == 'all_integration_steps':
+                print('HIIIIIII')
                 if self.in_integ_steps:
                     while self.integ_start_index < self.integ_end_index:
                         self.board_data.math_ent_seq.append((self.current_math_ent_index, self.integ_start_index))
@@ -359,6 +362,7 @@ class BoardFile(QWidget):
             else:
                 print('Unrecognized command:', command[0])
         except Exception as e:
+            print(str(e))
             print('ALLOW', CSM.get(self, 'allow_sympy_except'))
             
             if not CSM.get(self, 'allow_sympy_except'):
