@@ -18,10 +18,10 @@ class MathEnt:
             return False
         try:
             temp = sympy.parse_expr(equation, evaluate = False, transformations="all")
-            if isinstance(temp, sympy.S.BooleanFalse):
-                return False
+            temp.lhs, temp.rhs
             return True
-        except:
+        except Exception as e:
+            print(e)
             return False
     
     def get_history_len(self) -> int:
