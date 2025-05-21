@@ -179,8 +179,14 @@ class Equation(MathEnt):
                 sympy.Derivative(self.eq.lhs, math_ent.expr),
                 sympy.Derivative(self.eq.rhs, math_ent.expr)
             )
-            self._history.append(str(self))
-            self.in_derivation = True
+        else:
+            deriv = Derivative(self.eq.rhs)
+            self.eq = sympy.Eq(
+                sympy.Derivative(self.eq.lhs, deriv.variable),
+                sympy.Derivative(self.eq.rhs, deriv.variable)
+            )
+        self._history.append(str(self))
+        self.in_derivation = True
     
     def differentiate_no_method(self):
         if not self.in_derivation:

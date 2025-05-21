@@ -221,8 +221,11 @@ class BoardFile(QWidget):
         if index is not None:
             self.current_math_ent_index = index
         # Get math_ent
-        math_ent = self.board_data.math_ent_list[self.current_math_ent_index].math_ent
-        
+        try:
+            math_ent = self.board_data.math_ent_list[self.current_math_ent_index].math_ent
+        except IndexError:
+            Toast('Index is undefined.', 2000, self.parent)
+            return
         
         # IF CHAIN WILL RAISE:
         # MATH_ERRORS (math_errors.py)
