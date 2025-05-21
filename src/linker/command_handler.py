@@ -105,15 +105,24 @@ def handle_setup(ctx: CommandContext):
     if eq:
         ctx.board.add_math_ent(eq)
         _CSM.inc(ctx.board, 'equation_count')
+    elif expr:
+        ctx.board.add_math_ent(expr)
+        _CSM.inc(ctx.board, 'equation_count')
     else:
-        print('Can be Ignored. CANNOT DO. EXPECTS AN EQ, GOT AN EXPR')
+        print('Can be Ignored. CANNOT DO. EXPECTS AN EQ OR EXPRE')
 
     if ctx.command['text']: # if ctx.command['text'] is not blank, then it is for integ/deriv
         if eq:
             if expr:
-                ctx.board.modify_math_ent([ctx.command['text'], expr])
+                if ctx.command['text'] == 'integrate':
+                    handle_integrate(ctx)
+                else:
+                    ctx.board.modify_math_ent([ctx.command['text'], expr])
             else:
-                ctx.board.modify_math_ent([ctx.command['text']])            
+                if ctx.command['text'] == 'integrate':
+                    handle_integrate(ctx)
+                else:
+                    ctx.board.modify_math_ent([ctx.command['text']])            
         else:
             if ctx.command['text'] == 'differentiate':
                 handle_differentiate(ctx)
@@ -155,9 +164,9 @@ def handle_integrate(ctx: CommandContext):
         else:
             print('in')
             ctx.board.modify_math_ent([ctx.command['text']])
-        ctx.board.modify_math_ent(['all_integration_steps'])
+        ctx.board.modify_math_ent(['integrate_with_steps'])
     else:
-        ctx.command['text'] = 'all_integration_steps'
+        ctx.command['text'] = 'integrate_with_steps'
         ctx.board.modify_math_ent([ctx.command['text']])
     # except:
     #     pass # print no equation to differentiate
@@ -187,6 +196,7 @@ def handle_no_args(ctx: CommandContext):
     ctx.board.modify_math_ent([ctx.command['text']])
 
 def handle_undo_redo(ctx: CommandContext):
+    print('in undo redo', ctx.command['text'])
     if ctx.command['text'] == 'undo':
         ctx.board.undo()
     if ctx.command['text'] == 'redo':
