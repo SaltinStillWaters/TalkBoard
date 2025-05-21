@@ -8,7 +8,7 @@ class MathEnt:
         if "=" in expression:
             return False
         try:
-            sympy.sympify(expression, evaluate = False)
+            sympy.parse_expr(expression, evaluate = False, transformations="all")
             return True
         except:
             return False
@@ -17,8 +17,7 @@ class MathEnt:
         if "=" not in equation:
             return False
         try:
-            equation = equation.split("=")
-            sympy.Eq(sympy.sympify(equation[0], evaluate = False), sympy.sympify(equation[1], evaluate = False))
+            sympy.parse_expr(equation, evaluate = False, transformations="all")
             return True
         except:
             return False

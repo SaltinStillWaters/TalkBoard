@@ -93,10 +93,16 @@ class BoardFile(QWidget):
 
     def add_math_ent(self, text):
         """ Adds a new EquationLabel and stores it in the undo stack. """
+        wrapper = None
         if MathEnt.is_eq(text):
             wrapper = MathEntWrapper(Equation(text))
         elif MathEnt.is_expr(text):
             wrapper = MathEntWrapper(Expression(text))
+            
+        if wrapper is None:
+            Toast('Invalid equation or expression.', 2000, self.parent)
+            return
+            
         
         new_color = None
         while True:
@@ -432,47 +438,6 @@ def on_result(board, processed):
     
 def mic_event(board, asr_instance):
     asr_instance.asr_caller(on_result)
-    
-    # print('\n', '>'*150, '\n')
-    # global vb
-    # link.linker(board, test_inputs[vb]['sentence'], test_inputs[vb]['entities'])
-    # vb += 1
-    
-    # input = asr_caller()
-    # print('input: ', input)
-    # try:
-    #     board.add_math_ent(input)
-    # except:
-    #     print('cant do it')
-
-    # global vb
-    # if vb == 0:
-    #     board.add_math_ent("y = x + 2")
-    #     vb = 1
-    # elif vb == 1:
-    #     board.modify_math_ent(['transpose_term', '2'], 0)
-    #     vb = 2
-    # elif vb == 2:
-    #     board.modify_math_ent(['transpose_all', 'to_left'], 0)
-    #     vb = 3
-    # elif vb == 3:
-    #     board.modify_math_ent(['next_integration_step'], 0)
-    #     vb = 4
-    # elif vb == 4:
-    #     board.modify_math_ent(['all_integration_steps'], 0)
-    #     vb = 5
-    # elif vb == 5:
-    #     board.modify_math_ent(['integrate_with_steps'], 1)
-    #     vb = 6
-    # elif vb == 6:
-    #     board.modify_math_ent(['integrate', 'x'], 1)
-    #     vb = 7
-    # elif vb == 7:
-    #     board.modify_math_ent(['execute_integrate'], 0)
-    #     vb = 8
-    # elif vb == 8:
-    #     board.modify_math_ent(['all_integration_steps'], 1)
-    #     vb = 9
     
 def undo_event(board):
     board.undo()
