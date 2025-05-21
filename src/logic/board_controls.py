@@ -386,13 +386,13 @@ class BoardFile(QWidget):
                 self.board_data.math_ent_seq.append((self.current_math_ent_index, math_ent.get_history_len()-1))
             else:
                 print('Unrecognized command:', command[0])
+            self.board_data_changed()
+            self.clear_board()
+            self.gen_board()
         except Exception as e:
             print(str(e))
             Toast(str(e), 2000, self.parent)
                 
-        self.board_data_changed()
-        self.clear_board()
-        self.gen_board()
     
     def add_graph(self, index = None):
         if index is not None:
