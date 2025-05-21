@@ -74,7 +74,7 @@ def handle_switch(ctx: CommandContext):
                 
 def handle_1_expr(ctx: CommandContext):
     try:
-        direction = ctx.command.get('direction')
+        direction = ctx.direction
         if 'left' in direction:
             direction = 'lhs'
         elif 'right' in direction:
@@ -132,7 +132,7 @@ def handle_setup(ctx: CommandContext):
 
 def handle_differentiate(ctx: CommandContext):
     try:
-        math_ent = ctx.board.board_data.math_ent_list[ctx.board.current_math_ent_index].math_ent
+        math_ent = ctx.board.board_data.math_ent_list[ctx.board.board_data.current_math_ent_index].math_ent
         
         if math_ent.in_derivation:
             print('done exec diff/integ expr')
@@ -154,7 +154,7 @@ def handle_integrate(ctx: CommandContext):
     # try:
     print('in integrate')
     print('command:', ctx.command['text'])
-    math_ent = ctx.board.board_data.math_ent_list[ctx.board.current_math_ent_index].math_ent
+    math_ent = ctx.board.board_data.math_ent_list[ctx.board.board_data.current_math_ent_index].math_ent
     print('math ent:', math_ent, 'is in integrate:', math_ent.in_integration)
     
     if not math_ent.in_integration:
