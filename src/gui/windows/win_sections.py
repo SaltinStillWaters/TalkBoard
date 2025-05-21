@@ -4,13 +4,14 @@ from PyQt5.QtCore import Qt
 from res import get_pixmap
 from logic import read_json_files_from, restore_all_json_files, delete_all_json_files
 from gui.styles import load_stylesheet, add_frameShadow
-from gui.windows.widgets import BoardInstance, FlowLayout, ExpandingButton, SortButton, HoverButton
+from gui.windows.widgets import BoardInstance, FlowLayout, ExpandingButton, SortButton, HoverButton, CustomMessageDialog
 
 
 class UI_SectionWindow(QMainWindow):
     def __init__(self, section, window_manager):
         super().__init__()
 
+        # Initializing global arguments
         self.section = section
         self.window_manager = window_manager
 
@@ -19,10 +20,13 @@ class UI_SectionWindow(QMainWindow):
         elif (self.section == 'Trashbin'):
             window_name = 'TalkBoard - Trashbin'
 
+        # Setting the attributes of the window
         self.setWindowTitle(window_name)
         self.setObjectName("win_title")
 
-        self.sort_mode = None  # Initialize sort_mode
+        # This is for smooth displaying of boards
+        self.sort_mode = None # For sort
+        self.board_instances = [] # For highlighting boards
 
         # For setting up the layouts and elements of the window.
         self.setup_ui()
@@ -55,15 +59,6 @@ class UI_SectionWindow(QMainWindow):
         # Sets the layout of this window.
         self.central_widget.setLayout(self.main_layout)
         self.setCentralWidget(self.central_widget)
-
-        # # Menu Bar & Status Bar
-        # self.menubar = QMenuBar(self)
-        # self.menubar.setObjectName("menubar")
-        # self.setMenuBar(self.menubar)
-
-        # self.statusbar = QStatusBar(self)
-        # self.statusbar.setObjectName("statusbar")
-        # self.setStatusBar(self.statusbar)
 
     def show_navbar(self):
         # For the Nav Bar section
@@ -204,21 +199,18 @@ class UI_SectionWindow(QMainWindow):
         self.lbl_section.setObjectName("lbl_header")
         self.lbl_section.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)  # Expands dynamically   
         
+        # Creates a sort button
         self.btn_sort = SortButton()
         self.btn_sort.sort_changed.connect(self.on_sort_changed)
         
         if (self.section == 'Dashboard'):
-            self.btn_sort = SortButton()
-            self.btn_sort.sort_changed.connect(self.on_sort_changed)
-        
+            # Creates a button that will open new boards
             self.btn_create = ExpandingButton("btn_create", "create.png", "Create Board", 27)
-            # Connect the button to the method that opens the board
             self.btn_create.clicked.connect(self.open_new_board)
 
             # Add Top Layout to Header Layout
             self.lyt_hdr_content.addWidget(self.lbl_section)
             self.lyt_hdr_content.addWidget(self.btn_sort)
-            # self.lyt_hdr_content.addWidget(self.btn_sort_by)
             self.lyt_hdr_content.addWidget(self.btn_create)
         else:
              # For Restoring all the boards in the Trashbin
@@ -291,7 +283,19 @@ class UI_SectionWindow(QMainWindow):
         self.board_instance_holder.updateGeometry()
         self.adjust_holder_height()
 
+
+    # --------------------------------------------------------------------------------------
+    # Overriding Functions
+    def eventFilter(self, source, event):
+        if source == self.scroll_area.viewport() and event.type() == event.Resize:
+            self.adjust_holder_height()
+        return super().eventFilter(source, event)
+
+
+    # --------------------------------------------------------------------------------------
+    # Functions for opening the board
     def open_new_board(self):
+        # Creates initial value.
         base_name = "Untitled Board"
         count = 1
         file_name = f"{base_name}.json"
@@ -303,34 +307,17 @@ class UI_SectionWindow(QMainWindow):
 
         # Ensure uniqueness in both open_windows and the actual filesystem
         while file_name in self.window_manager.open_windows or os.path.exists(full_path):
-            
+            # If the file is already existing, updates the suggested filename.
             file_name = f"{base_name} ({count})"
             full_path = os.path.join(save_dir, file_name)
             count += 1
 
+        # Removes the extension name
         file_name_only = os.path.splitext(file_name)[0]
         print(f"\nCreating a new board...")
 
         # Now open the board with a unique name
         self.window_manager.open_board(file_name_only, False)
-
-    def eventFilter(self, source, event):
-        if source == self.scroll_area.viewport() and event.type() == event.Resize:
-            self.adjust_holder_height()
-        return super().eventFilter(source, event)
-
-    def position_create_button(self):
-        # Safely calculate button position
-        margin = 50
-        x = self.frm_body.width() - self.btn_create_board.width() - margin - 25
-        y = self.frm_body.height() - self.btn_create_board.height() - margin
-        self.btn_create_board.move(x, y)
-
-    def adjust_holder_height(self):
-        width = self.scroll_area.viewport().width()
-        height = self.lyt_content.heightForWidth(width)
-        self.board_instance_holder.setMinimumHeight(height)
-        self.board_instance_holder.setMaximumHeight(height)
 
     def switch_window(self):
         if self.section == 'Dashboard':
@@ -338,6 +325,15 @@ class UI_SectionWindow(QMainWindow):
         else:
             self.window_manager.show_dashboard()
 
+
+    # --------------------------------------------------------------------------------------
+    # Functions for displaying boards
+    def adjust_holder_height(self):
+        width = self.scroll_area.viewport().width()
+        height = self.lyt_content.heightForWidth(width)
+        self.board_instance_holder.setMinimumHeight(height)
+        self.board_instance_holder.setMaximumHeight(height)
+    
     def on_sort_changed(self, sort_by, sort_order):
         self.sort_mode = f"{sort_by.lower().replace(' ', '_')}_{sort_order.lower()}"
         print(f"Sort mode set to: {self.sort_mode}")  # Debug print
@@ -355,27 +351,42 @@ class UI_SectionWindow(QMainWindow):
         self.board_instance_holder.adjustSize()
         self.scroll_area.viewport().update()
 
+    def clear_board_widgets(self):
+        # Reset selected board (or any other stored reference)
+        self.selected_board = None
+
+        # Disconnects any signal from the board instances and removes them into the layout.
+        for board in self.board_instances:
+            try:
+                board.board_selected.disconnect()
+                board.board_modifications.disconnect()
+            except TypeError:
+                # Signals were already disconnected or not connected
+                pass
+            board.setParent(None)         # Detach from layout
+            board.deleteLater()           # Mark for deletion
+        self.board_instances.clear()      # Clear internal reference list
+
     def add_boards(self):
+        # Retrieves all the boards existing
         folder = 'saved_files' if self.section == 'Dashboard' else 'deleted_files'
         board_data = read_json_files_from(folder)
 
         # Sort the board data
         sorted_data = self.sort_board_data(board_data)
 
-        # Clear current widgets from the layout
-        self.clear_board_widgets()
-
         # Create and add board widgets
         for data in sorted_data:
-            board_widget = BoardInstance(self.window_manager, self.section, data)
-            board_widget.board_modifications.connect(self.refresh_boards)
-            self.lyt_content.addWidget(board_widget)
+            board = BoardInstance(self.window_manager, self.section, data)
+            board.board_selected.connect(self.handle_board_selected)
+            board.board_modifications.connect(self.refresh_boards)
+            self.lyt_content.addWidget(board)
+            self.board_instances.append(board)
             
-        print(f"Loaded {len(sorted_data)} boards.")  # Debug print
-
     def sort_board_data(self, board_data):
-        sorted_data = board_data  # Default to unsorted data
+        sorted_data = board_data  # Unsorted dictionary of board data
 
+        # Sorts the dictionary based on the sort mode.
         if hasattr(self, 'sort_mode'):
             if self.sort_mode == 'alphabetical_ascending':
                 sorted_data = sorted(board_data, key=lambda b: b['filename'].lower())
@@ -390,47 +401,49 @@ class UI_SectionWindow(QMainWindow):
             elif self.sort_mode == 'date_modified_descending':
                 sorted_data = sorted(board_data, key=lambda b: b['date_modified'], reverse=True)
 
-        print(f"Done Sorting")  # Debug print
+        sort_mode = self.sort_mode if (self.sort_mode != None) else "default mode"
+
+        print(f"{self.section} : Boards has been sorted in a {sort_mode}.")  # Confirms that the dictionary has been sorted.
         return sorted_data
     
-    def clear_board_widgets(self):
-        while self.lyt_content.count():
-            item = self.lyt_content.takeAt(0)
-            widget = item.widget()
-            if widget:
-                widget.deleteLater()
-
     def restore_all_boards(self):
-        reply = QMessageBox.question(
+        # Show a confirmation dialog asking the user if they want to restore all boards from the Trashbin
+        reply = CustomMessageDialog.question(
             self,
             'Restore All Boards',
             "Do you want to restore all boards in the Trashbin to the Dashboard?",
-            QMessageBox.Yes | QMessageBox.No,
-            QMessageBox.No
         )
 
         if reply == QMessageBox.Yes:
             try:
+                # Attempt to restore all JSON files from 'deleted_files' to 'saved_files'
                 restore_all_json_files("deleted_files", "saved_files")
                 print("All boards restored to Dashboard.")
-                self.refresh_boards()
+                self.refresh_boards()  # Refresh the board display after restoration
             except Exception as e:
-                QMessageBox.critical(self, 'Error', f"Failed to restore all boards: {str(e)}")
+                # Display an error message if restoration fails
+                CustomMessageDialog.critical(self, 'Error', f"Failed to restore all boards: {str(e)}")
 
-    
     def delete_all_boards(self):
-        reply = QMessageBox.question(
+        # Show a confirmation dialog asking the user if they want to permanently delete all boards in the Trashbin
+        reply = CustomMessageDialog.question(
             self,
             'Delete All Boards',
-            "Are you sure you want to permanently delete all boards in the Trashbin?",
-            QMessageBox.Yes | QMessageBox.No,
-            QMessageBox.No
+            "Are you sure you want to permanently delete all boards in the Trashbin?"
         )
 
         if reply == QMessageBox.Yes:
             try:
+                # Attempt to delete all JSON files from 'deleted_files'
                 delete_all_json_files("deleted_files")
                 print("All boards permanently deleted.")
-                self.refresh_boards()
+                self.refresh_boards()  # Refresh the board display after deletion
             except Exception as e:
-                QMessageBox.critical(self, 'Error', f"Failed to delete all boards: {str(e)}")
+                # Display an error message if deletion fails
+                CustomMessageDialog.critical(self, 'Error', f"Failed to delete all boards: {str(e)}")
+        
+    def handle_board_selected(self, selected_board):
+        # Deselect all other boards except the one currently selected
+        for board in self.board_instances:
+            if board != selected_board:
+                board.deselect()

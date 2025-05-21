@@ -21,6 +21,16 @@ QLineEdit#nav_search_field {
     font-size: 15px;
 }
 
+HoverButton#btn_search {
+    border-radius: 10px;
+    background: transparent;
+}
+
+HoverButton#btn_search:hover {
+    border-radius: 15px;
+    background: #00712d;
+}
+
 
 /*
     -------------------------------------
@@ -91,10 +101,6 @@ QScrollBar::sub-page:vertical {
     DASHBOARD STYLING
     -------------------------------------
 */
-
-QPushButton#btn_create_board {
-    border: 1px solid #00712d;
-}
 
 SortButton#QLabel {
     font-size: 15px;
