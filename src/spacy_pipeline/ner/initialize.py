@@ -52,6 +52,7 @@ def _download_model(progress_manager, model_name):
 
         GDRIVE_IDS = {
             '22k_1-1988': '1EMpnWuYwkyKxtzKEMisIw-fynGf-m22X',
+            '23k_best': '1AbqmUl5RBAWMrh6bQFC0fh-HaYQQ4wO1'
         }
 
         print(f'Downloading NER model: {model_name}...')
