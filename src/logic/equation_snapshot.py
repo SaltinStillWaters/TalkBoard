@@ -1,5 +1,5 @@
-from PyQt5.QtGui import QFont
-from PyQt5.QtWidgets import QWidget, QLineEdit, QVBoxLayout, QSizePolicy, QHBoxLayout, QFrame
+from PyQt5.QtGui import QFont, QFontDatabase
+from PyQt5.QtWidgets import QWidget, QLineEdit, QVBoxLayout, QSizePolicy, QHBoxLayout, QFrame, QLabel
 from PyQt5.QtSvg import QSvgWidget
 import matplotlib.pyplot as plt
 import io
@@ -10,9 +10,11 @@ from .math_ent import MathEnt
 from .equation import Equation
 from .expression import Expression
 from .math_ent_wrapper import MathEntWrapper
+from res import load_fonts
+from .toast_widget import Toast
 
 class EquationSnapshot(QWidget):
-    def __init__(self, math_ent_wrapper : MathEntWrapper, index, parent, color, ent_list_index, is_init = False):
+    def __init__(self, math_ent_wrapper : MathEntWrapper, index, parent, color, ent_list_index, show_label = False, is_init = False):
         super().__init__(parent)
         self.parent = parent
         self.__math_ent_wrapper = math_ent_wrapper
@@ -24,11 +26,21 @@ class EquationSnapshot(QWidget):
         
         self.__txte_equation = QLineEdit(self)
         
-        font = QFont("Times New Roman", 30)
+        fonts = load_fonts()
+        font_type = 'Times New Roman'
+
+        if fonts:
+            font_families = QFontDatabase.applicationFontFamilies(fonts[2])
+            
+            if font_families:
+                font_type = font_families[0]
+        
+        font = QFont(font_type, 30)
         self.__txte_equation.setText(self.__math_ent_wrapper.math_ent.get_text_hist(self.__index))
         self.__txte_equation.setFont(font)
         self.__txte_equation.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         self.__txte_equation.setMaximumHeight(100)
+        self.__txte_equation.setStyleSheet("margin-left: 60px;")
         self.__txte_equation.hide()
         
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
@@ -42,6 +54,16 @@ class EquationSnapshot(QWidget):
         hlayout.addWidget(self.color_rect, stretch=0)
         
         layout = QVBoxLayout()
+        
+        if show_label:
+            label = QLabel(self)
+            label.setText(f"ENTITY {ent_list_index + 1}:")
+            label.setFont(QFont(font_type, 10, QFont.Bold))
+            label.setStyleSheet("font-size: 50px; margin-left: 60px;")
+            label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+            label.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
+            layout.addWidget(label, stretch=0)
+        
         layout.addWidget(self.__svg_latex, stretch=0)
         layout.addWidget(self.__txte_equation, stretch=1)
         
@@ -50,6 +72,7 @@ class EquationSnapshot(QWidget):
         self.setLayout(hlayout)
         
         self.__render_latex()
+        self.__txte_equation.setFixedHeight(self.__svg_latex.height())
         
         if is_init:
             self.__svg_latex.mousePressEvent = self.enter_edit_mode
@@ -102,17 +125,24 @@ class EquationSnapshot(QWidget):
         self.__txte_equation.hide()
         text = self.__txte_equation.text()
         
-        if MathEnt.is_eq(text):
-            temp = Equation(text)
-        elif MathEnt.is_expr(text):
-            temp = Expression(text)
         
-        if(str(self.__math_ent_wrapper.math_ent.get_text_hist(self.__index)) != str(temp)):
-            self.__math_ent_wrapper.math_ent = temp
+        try:
+            if text.strip() == '':
+                raise Exception()
+            if MathEnt.is_eq(text):
+                temp = Equation(text)
+            elif MathEnt.is_expr(text):
+                temp = Expression(text)
+            if(str(self.__math_ent_wrapper.math_ent.get_text_hist(self.__index)) != str(temp)):
+                self.__math_ent_wrapper.math_ent = temp
+                self.__txte_equation.setText(str(self.__math_ent_wrapper.math_ent.get_text_hist(self.__index)))
+                self.parent.board_data_changed(modif=True, index=self.__ent_list_index)
+                self.parent.clear_board()
+                self.parent.gen_board()
+                
+        except Exception as e:
             self.__txte_equation.setText(str(self.__math_ent_wrapper.math_ent.get_text_hist(self.__index)))
-            self.parent.board_data_changed(modif=True, index=self.__ent_list_index)
-            self.parent.clear_board()
-            self.parent.gen_board()
+            Toast('Please enter a valid equation or expression.', 2000, self.parent)
         
         self.__render_latex()
         self.__svg_latex.show()
