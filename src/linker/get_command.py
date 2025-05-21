@@ -127,11 +127,11 @@ def get_command(doc, doc_ents: tuple, text: str):
         elif _cmd2op['integrate_no_method'].search(text):
             result['text'] += '_integrate'
     if 'no_method' in result['text']:
-        print('setup')
-        if _cmd2op['differentiate_no_method'].search(text):
-            result['text'] += '_differentiate'
-        elif _cmd2op['integrate_no_method'].search(text):
-            result['text'] += '_integrate'
+        
+        # if _cmd2op['differentiate_no_method'].search(text):
+        #     result['text'] += '_differentiate'
+        # elif _cmd2op['integrate_no_method'].search(text):
+        #     result['text'] += '_integrate'
         print('no_method')
         if _cmd2op['switch'].search(text):
             result['text'] = 'switch'
