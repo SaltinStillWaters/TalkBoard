@@ -172,11 +172,8 @@ class UI_BoardWindow(QWidget):
     def show_mic_button(self):
         self.asr_instance = ASR()
         self.micbtn = QWidget(self.toolbar)
-        main_mic_btn = QPushButton(self.micbtn)
-        main_mic_btn.setIcon(get_icon("mic.png"))
-        main_mic_btn.setIconSize(set_iconSize(40, 40))
+        main_mic_btn = HoverButton('main_mic_btn', "mic.png", 40)
         main_mic_btn.clicked.connect(lambda _, f=mic_event: f(self.board_file, self.asr_instance))
-        main_mic_btn.setObjectName('main_mic_btn')
 
         self.opt_mic_btn = MicOptionsButton(self.asr_instance, self.micbtn)
         self.opt_mic_btn.setObjectName('opt_mic_btn')
@@ -187,6 +184,7 @@ class UI_BoardWindow(QWidget):
         layout.addWidget(main_mic_btn)
         layout.addWidget(self.opt_mic_btn)
         layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
 
         self.micbtn.setLayout(layout)
         

@@ -1,16 +1,17 @@
 import sounddevice as sd
 from res import get_icon, set_iconSize
-from PyQt5.QtWidgets import QWidget, QLabel, QPushButton, QVBoxLayout, QScrollArea, QMenu, QWidgetAction, QActionGroup, QRadioButton, QSizePolicy
+from .wid_hover_button import HoverButton
+from PyQt5.QtWidgets import QWidget, QLabel, QVBoxLayout, QScrollArea, QMenu, QWidgetAction, QActionGroup, QRadioButton, QSizePolicy
 from PyQt5.QtCore import Qt, QPoint
 from asr.caller import Voice_Mode, ASR
 
-class MicOptionsButton(QPushButton):
+class MicOptionsButton(HoverButton):
     def __init__(self, asr_instance : ASR, parent=None):
-        super().__init__(parent)
+        super().__init__(None, 'mic_up.png', 40, parent=parent)
         self.parent = parent
         self.asr_instance = asr_instance
-        self.setIcon(get_icon("mic_up.png"))
         self.setIconSize(set_iconSize(20, 40))
+        self.setMaximumWidth(20)
         self.setContentsMargins(0, 0, 0, 0)
         self.clicked.connect(self.show_mic_optns)
     
