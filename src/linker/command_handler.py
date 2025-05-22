@@ -135,30 +135,30 @@ def handle_differentiate(ctx: CommandContext):
     math_ent = ctx.board.board_data.math_ent_list[ctx.board.board_data.current_math_ent_index].math_ent
     
     ## MESSAGE TO RAIU... COMMENT THIS IF YOU WANT TO REQUIRE 'EXECUTE'
-    if 'execute' in ctx.audio_text:
-        ctx.board.modify_math_ent(['execute_differentiate'])
-    else:
-        expr = get_first_expr(ctx.targets, ctx.target_types)
-        if expr:
-            print('done diff/integ with expr')
-            ctx.board.modify_math_ent(['differentiate', expr])
-        else:
-            print('done diff/integ without expr')
-            ctx.board.modify_math_ent(['differentiate'])
-        
-    ## MESSAGE TO RAIU... UNCOMMENT THIS IF YOU WANT THE PREV BEHAVIOUR
-    # if math_ent.in_derivation:
-    #     print('done exec diff/integ expr')
-    #     ctx.command['text'] = 'execute_' + ctx.command['text']
-    #     ctx.board.modify_math_ent([ctx.command['text']])
-    # else: 
+    # if 'execute' in ctx.audio_text:
+    #     ctx.board.modify_math_ent(['execute_differentiate'])
+    # else:
     #     expr = get_first_expr(ctx.targets, ctx.target_types)
     #     if expr:
     #         print('done diff/integ with expr')
-    #         ctx.board.modify_math_ent([ctx.command['text'], expr])
+    #         ctx.board.modify_math_ent(['differentiate', expr])
     #     else:
     #         print('done diff/integ without expr')
-    #         ctx.board.modify_math_ent([ctx.command['text']])
+    #         ctx.board.modify_math_ent(['differentiate'])
+        
+    ## MESSAGE TO RAIU... UNCOMMENT THIS IF YOU WANT THE PREV BEHAVIOUR
+    if math_ent.in_derivation:
+        print('done exec diff/integ expr')
+        ctx.command['text'] = 'execute_' + ctx.command['text']
+        ctx.board.modify_math_ent([ctx.command['text']])
+    else: 
+        expr = get_first_expr(ctx.targets, ctx.target_types)
+        if expr:
+            print('done diff/integ with expr')
+            ctx.board.modify_math_ent([ctx.command['text'], expr])
+        else:
+            print('done diff/integ without expr')
+            ctx.board.modify_math_ent([ctx.command['text']])
 
 
     # except:
@@ -172,27 +172,24 @@ def handle_integrate(ctx: CommandContext):
     print('math ent:', math_ent, 'is in integrate:', math_ent.in_integration)
     
     ## MESSAGE TO RAIU... COMMENT THIS IF YOU WANT TO REQUIRE 'EXECUTE'
-    if 'execute' in ctx.audio_text:
-        ctx.board.modify_math_ent(['integrate_with_steps'])
-    else:
-        expr = get_first_expr(ctx.targets, ctx.target_types)
-        if expr:
-            ctx.board.modify_math_ent(['integrate', expr])
-        else:
-            ctx.board.modify_math_ent(['integrate'])
-
-    ## MESSAGE TO RAIU... UNCOMMENT THIS IF YOU WANT THE PREV BEHAVIOUR
-    # if not math_ent.in_integration:
-    #     expr = get_first_expr(ctx.targets, ctx.target_types)
-    #     if expr:
-    #         ctx.board.modify_math_ent([ctx.command['text'], expr])
-    #     else:
-    #         print('in')
-    #         ctx.board.modify_math_ent([ctx.command['text']])
+    # if 'execute' in ctx.audio_text:
     #     ctx.board.modify_math_ent(['integrate_with_steps'])
     # else:
-    #     ctx.command['text'] = 'integrate_with_steps'
-    #     ctx.board.modify_math_ent([ctx.command['text']])
+    #     expr = get_first_expr(ctx.targets, ctx.target_types)
+    #     ctx.board.modify_math_ent(['integrate', expr])
+
+    ## MESSAGE TO RAIU... UNCOMMENT THIS IF YOU WANT THE PREV BEHAVIOUR
+    if not math_ent.in_integration:
+        expr = get_first_expr(ctx.targets, ctx.target_types)
+        if expr:
+            ctx.board.modify_math_ent([ctx.command['text'], expr])
+        else:
+            print('in')
+            ctx.board.modify_math_ent([ctx.command['text']])
+        ctx.board.modify_math_ent(['integrate_with_steps'])
+    else:
+        ctx.command['text'] = 'integrate_with_steps'
+        ctx.board.modify_math_ent([ctx.command['text']])
         
         
     
