@@ -67,10 +67,13 @@ def handle_switch(ctx: CommandContext):
     try:
         new_track = int(math_expr) - 1
         ctx.board.redisplay(new_track)
-        if new_track >= _CSM.get(ctx.board, 'equation_count'):
-            Toast('Index is undefined.', 2000, ctx.board)
     except Exception as ex:
         print(ex)
+        if not math_expr:
+            msg = 'No index given'
+        else:
+            msg = f'Invalid index: {math_expr}'
+        Toast(msg, 2000, ctx.board)
                 
 def handle_1_expr(ctx: CommandContext):
     try:
@@ -131,8 +134,11 @@ def handle_setup(ctx: CommandContext):
 
 
 def handle_differentiate(ctx: CommandContext):
-    # try:
-    math_ent = ctx.board.board_data.math_ent_list[ctx.board.board_data.current_math_ent_index].math_ent
+    try:
+        math_ent = ctx.board.board_data.math_ent_list[ctx.board.board_data.current_math_ent_index].math_ent
+    except TypeError:
+        print('Define an equation/expression first')
+        Toast('Define an equation/expression first', 2000, ctx.board)
     
     ## MESSAGE TO RAIU... COMMENT THIS IF YOU WANT TO REQUIRE 'EXECUTE'
     # if 'execute' in ctx.audio_text:
@@ -148,29 +154,20 @@ def handle_differentiate(ctx: CommandContext):
         
     ## MESSAGE TO RAIU... UNCOMMENT THIS IF YOU WANT THE PREV BEHAVIOUR
     if math_ent.in_derivation:
-        print('done exec diff/integ expr')
-        ctx.command['text'] = 'execute_' + ctx.command['text']
-        ctx.board.modify_math_ent([ctx.command['text']])
+        ctx.board.modify_math_ent(['execute_differentiate'])
     else: 
         expr = get_first_expr(ctx.targets, ctx.target_types)
-        if expr:
-            print('done diff/integ with expr')
-            ctx.board.modify_math_ent([ctx.command['text'], expr])
-        else:
-            print('done diff/integ without expr')
-            ctx.board.modify_math_ent([ctx.command['text']])
-
-
-    # except:
-    #     pass # print no equation to differentiate
+        ctx.board.modify_math_ent(['differentiate', expr])
     
 
 def handle_integrate(ctx: CommandContext):
-    print('in integrate')
-    print('command:', ctx.command['text'])
-    math_ent = ctx.board.board_data.math_ent_list[ctx.board.board_data.current_math_ent_index].math_ent
-    print('math ent:', math_ent, 'is in integrate:', math_ent.in_integration)
-    
+    try:
+        math_ent = ctx.board.board_data.math_ent_list[ctx.board.board_data.current_math_ent_index].math_ent
+        print('math ent:', math_ent, 'is in integrate:', math_ent.in_integration)
+    except TypeError:
+        print('Define an equation/expression first')
+        Toast('Define an equation/expression first', 2000, ctx.board)
+        
     ## MESSAGE TO RAIU... COMMENT THIS IF YOU WANT TO REQUIRE 'EXECUTE'
     # if 'execute' in ctx.audio_text:
     #     ctx.board.modify_math_ent(['integrate_with_steps'])
@@ -181,16 +178,13 @@ def handle_integrate(ctx: CommandContext):
     ## MESSAGE TO RAIU... UNCOMMENT THIS IF YOU WANT THE PREV BEHAVIOUR
     if not math_ent.in_integration:
         expr = get_first_expr(ctx.targets, ctx.target_types)
-        if expr:
-            ctx.board.modify_math_ent([ctx.command['text'], expr])
-        else:
-            print('in')
-            ctx.board.modify_math_ent([ctx.command['text']])
-        ctx.board.modify_math_ent(['integrate_with_steps'])
+        ctx.board.modify_math_ent(['integrate', expr])
+
+        if math_ent.in_integration:
+            ctx.board.modify_math_ent(['integrate_with_steps'])
     else:
         ctx.command['text'] = 'integrate_with_steps'
         ctx.board.modify_math_ent([ctx.command['text']])
-        
         
     
 def handle_graph(ctx: CommandContext):
@@ -210,6 +204,7 @@ def handle_transpose(ctx: CommandContext):
             ctx.board.modify_math_ent([ctx.command['text'], expr])
         else:
             print('Missing expression to transpose')
+            Toast('No Expression to transpose', 2000, ctx.board)
     elif ctx.command['text'] == 'transpose_all':
         ctx.board.modify_math_ent([ctx.command['text'], ctx.direction])
 
