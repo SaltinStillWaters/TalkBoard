@@ -3,7 +3,7 @@ from res import get_icon, set_iconSize
 from PyQt5.QtWidgets import QWidget, QLabel, QPushButton, QVBoxLayout, QScrollArea, QMenu, QWidgetAction, QActionGroup, QRadioButton, QSizePolicy
 from PyQt5.QtCore import Qt, QPoint
 from asr.caller import Voice_Mode, ASR
-
+from logic.board_controls import on_result
 class MicOptionsButton(QPushButton):
     def __init__(self, asr_instance : ASR, parent=None):
         super().__init__(parent)
@@ -181,4 +181,4 @@ class MicOptionsButton(QPushButton):
         print(self.asr_instance.get_mode())
         if self.asr_instance.get_mode() == Voice_Mode.ALWAYS_ON:
             # add callback as parameter
-            self.asr_instance.asr_caller()
+            self.asr_instance.asr_caller(on_result)

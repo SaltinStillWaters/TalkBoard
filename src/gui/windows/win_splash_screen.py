@@ -206,7 +206,12 @@ class UI_SplashScreen(QWidget):
 
     def open_main_window(self):        
         from .win_main_window import UI_WindowManager
+        from asr.caller import ASR
+        import linker.link as link
         
         self.close()
         main_section = UI_WindowManager()
         main_section.show()
+        ASR.signal_bridge.result_ready.connect(
+            lambda board, processed: link.linker(board, processed['sentence'], processed['entities'])
+        )

@@ -3,6 +3,7 @@ from PyQt5.QtCore import Qt
 from gui.windows.win_board import UI_BoardWindow
 from res import get_icon
 from .win_sections import UI_SectionWindow
+from asr.caller import ASR
 
 class UI_WindowManager(QMainWindow):
     """
@@ -94,6 +95,8 @@ class UI_WindowManager(QMainWindow):
             self.open_windows[file_name] = board_window
             self.stack_window_manager.setCurrentWidget(board_window)
 
+        ASR.switch_board(board_window.board_file)
+        
     def close_board(self, board_window):
         """
         Close a given board window, remove it from the stacked widget,
@@ -106,6 +109,8 @@ class UI_WindowManager(QMainWindow):
         # Iterate over all open windows to find the matching one
         for filename, window in list(self.open_windows.items()):
             if window == board_window:
+                ASR.switch_board(None)
+                
                 # Remove from stacked widget and delete the widget
                 self.stack_window_manager.removeWidget(window)
                 window.deleteLater()
