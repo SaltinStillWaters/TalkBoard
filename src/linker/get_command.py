@@ -87,13 +87,7 @@ def get_command(doc, doc_ents: tuple, text: str):
     
     # Early return, since no command found
     if not result:
-        if _cmd2op['differentiate_no_method'].search(text):
-            result['text'] = 'setup_differentiate'
-            result['ent'] = get_span(doc, 'differentiate_no_method')
-        elif _cmd2op['integrate_no_method'].search(text):
-            result['text'] = 'setup_integrate'
-            result['ent'] = get_span(doc, 'integrate_no_method')
-        elif _cmd2op['switch'].search(text):
+        if _cmd2op['switch'].search(text):
             result['text'] = 'switch'
             result['ent'] = get_span(doc, 'switch')
         elif _cmd2op['undo'].search(text):
@@ -102,6 +96,15 @@ def get_command(doc, doc_ents: tuple, text: str):
         elif _cmd2op['redo'].search(text):
             result['text'] = 'redo'
             result['ent'] = get_span(doc, 'redo')
+            
+            
+        elif _cmd2op['differentiate_no_method'].search(text):
+            result['text'] = 'setup_differentiate'
+            result['ent'] = get_span(doc, 'differentiate_no_method')
+        elif _cmd2op['integrate_no_method'].search(text):
+            result['text'] = 'setup_integrate'
+            result['ent'] = get_span(doc, 'integrate_no_method')
+            
         elif _cmd2op['cuberoot'].search(text):
             result['text'] = 'cuberoot'
             result['ent'] = get_span(doc, 'cuberoot')
@@ -111,6 +114,14 @@ def get_command(doc, doc_ents: tuple, text: str):
         elif _cmd2op['raise_to'].search(text):
             result['text'] = 'raise_to'
             result['ent'] = get_span(doc, 'raise_to')
+            
+        elif _cmd2op['transpose'].search(text):
+            if _all_qualifiers.search(text):
+                result['text'] += 'transpose_all'
+            else:
+                result['text'] += 'transpose_term'
+            result['ent'] = get_span(doc, 'transpose')
+        
         elif _cmd2op['all_integration_steps'].search(text):
             result['text'] = 'all_integration_steps'
         elif _cmd2op['next_integration_step'].search(text):
@@ -120,19 +131,7 @@ def get_command(doc, doc_ents: tuple, text: str):
         return result, packed_ents
     
     # Special cases:
-    if 'setup' in result['text']:
-        print('setup')
-        if _cmd2op['differentiate_no_method'].search(text):
-            result['text'] += '_differentiate'
-        elif _cmd2op['integrate_no_method'].search(text):
-            result['text'] += '_integrate'
-    if 'no_method' in result['text']:
-        
-        # if _cmd2op['differentiate_no_method'].search(text):
-        #     result['text'] += '_differentiate'
-        # elif _cmd2op['integrate_no_method'].search(text):
-        #     result['text'] += '_integrate'
-        print('no_method')
+    if not result['text'] == 'setup':
         if _cmd2op['switch'].search(text):
             result['text'] = 'switch'
             result['ent'] = get_span(doc, 'switch')
@@ -142,22 +141,30 @@ def get_command(doc, doc_ents: tuple, text: str):
         elif _cmd2op['redo'].search(text):
             result['text'] = 'redo'  
             result['ent'] = get_span(doc, 'redo')
-        elif result['text'].endswith('_no_method'):
+            
+        elif result['text'] == 'transpose':
+            if _all_qualifiers.search(text):
+                result['text'] += '_all'
+            else:
+                result['text'] += '_term'
+                
+        elif result['text'] == 'square':
+            if _cmd2op['squareroot'].search(text):
+                result['text'] += 'root'
+        elif result['text'] == 'cube':
+            if _cmd2op['cuberoot'].search(text):
+                result['text'] += 'root'
+
+    if 'setup' in result['text']:
+        print('setup')
+        if _cmd2op['differentiate_no_method'].search(text):
+            result['text'] = 'setup_differentiate'
+        elif _cmd2op['integrate_no_method'].search(text):
+            result['text'] = 'setup_integrate'
+            
+    if result['text'].endswith('_no_method'):
             result['text'] = result['text'].removesuffix('_no_method')
             
-    elif result['text'] == 'transpose':
-        if _all_qualifiers.search(text):
-            result['text'] += '_all'
-        else:
-            result['text'] += '_term'
-    elif result['text'] == 'square':
-        if _cmd2op['squareroot'].search(text):
-            result['text'] += 'root'
-    elif result['text'] == 'cube':
-        if _cmd2op['cuberoot'].search(text):
-            result['text'] += 'root'
-    
-
     print('command:', result, 'packed ents:', packed_ents)
     return result, packed_ents
 
