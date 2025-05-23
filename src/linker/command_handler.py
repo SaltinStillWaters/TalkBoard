@@ -157,8 +157,10 @@ def handle_differentiate(ctx: CommandContext):
         ctx.board.modify_math_ent(['execute_differentiate'])
     else: 
         expr = get_first_expr(ctx.targets, ctx.target_types)
-        ctx.board.modify_math_ent(['differentiate', expr])
-    
+        if expr:
+            ctx.board.modify_math_ent(['differentiate', expr])
+        else:
+            ctx.board.modify_math_ent(['differentiate'])
 
 def handle_integrate(ctx: CommandContext):
     try:
@@ -178,13 +180,15 @@ def handle_integrate(ctx: CommandContext):
     ## MESSAGE TO RAIU... UNCOMMENT THIS IF YOU WANT THE PREV BEHAVIOUR
     if not math_ent.in_integration:
         expr = get_first_expr(ctx.targets, ctx.target_types)
-        ctx.board.modify_math_ent(['integrate', expr])
-
+        if expr:
+            ctx.board.modify_math_ent(['integrate', expr])
+        else:
+            ctx.board.modify_math_ent(['integrate'])
+            
         if math_ent.in_integration:
             ctx.board.modify_math_ent(['integrate_with_steps'])
     else:
-        ctx.command['text'] = 'integrate_with_steps'
-        ctx.board.modify_math_ent([ctx.command['text']])
+        ctx.board.modify_math_ent(['integrate_with_steps'])
         
     
 def handle_graph(ctx: CommandContext):
