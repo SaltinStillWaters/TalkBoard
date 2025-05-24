@@ -90,7 +90,10 @@ def handle_1_expr(ctx: CommandContext):
         direction = None
         
     if ctx.targets:  # check that there's at least 1 target 
-        ctx.board.modify_math_ent([ctx.command['text'], ctx.targets[0], direction])
+        if direction:
+            ctx.board.modify_math_ent([ctx.command['text'], ctx.targets[0], direction])
+        else:
+            ctx.board.modify_math_ent([ctx.command['text'], ctx.targets[0]])
     else:
         print(f'[{ctx.command["text"]} failed. Missing 1 target expression]')
 
