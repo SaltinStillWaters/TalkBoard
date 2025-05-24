@@ -23,6 +23,7 @@ single_digits = {'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 
 
 # Enhanced function phrases with more variations
 function_phrases = {
+    "two it" : "to it",
     "natural logarithm of": "ln ",
     "natural log of": "ln ",
     "logarithm of": "log ",
