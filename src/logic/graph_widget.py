@@ -47,7 +47,7 @@ class GraphWidget(QWidget):
 
         ax.set_title(f"Graph of {expr}")
         ax.set_aspect("equal", adjustable='box')
-        x_vals = np.linspace(-100, 100, 100)
+        x_vals = np.linspace(-100, 100, 1000)
         y_vals = f(x_vals)
         ax.set_xlim(-20, 20)
         ax.set_ylim(-20, 20)
