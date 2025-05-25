@@ -434,6 +434,16 @@ class BoardFile(QWidget):
         self.render(painter)
         painter.end()
 
+
+
+    def receive_response(self, response):
+        print('RAPAHALE I HAVE RECEIVED UR RESPONSE: ', response)
+        
+    # DO THIS RAPAHAEL
+    # called when there is no command but an eq or expr is said
+    def maybe_add_ent(self, math_ent: str | None):
+        print('RAPAHAEL U R TRYIN 2 ADD AN ENT. WAITING FOR CONFIRM...')
+        
 def on_result(board, processed):
     print(processed)
     print(type(processed))
