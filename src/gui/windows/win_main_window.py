@@ -95,6 +95,7 @@ class UI_WindowManager(QMainWindow):
             self.open_windows[file_name] = board_window
             self.stack_window_manager.setCurrentWidget(board_window)
 
+        # MUST BE CALLED WHEN OPENING BOARD
         ASR.switch_board(board_window.board_file)
         
     def close_board(self, board_window):
@@ -109,6 +110,7 @@ class UI_WindowManager(QMainWindow):
         # Iterate over all open windows to find the matching one
         for filename, window in list(self.open_windows.items()):
             if window == board_window:
+                # MUST BE CALLED WHEN EXITING BOARD
                 ASR.switch_board(None)
                 
                 # Remove from stacked widget and delete the widget

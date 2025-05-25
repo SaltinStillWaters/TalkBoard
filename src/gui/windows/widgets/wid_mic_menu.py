@@ -4,7 +4,6 @@ from .wid_hover_button import HoverButton
 from PyQt5.QtWidgets import QWidget, QLabel, QVBoxLayout, QScrollArea, QMenu, QWidgetAction, QActionGroup, QRadioButton, QSizePolicy
 from PyQt5.QtCore import Qt, QPoint
 from asr.caller import Voice_Mode, ASR
-from logic.board_controls import on_result
 
 class MicOptionsButton(HoverButton):
     def __init__(self, asr_instance : ASR, parent=None):
@@ -182,5 +181,4 @@ class MicOptionsButton(HoverButton):
         self.asr_instance.switch_mode(mode)
         print(self.asr_instance.get_mode())
         if self.asr_instance.get_mode() == Voice_Mode.ALWAYS_ON:
-            # add callback as parameter
-            self.asr_instance.asr_caller(on_result)
+            self.asr_instance.asr_caller()

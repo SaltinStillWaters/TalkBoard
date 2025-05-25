@@ -212,6 +212,8 @@ class UI_SplashScreen(QWidget):
         self.close()
         main_section = UI_WindowManager()
         main_section.show()
+        
+        # INITIALIZES CONNECTION OF ASR TO LINKER
         ASR.signal_bridge.result_ready.connect(
             lambda board, processed: link.linker(board, processed['sentence'], processed['entities'])
         )

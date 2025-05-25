@@ -443,14 +443,9 @@ class BoardFile(QWidget):
     # called when there is no command but an eq or expr is said
     def maybe_add_ent(self, math_ent: str | None):
         print('RAPAHAEL U R TRYIN 2 ADD AN ENT. WAITING FOR CONFIRM...')
-        
-def on_result(board, processed):
-    print(processed)
-    print(type(processed))
-    link.linker(board, processed['sentence'], processed['entities'])
     
-def mic_event(board, asr_instance):
-    asr_instance.asr_caller(on_result)
+def mic_event(asr_instance):
+    asr_instance.asr_caller(True)
     
 def undo_event(board):
     board.undo()
