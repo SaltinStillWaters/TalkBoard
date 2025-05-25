@@ -97,6 +97,21 @@ def handle_1_expr(ctx: CommandContext):
     else:
         print(f'[{ctx.command["text"]} failed. Missing 1 target expression]')
 
+def handle_confirm_cancel(ctx: CommandContext):
+    ctx.board.receive_response(ctx.command['text'])
+    
+def handle_none(ctx: CommandContext):
+    if ctx.command.get('text') == None:
+        expr = next((x['text'] for x in ctx.exp_eq_list if x['type'] == 'expression'), None)
+        eq = next((x['text'] for x in ctx.exp_eq_list if x['type'] == 'equation'), None)
+
+        if eq:
+            ctx.board.maybe_add_ent(eq)
+        elif expr:
+            ctx.board.maybe_add_ent(expr)
+        else:
+            print('FREEZE RAPAHEL')            
+            
 def handle_setup(ctx: CommandContext):
     targets, target_types = get_args_setup(ctx.targets, ctx.target_types, ctx.exp_eq_list)
     
@@ -110,10 +125,8 @@ def handle_setup(ctx: CommandContext):
     print('eq:', eq, 'exp:', expr)
     if eq:
         ctx.board.add_math_ent(eq)
-        _CSM.inc(ctx.board, 'equation_count')
     elif expr:
         ctx.board.add_math_ent(expr)
-        _CSM.inc(ctx.board, 'equation_count')
     else:
         print('Can be Ignored. CANNOT DO. EXPECTS AN EQ OR EXPRE')
 
@@ -269,6 +282,10 @@ COMMAND_HANDLERS = {
     
     'transpose_term': handle_transpose,
     'transpose_all': handle_transpose,
+    
+    None: handle_none,
+    'confirm': handle_confirm_cancel,
+    'cancel': handle_confirm_cancel,
 }
 
 def get_first_eq(targets: list[str], target_types: list[str]):
