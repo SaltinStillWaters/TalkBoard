@@ -162,6 +162,9 @@ class BoardFile(QWidget):
         )
         
         self.board_data.update_date_modified()
+        
+        if not file_path.lower().endswith('.json'):
+            file_path += '.json'
 
         if file_path:
             with open(file_path, "w", encoding="utf-8") as file:
