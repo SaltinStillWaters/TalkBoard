@@ -43,6 +43,8 @@ _raw_patterns = {
     'all_integration_steps': r'\b(display all|skip)\b',
     'undo': r'undo',
     'redo': r'redo',
+    'confirm': r'confirm',
+    'cancel': r'cancel',
 }
 
 # Compiles the regexes in _raw_patterns
@@ -96,7 +98,13 @@ def get_command(doc, doc_ents: tuple, text: str):
         elif _cmd2op['redo'].search(text):
             result['text'] = 'redo'
             result['ent'] = get_span(doc, 'redo')
-            
+        elif _cmd2op['confirm'].search(text):
+            result['text'] = 'confirm'
+            result['ent'] = get_span(doc, 'confirm')
+        elif _cmd2op['cancel'].search(text):
+            result['text'] = 'cancel'
+            result['ent'] = get_span(doc, 'cancel')
+
             
         elif _cmd2op['differentiate_no_method'].search(text):
             result['text'] = 'setup_differentiate'
@@ -154,6 +162,13 @@ def get_command(doc, doc_ents: tuple, text: str):
         elif result['text'] == 'cube':
             if _cmd2op['cuberoot'].search(text):
                 result['text'] += 'root'
+
+        elif _cmd2op['confirm'].search(text):
+            result['text'] = 'confirm'
+            result['ent'] = get_span(doc, 'confirm')
+        elif _cmd2op['cancel'].search(text):
+            result['text'] = 'cancel'
+            result['ent'] = get_span(doc, 'cancel')
 
     if 'setup' in result['text']:
         print('setup')
