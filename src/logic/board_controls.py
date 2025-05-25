@@ -7,9 +7,12 @@ import math
 import linker.link as link
 
 
-from PyQt5.QtWidgets import QWidget, QSizePolicy, QVBoxLayout, QFileDialog, QApplication
+from PyQt5.QtWidgets import QWidget, QSizePolicy, QVBoxLayout, QFileDialog, QApplication, QMessageBox
 from PyQt5.QtCore import Qt, QTimer, QSizeF, QMarginsF, QStandardPaths
-from PyQt5.QtGui import QPainter, QColor, QFont, QImage, QPdfWriter
+from PyQt5.QtGui import QPainter, QColor, QFont, QImage, QPdfWriter, QFontDatabase
+
+from res import load_fonts
+from gui.windows.widgets.wid_confirm_ent import ConfirmDialog
 
 from .equation_snapshot import EquationSnapshot
 from .math_ent import MathEnt
@@ -49,10 +52,9 @@ class BoardFile(QWidget):
         
         self.undo_stack = [copy.deepcopy(self.board_data)]
         self.redo_stack = []  
+
         
-        self.integ_start_index = None
-        self.integ_end_index = None
-        self.in_integ_steps = False        
+                
 
     def paintEvent(self, event):
         painter = QPainter(self)
@@ -353,28 +355,28 @@ class BoardFile(QWidget):
                 
             # SPECIAL CASE NEEDS ATTENTION BECAUSE OF FIXED STEPS
             elif command[0] == 'integrate_with_steps':
-                self.integ_start_index = math_ent.get_history_len()
+                self.board_data.integ_start_index = math_ent.get_history_len()
                 math_ent.integrate_with_steps()
-                self.integ_end_index = math_ent.get_history_len()
-                self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, self.integ_start_index))
-                self.integ_start_index += 1
-                self.in_integ_steps = self.integ_start_index < self.integ_end_index
+                self.board_data.integ_end_index = math_ent.get_history_len()
+                self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, self.board_data.integ_start_index))
+                self.board_data.integ_start_index += 1
+                self.board_data.in_integ_steps = self.board_data.integ_start_index < self.board_data.integ_end_index
             elif command[0] == 'next_integration_step': 
-                if self.in_integ_steps:
-                    self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, self.integ_start_index))
-                    self.integ_start_index += 1
-                    if self.integ_start_index >= self.integ_end_index:
-                        self.in_integ_steps = False
-                        self.integ_start_index = None
-                        self.integ_end_index = None
+                if self.board_data.in_integ_steps:
+                    self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, self.board_data.integ_start_index))
+                    self.board_data.integ_start_index += 1
+                    if self.board_data.integ_start_index >= self.board_data.integ_end_index:
+                        self.board_data.in_integ_steps = False
+                        self.board_data.integ_start_index = None
+                        self.board_data.integ_end_index = None
             elif command[0] == 'all_integration_steps':
-                if self.in_integ_steps:
-                    while self.integ_start_index < self.integ_end_index:
-                        self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, self.integ_start_index))
-                        self.integ_start_index += 1
-                    self.in_integ_steps = False
-                    self.integ_start_index = None
-                    self.integ_end_index = None
+                if self.board_data.in_integ_steps:
+                    while self.board_data.integ_start_index < self.board_data.integ_end_index:
+                        self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, self.board_data.integ_start_index))
+                        self.board_data.integ_start_index += 1
+                    self.board_data.in_integ_steps = False
+                    self.board_data.integ_start_index = None
+                    self.board_data.integ_end_index = None
             elif command[0] == 'transpose_term':
                 math_ent.transpose_term(Expression(command[1]))
                 self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, math_ent.get_history_len()-1))
@@ -400,6 +402,10 @@ class BoardFile(QWidget):
     def add_graph(self, index = None):
         if index is not None:
             self.board_data.current_math_ent_index = index
+        
+        if self.board_data.current_math_ent_index is None:
+            Toast('No index provided.', 2000, self.parent)
+            return
         
         math_ent = self.board_data.math_ent_list[self.board_data.current_math_ent_index].math_ent
         self.board_data.math_ent_seq.append((-1, (self.board_data.current_math_ent_index, math_ent.get_history_len()-1)))
@@ -437,12 +443,32 @@ class BoardFile(QWidget):
 
 
     def receive_response(self, response):
-        print('RAPAHALE I HAVE RECEIVED UR RESPONSE: ', response)
+        if self.confirm_dialog is not None:
+            print(f"Received response: {response}")
+            if response == "confirm":
+                self.confirm_dialog.yes_clicked()
+            elif response == "cancel":
+                self.confirm_dialog.no_clicked()
         
-    # DO THIS RAPAHAEL
-    # called when there is no command but an eq or expr is said
     def maybe_add_ent(self, math_ent: str | None):
-        print('RAPAHAEL U R TRYIN 2 ADD AN ENT. WAITING FOR CONFIRM...')
+        if not MathEnt.is_eq(math_ent) and not MathEnt.is_expr(math_ent):
+            Toast('Please enter a valid equation or expression.', 2000, self.parent)
+            return
+        
+        if MathEnt.is_eq(math_ent):
+            math_ent = str(Equation(math_ent))
+        elif MathEnt.is_expr(math_ent):
+            math_ent = str(Expression(math_ent))
+        
+        self.confirm_dialog = ConfirmDialog(
+            math_ent, board=self, timeout=8000, parent=self.parent
+        )
+        self.confirm_dialog.show()
+        
+    def clear_confirm_dialog(self):
+        self.confirm_dialog = None
+        
+        
     
 def mic_event(asr_instance):
     asr_instance.asr_caller(True)
