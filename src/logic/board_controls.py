@@ -6,6 +6,7 @@ import math
 
 import linker.link as link
 
+from pathlib import Path
 
 from PyQt5.QtWidgets import QWidget, QSizePolicy, QVBoxLayout, QFileDialog, QApplication, QMessageBox
 from PyQt5.QtCore import Qt, QTimer, QSizeF, QMarginsF, QStandardPaths
@@ -25,9 +26,10 @@ from .toast_widget import Toast
 
 
 class BoardFile(QWidget):
-    def __init__(self, scrollarea, parent=None, json_file = None):
+    def __init__(self, scrollarea, parent=None, main_board = None, json_file = None):
         super().__init__(parent)
         self.parent = parent
+        self.main_board = main_board
         self.scrollarea = scrollarea
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.font = QFont("Arial", 14)
@@ -169,6 +171,10 @@ class BoardFile(QWidget):
         if file_path:
             with open(file_path, "w", encoding="utf-8") as file:
                 file.write(json.dumps(self.board_data.to_dict(), indent=4))
+                
+        file_name = Path(file_path).stem
+        
+        self.main_board.update_lbl_title(file_name)
 
     def load_board(self, board_file):
         """Loads board content from a JSON file directly without prompting."""

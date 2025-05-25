@@ -125,9 +125,9 @@ class UI_BoardWindow(QWidget):
 
         # Board File Area
         if (self.is_existing_file == False):
-            self.board_file = BoardFile(self.scroll_body, self.frm_body)
+            self.board_file = BoardFile(self.scroll_body, self.frm_body, self)
         else:
-            self.board_file = BoardFile(self.scroll_body, self.frm_body, json_file=self.json_file)
+            self.board_file = BoardFile(self.scroll_body, self.frm_body, self, json_file=self.json_file)
             
         self.board_file.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         self.lyt_body.addWidget(self.board_file, 1)
@@ -193,3 +193,7 @@ class UI_BoardWindow(QWidget):
         self.window_manager.close_board(self)
         self.window_manager.show_dashboard()
         
+    def update_lbl_title(self, new_title):
+        self.json_file = new_title
+        self.lbl_board_title.setText(self.json_file)
+        self.setWindowTitle(f"TalkBoard - {self.json_file}")
