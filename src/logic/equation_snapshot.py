@@ -35,9 +35,8 @@ class EquationSnapshot(QWidget):
             if font_families:
                 font_type = font_families[0]
         
-        font = QFont(font_type, 30)
         self.__txte_equation.setText(self.__math_ent_wrapper.math_ent.get_text_hist(self.__index))
-        self.__txte_equation.setFont(font)
+        self.__txte_equation.setFont(QFont(font_type, 30))
         self.__txte_equation.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         self.__txte_equation.setMaximumHeight(100)
         self.__txte_equation.setStyleSheet("margin-left: 60px;")
@@ -57,9 +56,11 @@ class EquationSnapshot(QWidget):
         
         if show_label:
             label = QLabel(self)
-            label.setText(f"ENTITY {ent_list_index + 1}:")
-            label.setFont(QFont(font_type, 10, QFont.Bold))
-            label.setStyleSheet("font-size: 50px; margin-left: 60px;")
+            label.setText(f"STATEMENT {ent_list_index + 1}:")
+            font = QFont(font_type, 20)
+            font.setBold(True)
+            label.setFont(font)
+            label.setStyleSheet("margin-left: 60px;")
             label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
             label.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
             layout.addWidget(label, stretch=0)
