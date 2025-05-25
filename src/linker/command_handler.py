@@ -185,7 +185,8 @@ def handle_integrate(ctx: CommandContext):
     except TypeError:
         print('Define an equation/expression first')
         Toast('Define an equation/expression first', 2000, ctx.board)
-        
+        return
+    
     ## MESSAGE TO RAIU... COMMENT THIS IF YOU WANT TO REQUIRE 'EXECUTE'
     # if 'execute' in ctx.audio_text:
     #     ctx.board.modify_math_ent(['integrate_with_steps'])
