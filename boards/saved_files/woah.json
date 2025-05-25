@@ -1,0 +1,39 @@
+{
+    "date_created": "2025-05-26",
+    "date_modified": "2025-05-26",
+    "math_ent_list": [
+        {
+            "math_ent": {
+                "type": "Expression",
+                "current_eq": "x**2",
+                "history": [
+                    "x**2"
+                ]
+            }
+        }
+    ],
+    "math_ent_seq": [
+        [
+            0,
+            0
+        ],
+        [
+            -1,
+            [
+                0,
+                0
+            ]
+        ]
+    ],
+    "color_dict": {
+        "0": [
+            170,
+            117,
+            63
+        ]
+    },
+    "current_math_ent_index": 0,
+    "integ_start_index": null,
+    "integ_end_index": null,
+    "in_integ_steps": false
+}
