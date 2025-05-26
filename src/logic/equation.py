@@ -27,18 +27,18 @@ class Equation(MathEnt):
             if specifier is not None:
                 if specifier == 'lhs':
                     self.eq = sympy.Eq(
-                        sympy.Add(self.eq.lhs, math_ent.expr, evaluate = False), 
+                        sympy.parse_expr(f'({self.eq.lhs}) + ({math_ent.expr})', evaluate=False),
                         self.eq.rhs
                     )
                 elif specifier == 'rhs':
                     self.eq = sympy.Eq(
                         self.eq.lhs, 
-                        sympy.Add(self.eq.rhs, math_ent.expr, evaluate = False)
+                        sympy.parse_expr(f'({self.eq.rhs}) + ({math_ent.expr})', evaluate=False),
                     )
             else:
                 self.eq = sympy.Eq(
-                    sympy.Add(self.eq.lhs, math_ent.expr, evaluate = False), 
-                    sympy.Add(self.eq.rhs, math_ent.expr, evaluate = False)
+                    sympy.parse_expr(f'({self.eq.lhs}) + ({math_ent.expr})', evaluate=False),
+                    sympy.parse_expr(f'({self.eq.rhs}) + ({math_ent.expr})', evaluate=False),
                 )
             self._history.append(str(self))
     
@@ -47,18 +47,18 @@ class Equation(MathEnt):
             if specifier is not None:
                 if specifier == 'lhs':
                     self.eq = sympy.Eq(
-                        sympy.Add(self.eq.lhs, -math_ent.expr, evaluate = False), 
+                        sympy.parse_expr(f'({self.eq.lhs}) - ({math_ent.expr})', evaluate=False),
                         self.eq.rhs
                     )
                 elif specifier == 'rhs':
                     self.eq = sympy.Eq(
                         self.eq.lhs, 
-                        sympy.Add(self.eq.rhs, -math_ent.expr, evaluate = False)
+                        sympy.parse_expr(f'({self.eq.rhs}) - ({math_ent.expr})', evaluate=False),
                     )
             else:
                 self.eq = sympy.Eq(
-                    sympy.Add(self.eq.lhs, -math_ent.expr, evaluate = False), 
-                    sympy.Add(self.eq.rhs, -math_ent.expr, evaluate = False)
+                    sympy.parse_expr(f'({self.eq.lhs}) - ({math_ent.expr})', evaluate=False),
+                    sympy.parse_expr(f'({self.eq.rhs}) - ({math_ent.expr})', evaluate=False),
                 )
             self._history.append(str(self))
             
@@ -67,18 +67,18 @@ class Equation(MathEnt):
             if specifier is not None:
                 if specifier == 'lhs':
                     self.eq = sympy.Eq(
-                        sympy.Mul(self.eq.lhs, math_ent.expr, evaluate = False), 
+                        sympy.parse_expr(f'({math_ent.expr}) * ({self.eq.lhs})', evaluate=False),
                         self.eq.rhs
                     )
                 elif specifier == 'rhs':
                     self.eq = sympy.Eq(
                         self.eq.lhs, 
-                        sympy.Mul(self.eq.rhs, math_ent.expr, evaluate = False)
+                        sympy.parse_expr(f'({math_ent.expr}) * ({self.eq.rhs})', evaluate=False),
                     )
             else:
                 self.eq = sympy.Eq(
-                    sympy.Mul(self.eq.lhs, math_ent.expr, evaluate = False), 
-                    sympy.Mul(self.eq.rhs, math_ent.expr, evaluate = False)
+                    sympy.parse_expr(f'({math_ent.expr}) * ({self.eq.lhs})', evaluate=False),
+                    sympy.parse_expr(f'({math_ent.expr}) * ({self.eq.rhs})', evaluate=False),
                 )
             self._history.append(str(self))
     
@@ -87,18 +87,18 @@ class Equation(MathEnt):
             if specifier is not None:
                 if specifier == 'lhs':
                     self.eq = sympy.Eq(
-                        sympy.Mul(self.eq.lhs, 1 / math_ent.expr, evaluate = False), 
+                        sympy.parse_expr(f'({self.eq.lhs}) / ({math_ent.expr})', evaluate=False),
                         self.eq.rhs
                     )
                 elif specifier == 'rhs':
                     self.eq = sympy.Eq(
                         self.eq.lhs, 
-                        sympy.Mul(self.eq.rhs, 1 / math_ent.expr, evaluate = False)
+                        sympy.parse_expr(f'({self.eq.rhs}) / ({math_ent.expr})', evaluate=False),
                     )
             else:
                 self.eq = sympy.Eq(
-                    sympy.Mul(self.eq.lhs, 1 / math_ent.expr, evaluate = False), 
-                    sympy.Mul(self.eq.rhs, 1 / math_ent.expr, evaluate = False)
+                    sympy.parse_expr(f'({self.eq.lhs}) / ({math_ent.expr})', evaluate=False),
+                    sympy.parse_expr(f'({self.eq.rhs}) / ({math_ent.expr})', evaluate=False),
                 )
             self._history.append(str(self))
     
@@ -315,6 +315,10 @@ class Equation(MathEnt):
     
     def factor_out_all(self):
         self.eq = sympy.Eq(sympy.factor(self.eq.lhs), sympy.factor(self.eq.rhs))
+        self._history.append(str(self))
+    
+    def distribute(self):
+        self.eq = sympy.Eq(sympy.expand(self.eq.lhs), sympy.expand(self.eq.rhs))
         self._history.append(str(self))
     
     def latexify(self, index : int = -1) -> str:

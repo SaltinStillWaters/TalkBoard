@@ -43,8 +43,9 @@ _raw_patterns = {
     'all_integration_steps': r'\b(display all|skip)\b',
     'undo': r'undo',
     'redo': r'redo',
-    'confirm': r'confirm',
-    'cancel': r'cancel',
+    'confirm': r'confirm|yes',
+    'cancel': r'cancel|\bno\b',
+    'distribute': r'distribute',
 }
 
 # Compiles the regexes in _raw_patterns
@@ -105,14 +106,17 @@ def get_command(doc, doc_ents: tuple, text: str):
             result['text'] = 'cancel'
             result['ent'] = get_span(doc, 'cancel')
 
-            
+        
+        elif _cmd2op['simplify_no_method'].search(text):
+            result['text'] = 'simplify'
+            result['ent'] = get_span(doc, 'simplify_no_method')
         elif _cmd2op['differentiate_no_method'].search(text):
             result['text'] = 'setup_differentiate'
             result['ent'] = get_span(doc, 'differentiate_no_method')
         elif _cmd2op['integrate_no_method'].search(text):
             result['text'] = 'setup_integrate'
             result['ent'] = get_span(doc, 'integrate_no_method')
-            
+        
         elif _cmd2op['cuberoot'].search(text):
             result['text'] = 'cuberoot'
             result['ent'] = get_span(doc, 'cuberoot')
@@ -122,12 +126,15 @@ def get_command(doc, doc_ents: tuple, text: str):
         elif _cmd2op['raise_to'].search(text):
             result['text'] = 'raise_to'
             result['ent'] = get_span(doc, 'raise_to')
+        elif _cmd2op['distribute'].search(text):
+            result['text'] = 'distribute'
+            result['ent'] = get_span(doc, 'distribute')
             
         elif _cmd2op['transpose'].search(text):
             if _all_qualifiers.search(text):
-                result['text'] += 'transpose_all'
+                result['text'] = 'transpose_all'
             else:
-                result['text'] += 'transpose_term'
+                result['text'] = 'transpose_term'
             result['ent'] = get_span(doc, 'transpose')
         
         elif _cmd2op['all_integration_steps'].search(text):
@@ -152,9 +159,9 @@ def get_command(doc, doc_ents: tuple, text: str):
             
         elif result['text'] == 'transpose':
             if _all_qualifiers.search(text):
-                result['text'] += '_all'
+                result['text'] = 'transpose_all'
             else:
-                result['text'] += '_term'
+                result['text'] = 'transpose_term'
                 
         elif result['text'] == 'square':
             if _cmd2op['squareroot'].search(text):
@@ -162,6 +169,9 @@ def get_command(doc, doc_ents: tuple, text: str):
         elif result['text'] == 'cube':
             if _cmd2op['cuberoot'].search(text):
                 result['text'] += 'root'
+        elif result['text'] == 'distribute':
+            if _cmd2op['distribute'].search(text):
+                result['text'] = 'distribute'
 
         elif _cmd2op['confirm'].search(text):
             result['text'] = 'confirm'

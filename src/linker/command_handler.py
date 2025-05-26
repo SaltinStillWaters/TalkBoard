@@ -62,18 +62,17 @@ def handle_0_ctx(ctx: CommandContext):
     ctx.board.modify_math_ent([ctx.command['text']])
 
 def handle_switch(ctx: CommandContext):
-    math_expr = next((x['text'] for x in ctx.exp_eq_list if x['type'] == 'expression'), None)
-    
     try:
+        math_expr = next((x['text'] for x in ctx.exp_eq_list if x['type'] == 'expression'), None)
         new_track = int(math_expr) - 1
         ctx.board.redisplay(new_track)
     except Exception as ex:
-        print(ex)
+        # print(ex)
         if not math_expr:
             msg = 'No index given'
         else:
             msg = f'Invalid index: {math_expr}'
-        Toast(msg, 2000, ctx.board)
+        Toast(msg, 2000, ctx.board.parent)
                 
 def handle_1_expr(ctx: CommandContext):
     try:
@@ -85,8 +84,7 @@ def handle_1_expr(ctx: CommandContext):
         else:
             direction = None
     except Exception as e:
-        print('got exception', e)
-        traceback.print_exc()
+        print('No direction', e)
         direction = None
         
     if ctx.targets:  # check that there's at least 1 target 
@@ -96,6 +94,7 @@ def handle_1_expr(ctx: CommandContext):
             ctx.board.modify_math_ent([ctx.command['text'], ctx.targets[0]])
     else:
         print(f'[{ctx.command["text"]} failed. Missing 1 target expression]')
+        Toast('Missing an equation or expression', 2000, ctx.board.parent)
 
 def handle_confirm_cancel(ctx: CommandContext):
     ctx.board.receive_response(ctx.command['text'])
@@ -110,7 +109,7 @@ def handle_none(ctx: CommandContext):
         elif expr:
             ctx.board.maybe_add_ent(expr)
         else:
-            print('FREEZE RAPAHEL')            
+            print('No Command')                        
             
 def handle_setup(ctx: CommandContext):
     targets, target_types = get_args_setup(ctx.targets, ctx.target_types, ctx.exp_eq_list)
@@ -154,7 +153,7 @@ def handle_differentiate(ctx: CommandContext):
         math_ent = ctx.board.board_data.math_ent_list[ctx.board.board_data.current_math_ent_index].math_ent
     except TypeError:
         print('Define an equation/expression first')
-        Toast('Define an equation/expression first', 2000, ctx.board)
+        Toast('Define an equation/expression first', 2000, ctx.board.parent)
     
     ## MESSAGE TO RAIU... COMMENT THIS IF YOU WANT TO REQUIRE 'EXECUTE'
     # if 'execute' in ctx.audio_text:
@@ -184,7 +183,7 @@ def handle_integrate(ctx: CommandContext):
         print('math ent:', math_ent, 'is in integrate:', math_ent.in_integration)
     except TypeError:
         print('Define an equation/expression first')
-        Toast('Define an equation/expression first', 2000, ctx.board)
+        Toast('Define an equation/expression first', 2000, ctx.board.parent)
         return
     
     ## MESSAGE TO RAIU... COMMENT THIS IF YOU WANT TO REQUIRE 'EXECUTE'
@@ -225,7 +224,7 @@ def handle_transpose(ctx: CommandContext):
             ctx.board.modify_math_ent([ctx.command['text'], expr])
         else:
             print('Missing expression to transpose')
-            Toast('No Expression to transpose', 2000, ctx.board)
+            Toast('No Expression to transpose', 2000, ctx.board.parent)
     elif ctx.command['text'] == 'transpose_all':
         ctx.board.modify_math_ent([ctx.command['text'], ctx.direction])
 
@@ -268,6 +267,7 @@ COMMAND_HANDLERS = {
     'power_rule': handle_0_ctx,
     'chain_rule': handle_0_ctx,
     'simplify': handle_0_ctx,
+    'distribute': handle_0_ctx,
     
     'execute_differentiation': handle_0_ctx,
     'execute_integration': handle_0_ctx,

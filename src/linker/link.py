@@ -1,4 +1,6 @@
 # NOTE: SHOULD HAVE ITS OWN INITIALIZER
+import traceback
+from logic.toast_widget import Toast
 from .command_handler import COMMAND_HANDLERS, CommandContext
 from initializer import NLP_PIPELINE
 from .get_command import get_command
@@ -37,9 +39,14 @@ def linker(board, audio_text: str, exp_eq_list: list[dict]):
         direction = direction
     )
     
-    print(command, direction, targets, packed_ents, exp_eq_list)
-    handler_fn = COMMAND_HANDLERS.get(command.get('text'))
-    if handler_fn:
-        handler_fn(ctx)
-    else:
-        print(f'No handlers for command: {command.get('text')}')
+    try:
+        print(command, direction, targets, packed_ents, exp_eq_list)
+        handler_fn = COMMAND_HANDLERS.get(command.get('text'))
+        if handler_fn:
+            handler_fn(ctx)
+        else:
+            print(f'No handlers for command: {command.get('text')}')
+    except Exception as e:
+        print(e)
+        traceback.print_exc()
+        Toast('Please try again.', 2000, ctx.board.parent)

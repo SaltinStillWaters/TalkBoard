@@ -141,7 +141,8 @@ def result_catcher(raw_input):
     Catch the result of the caller to convert keywords to their respective math vals and tag equations and expressions.
     """
     text = raw_input.strip().lower()
-
+    print(text)
+    
     for phrase, func in function_phrases.items():
         text = re.sub(r'(^|\s+)' + re.escape(phrase) + r'($|\s+)', ' ' + func + ' ', text)
 
@@ -186,6 +187,9 @@ def result_catcher(raw_input):
     result = re.sub(r'\s*\.\s*', '.', result.strip())
 
     tagged_sentence, entities = tag_math_entities(result)
+    print('TAGGED', tagged_sentence)
+    tagged_sentence = re.sub(r'/', ' divide it ', tagged_sentence)
+    print('POST', tagged_sentence)
 
     return {
         'sentence': tagged_sentence,

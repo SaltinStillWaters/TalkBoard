@@ -19,22 +19,22 @@ class Expression(MathEnt):
     
     def add(self, math_ent):
         if isinstance(math_ent, Expression):
-            self.expr = sympy.Add(self.expr, math_ent.expr, evaluate = False)
+            self.expr = sympy.parse_expr(f'({self.expr}) + ({math_ent.expr})', evaluate=False)
             self._history.append(str(self))
     
     def sub(self, math_ent):
         if isinstance(math_ent, Expression):
-            self.expr = sympy.Add(self.expr, -math_ent.expr, evaluate = False)
+            self.expr = sympy.parse_expr(f'({self.expr}) - ({math_ent.expr})', evaluate=False)
             self._history.append(str(self))
             
     def mult(self, math_ent):
         if isinstance(math_ent, Expression):
-            self.expr = sympy.Mul(self.expr, math_ent.expr, evaluate = False)
+            self.expr = sympy.parse_expr(f'({math_ent.expr}) * ({self.expr})', evaluate=False)
             self._history.append(str(self))
     
     def div(self, math_ent):
         if isinstance(math_ent, Expression):
-            self.expr = sympy.Mul(self.expr, 1 / math_ent.expr, evaluate = False)
+            self.expr = sympy.parse_expr(f'({self.expr}) / ({math_ent.expr})', evaluate=False)
             self._history.append(str(self))
     
     def raise_to(self, math_ent):
@@ -159,6 +159,20 @@ class Expression(MathEnt):
     def simplify(self):
         self.expr = sympy.simplify(self.expr)
         self._history.append(str(self))
+        
+    def factor_out(self, math_ent):
+        if isinstance(math_ent, Expression):
+            self.expr = sympy.collect(self.expr, math_ent.expr)
+            self._history.append(str(self))
+    
+    def factor_out_all(self):
+        self.expr = sympy.factor(self.expr)
+        self._history.append(str(self))
+    
+    def distribute(self):
+        self.expr = sympy.expand(self.expr)
+        self._history.append(str(self))
+        
     
     def latexify(self, index : int = -1) -> str:
         if index < 0:

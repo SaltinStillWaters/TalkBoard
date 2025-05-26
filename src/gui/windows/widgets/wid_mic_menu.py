@@ -175,7 +175,12 @@ class MicOptionsButton(HoverButton):
     
     def set_default_mic(self, index):
         current_output = sd.default.device[1] if sd.default.device else None
+        print(index, current_output)
+        self.asr_instance.stop_mic()
+        
         sd.default.device = (index, current_output)
+        if self.asr_instance.get_mode() == Voice_Mode.ALWAYS_ON:
+            self.asr_instance.asr_caller()
         
     def set_mic_mode(self, mode):
         self.asr_instance.switch_mode(mode)

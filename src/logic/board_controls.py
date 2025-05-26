@@ -54,6 +54,7 @@ class BoardFile(QWidget):
         
         self.undo_stack = [copy.deepcopy(self.board_data)]
         self.redo_stack = []  
+        self.confirm_dialog = None
 
         
                 
@@ -390,6 +391,8 @@ class BoardFile(QWidget):
                 math_ent.transpose_term(Expression(command[1]))
                 self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, math_ent.get_history_len()-1))
             elif command[0] == 'transpose_all':
+                if isinstance(math_ent, Expression):
+                    raise Exception('Statement not an equation.')
                 if len(command) > 1:
                     if command[1] == 'to_left':
                         math_ent.transpose_all()
@@ -397,6 +400,9 @@ class BoardFile(QWidget):
                         math_ent.transpose_all(False)
                 else:
                     math_ent.transpose_all()
+                self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, math_ent.get_history_len()-1))
+            elif command[0] ==  'distribute':
+                math_ent.distribute()
                 self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, math_ent.get_history_len()-1))
             else:
                 print('Unrecognized command:', command[0])
