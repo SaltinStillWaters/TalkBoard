@@ -35,5 +35,6 @@
     "current_math_ent_index": 0,
     "integ_start_index": null,
     "integ_end_index": null,
-    "in_integ_steps": false
+    "in_integ_steps": false,
+    "is_changed": false
 }
