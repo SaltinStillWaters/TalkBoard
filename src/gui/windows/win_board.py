@@ -236,6 +236,7 @@ class UI_BoardWindow(QWidget):
             elif result == QMessageBox.Cancel:
                 return
         self.window_manager.close_board(self)
+        self.board_file.deleteLater()
         self.window_manager.show_dashboard()
         
     def update_lbl_title(self, new_title):

@@ -296,28 +296,28 @@ class UI_SectionWindow(QMainWindow):
     # Functions for opening the board
     def open_new_board(self):
         # Creates initial value.
-        base_name = "Untitled Board"
-        count = 1
-        file_name = f"{base_name}.json"
+        # base_name = "Untitled Board"
+        # count = 1
+        # file_name = f"{base_name}.json"
 
-        # Construct the correct path to saved_boards relative to main.py
-        base_dir = os.path.abspath(os.path.dirname(__file__))
-        save_dir = os.path.join(base_dir, "..", "..", "boards", "saved_files")
-        full_path = os.path.join(save_dir, file_name)
+        # # Construct the correct path to saved_boards relative to main.py
+        # base_dir = os.path.abspath(os.path.dirname(__file__))
+        # save_dir = os.path.join(base_dir, "..", "..", "boards", "saved_files")
+        # full_path = os.path.join(save_dir, file_name)
 
-        # Ensure uniqueness in both open_windows and the actual filesystem
-        while file_name in self.window_manager.open_windows or os.path.exists(full_path):
-            # If the file is already existing, updates the suggested filename.
-            file_name = f"{base_name} ({count})"
-            full_path = os.path.join(save_dir, file_name)
-            count += 1
+        # # Ensure uniqueness in both open_windows and the actual filesystem
+        # while file_name in self.window_manager.open_windows or os.path.exists(full_path):
+        #     # If the file is already existing, updates the suggested filename.
+        #     file_name = f"{base_name} ({count})"
+        #     full_path = os.path.join(save_dir, file_name)
+        #     count += 1
 
-        # Removes the extension name
-        file_name_only = os.path.splitext(file_name)[0]
-        print(f"\nCreating a new board...")
+        # # Removes the extension name
+        # file_name_only = os.path.splitext(file_name)[0]
+        # print(f"\nCreating a new board...")
 
         # Now open the board with a unique name
-        self.window_manager.open_board(file_name_only, False)
+        self.window_manager.open_board(None, False)
 
     def switch_window(self):
         if self.section == 'Dashboard':

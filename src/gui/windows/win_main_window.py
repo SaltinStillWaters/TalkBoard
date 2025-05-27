@@ -36,9 +36,6 @@ class UI_WindowManager(QMainWindow):
         self.stack_window_manager = QStackedWidget()
         self.setCentralWidget(self.stack_window_manager)
 
-        # Dictionary to keep track of open board windows by filename
-        self.open_windows = {}
-
         # Initialize main UI sections: Dashboard and Trashbin windows
         self.dashboard_window = UI_SectionWindow('Dashboard', self)
         self.trash_window = UI_SectionWindow('Trashbin', self)
@@ -81,42 +78,27 @@ class UI_WindowManager(QMainWindow):
             file_name (str): The filename of the board to open.
             is_existing_file (bool): True if the board file already exists.
         """
-
-        print(f'Opening {file_name} board...')
-
-        if file_name in self.open_windows:
-            # Board window is already open, just switch to it
-            board_window = self.open_windows[file_name]
-            self.stack_window_manager.setCurrentWidget(board_window)
+        if file_name == None or file_name == "":
+            print("Opening a new board")
+            print("existing file:", is_existing_file)
         else:
-            # Create a new board window and add it to the manager
-            board_window = UI_BoardWindow(self, file_name, is_existing_file)
-            self.stack_window_manager.addWidget(board_window)
-            self.open_windows[file_name] = board_window
-            self.stack_window_manager.setCurrentWidget(board_window)
+            print(f'Opening {file_name} board...')
+            print("existing file:", is_existing_file)
+
+        board_window = UI_BoardWindow(self, file_name, is_existing_file)
+        self.stack_window_manager.addWidget(board_window)
+        self.stack_window_manager.setCurrentWidget(board_window)
 
         # MUST BE CALLED WHEN OPENING BOARD
         ASR.switch_board(board_window.board_file)
         
     def close_board(self, board_window):
         """
-        Close a given board window, remove it from the stacked widget,
-        delete it, and remove its entry from the open_windows dictionary.
+        Close a given board window, remove it from the stacked widget.
 
         Args:
             board_window (UI_BoardWindow): The board window instance to close.
         """
-
-        # Iterate over all open windows to find the matching one
-        for filename, window in list(self.open_windows.items()):
-            if window == board_window:
-                # MUST BE CALLED WHEN EXITING BOARD
-                ASR.switch_board(None)
-                
-                # Remove from stacked widget and delete the widget
-                self.stack_window_manager.removeWidget(window)
-                window.deleteLater()
-                # Remove from open windows dictionary
-                del self.open_windows[filename]
-                print(f"Board \"{filename}\" has been closed.")
-                break
+        ASR.switch_board(None)
+        self.stack_window_manager.removeWidget(board_window)
+        board_window.deleteLater()

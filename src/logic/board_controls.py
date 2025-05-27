@@ -26,8 +26,9 @@ from .toast_widget import Toast
 
 
 class BoardFile(QWidget):
-    def __init__(self, scrollarea, parent=None, main_board = None, json_file = None, name=None):
+    def __init__(self, scrollarea, parent=None, main_board = None, json_file = None):
         super().__init__(parent)
+        
         self.parent = parent
         self.main_board = main_board
         self.scrollarea = scrollarea
@@ -54,6 +55,7 @@ class BoardFile(QWidget):
                 QMessageBox.critical(self, "Error", f"Failed to load board data from {json_file}.")
                 self.board_data = BoardData()
         else:
+            print("JSON FILE IS NONE")
             self.name = None
             self.board_data = BoardData()
         
