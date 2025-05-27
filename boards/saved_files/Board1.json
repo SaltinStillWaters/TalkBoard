@@ -1,0 +1,157 @@
+{
+    "date_created": "2025-05-28 00:09:34.252028",
+    "date_modified": "2025-05-28 00:19:17.401973",
+    "math_ent_list": [
+        {
+            "math_ent": {
+                "type": "Expression",
+                "current_eq": "1",
+                "history": [
+                    "x + 1",
+                    "Derivative(x + 1, x)",
+                    "1"
+                ]
+            }
+        },
+        {
+            "math_ent": {
+                "type": "Equation",
+                "current_eq": "x = y + 2",
+                "history": [
+                    "x = y + 2"
+                ]
+            }
+        },
+        {
+            "math_ent": {
+                "type": "Expression",
+                "current_eq": "54",
+                "history": [
+                    "2 + 3 + 49"
+                ]
+            }
+        },
+        {
+            "math_ent": {
+                "type": "Expression",
+                "current_eq": "40*x/9 + y + 3",
+                "history": [
+                    "40*x/9 + y + 3"
+                ]
+            }
+        },
+        {
+            "math_ent": {
+                "type": "Equation",
+                "current_eq": "y = x + 2",
+                "history": [
+                    "y = x + 2"
+                ]
+            }
+        },
+        {
+            "math_ent": {
+                "type": "Equation",
+                "current_eq": "Derivative(y, x) = 2*x",
+                "history": [
+                    "y = x**2 + 2",
+                    "Derivative(y, x) = Derivative(x**2 + 2, x)",
+                    "Derivative(y, x) = 2*x"
+                ]
+            }
+        }
+    ],
+    "math_ent_seq": [
+        [
+            0,
+            0
+        ],
+        [
+            0,
+            1
+        ],
+        [
+            0,
+            2
+        ],
+        [
+            1,
+            0
+        ],
+        [
+            2,
+            0
+        ],
+        [
+            3,
+            0
+        ],
+        [
+            4,
+            0
+        ],
+        [
+            -1,
+            [
+                4,
+                0
+            ]
+        ],
+        [
+            5,
+            0
+        ],
+        [
+            5,
+            1
+        ],
+        [
+            5,
+            2
+        ],
+        [
+            -1,
+            [
+                5,
+                2
+            ]
+        ]
+    ],
+    "color_dict": {
+        "0": [
+            164,
+            203,
+            35
+        ],
+        "1": [
+            183,
+            220,
+            43
+        ],
+        "2": [
+            57,
+            79,
+            7
+        ],
+        "3": [
+            183,
+            78,
+            175
+        ],
+        "4": [
+            2,
+            253,
+            109
+        ],
+        "5": [
+            54,
+            125,
+            7
+        ]
+    },
+    "current_math_ent_index": 5,
+    "integ_start_index": null,
+    "integ_end_index": null,
+    "in_integ_steps": false,
+    "is_changed": false
+}

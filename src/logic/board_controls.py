@@ -88,7 +88,7 @@ class BoardFile(QWidget):
         """Redisplays the latest state of an existing equation/expression."""
         if index < 0 or index >= len(self.board_data.math_ent_list):
             print('toast')
-            Toast(f"Invalid index {index}.", 2000, self.parent)
+            Toast(f"Invalid index {index}.", 2000, self.scrollarea)
             return
 
         self.board_data.current_math_ent_index = index
@@ -110,7 +110,7 @@ class BoardFile(QWidget):
             wrapper = MathEntWrapper(Expression(text))
             
         if wrapper is None:
-            Toast('Invalid equation or expression.', 2000, self.parent)
+            Toast('Invalid equation or expression.', 2000, self.scrollarea)
             return
             
         
@@ -208,7 +208,7 @@ class BoardFile(QWidget):
         self.name = file_name
         self.main_board.update_lbl_title(file_name)
         
-        Toast(f"Board saved as {file_name}.", 2000, self.parent, (58, 182, 125))
+        Toast(f"Board saved as {file_name}.", 2000, self.scrollarea, (58, 182, 125))
         
 
     def load_board(self, board_file):
@@ -295,12 +295,12 @@ class BoardFile(QWidget):
             self.board_data.current_math_ent_index = index
         # Get math_ent
         if self.board_data.current_math_ent_index is None:
-            Toast('No index provided.', 2000, self.parent)
+            Toast('No index provided.', 2000, self.scrollarea)
             return
         try:
             math_ent = self.board_data.math_ent_list[self.board_data.current_math_ent_index].math_ent
         except IndexError:
-            Toast('Index is undefined.', 2000, self.parent)
+            Toast('Index is undefined.', 2000, self.scrollarea)
             return
         
         # IF CHAIN WILL RAISE:
@@ -445,7 +445,7 @@ class BoardFile(QWidget):
             self.gen_board()
         except Exception as e:
             print(str(e))
-            Toast(str(e), 2000, self.parent)
+            Toast(str(e), 2000, self.scrollarea)
                 
     
     def add_graph(self, index = None):
@@ -453,7 +453,7 @@ class BoardFile(QWidget):
             self.board_data.current_math_ent_index = index
         
         if self.board_data.current_math_ent_index is None:
-            Toast('No index provided.', 2000, self.parent)
+            Toast('No index provided.', 2000, self.scrollarea)
             return
         
         math_ent = self.board_data.math_ent_list[self.board_data.current_math_ent_index].math_ent
@@ -501,7 +501,7 @@ class BoardFile(QWidget):
         
     def maybe_add_ent(self, math_ent: str | None):
         if not MathEnt.is_eq(math_ent) and not MathEnt.is_expr(math_ent):
-            Toast('Please enter a valid equation or expression.', 2000, self.parent)
+            Toast('Please enter a valid equation or expression.', 2000, self.scrollarea)
             return
         
         if MathEnt.is_eq(math_ent):
@@ -510,7 +510,7 @@ class BoardFile(QWidget):
             math_ent = str(Expression(math_ent))
         
         self.confirm_dialog = ConfirmDialog(
-            math_ent, board=self, timeout=8000, parent=self.parent
+            math_ent, board=self, timeout=8000, parent=self.scrollarea
         )
         self.confirm_dialog.show()
         

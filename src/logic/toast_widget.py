@@ -50,9 +50,12 @@ class Toast(QWidget):
         QTimer.singleShot(duration, lambda: self.fade_out(1000))
         
     def fade_out(self, duration):
-        self.anim = QPropertyAnimation(self.opacity_effect, b"opacity")
-        self.anim.setDuration(duration)
-        self.anim.setStartValue(1)
-        self.anim.setEndValue(0)
-        self.anim.finished.connect(self.close)
-        self.anim.start()
+        try:
+            self.anim = QPropertyAnimation(self.opacity_effect, b"opacity", self)
+            self.anim.setDuration(duration)
+            self.anim.setStartValue(1)
+            self.anim.setEndValue(0)
+            self.anim.finished.connect(self.close)
+            self.anim.start()
+        except:
+            print("Error in fade_out animation")

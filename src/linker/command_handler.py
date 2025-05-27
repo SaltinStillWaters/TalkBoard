@@ -72,7 +72,7 @@ def handle_switch(ctx: CommandContext):
             msg = 'No index given'
         else:
             msg = f'Invalid index: {math_expr}'
-        Toast(msg, 2000, ctx.board.parent)
+        Toast(msg, 2000, ctx.board.scrollarea)
                 
 def handle_1_expr(ctx: CommandContext):
     try:
@@ -94,7 +94,7 @@ def handle_1_expr(ctx: CommandContext):
             ctx.board.modify_math_ent([ctx.command['text'], ctx.targets[0]])
     else:
         print(f'[{ctx.command["text"]} failed. Missing 1 target expression]')
-        Toast('Missing an equation or expression', 2000, ctx.board.parent)
+        Toast('Missing an equation or expression', 2000, ctx.board.scrollarea)
 
 def handle_confirm_cancel(ctx: CommandContext):
     ctx.board.receive_response(ctx.command['text'])
@@ -153,7 +153,7 @@ def handle_differentiate(ctx: CommandContext):
         math_ent = ctx.board.board_data.math_ent_list[ctx.board.board_data.current_math_ent_index].math_ent
     except TypeError:
         print('Define an equation/expression first')
-        Toast('Define an equation/expression first', 2000, ctx.board.parent)
+        Toast('Define an equation/expression first', 2000, ctx.board.scrollarea)
     
     ## MESSAGE TO RAIU... COMMENT THIS IF YOU WANT TO REQUIRE 'EXECUTE'
     # if 'execute' in ctx.audio_text:
@@ -183,7 +183,7 @@ def handle_integrate(ctx: CommandContext):
         print('math ent:', math_ent, 'is in integrate:', math_ent.in_integration)
     except TypeError:
         print('Define an equation/expression first')
-        Toast('Define an equation/expression first', 2000, ctx.board.parent)
+        Toast('Define an equation/expression first', 2000, ctx.board.scrollarea)
         return
     
     ## MESSAGE TO RAIU... COMMENT THIS IF YOU WANT TO REQUIRE 'EXECUTE'
@@ -224,7 +224,7 @@ def handle_transpose(ctx: CommandContext):
             ctx.board.modify_math_ent([ctx.command['text'], expr])
         else:
             print('Missing expression to transpose')
-            Toast('No Expression to transpose', 2000, ctx.board.parent)
+            Toast('No Expression to transpose', 2000, ctx.board.scrollarea)
     elif ctx.command['text'] == 'transpose_all':
         ctx.board.modify_math_ent([ctx.command['text'], ctx.direction])
 
