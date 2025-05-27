@@ -4,15 +4,12 @@ import os
 import random
 import math
 
-import linker.link as link
-
 from pathlib import Path
 
-from PyQt5.QtWidgets import QWidget, QSizePolicy, QVBoxLayout, QFileDialog, QApplication, QMessageBox
+from PyQt5.QtWidgets import QWidget, QSizePolicy, QVBoxLayout, QFileDialog, QApplication, QMessageBox, QLabel
 from PyQt5.QtCore import Qt, QTimer, QSizeF, QMarginsF, QStandardPaths
-from PyQt5.QtGui import QPainter, QColor, QFont, QImage, QPdfWriter, QFontDatabase
+from PyQt5.QtGui import QPainter, QColor, QFont, QImage, QPdfWriter
 
-from res import load_fonts
 from gui.windows.widgets.wid_confirm_ent import ConfirmDialog
 
 from .equation_snapshot import EquationSnapshot
@@ -62,6 +59,9 @@ class BoardFile(QWidget):
         self.undo_stack = [copy.deepcopy(self.board_data)]
         self.redo_stack = []  
         self.confirm_dialog = None     
+        
+        self.clear_board()
+        self.gen_board()
                 
 
     def paintEvent(self, event):
@@ -239,6 +239,12 @@ class BoardFile(QWidget):
                 
     def gen_board(self):
         last_i = -1
+        if len(self.board_data.math_ent_seq) == 0:
+            print('Initial board gen')
+            initial_label = QLabel("No equations or expressions added yet.", self)
+            initial_label.setObjectName('initial_label')
+            self.layout.addWidget(initial_label, stretch=0, alignment=Qt.AlignmentFlag.AlignTop)
+            return
         for i, j in self.board_data.math_ent_seq:
             if i == -1:
                 math_ent = self.board_data.math_ent_list[j[0]].math_ent
