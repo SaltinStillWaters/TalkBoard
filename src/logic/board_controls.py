@@ -61,12 +61,7 @@ class BoardFile(QWidget):
         
         self.undo_stack = [copy.deepcopy(self.board_data)]
         self.redo_stack = []  
-        self.confirm_dialog = None
-        
-        self.add_math_ent('x + 1')
-        self.add_graph()
-
-        
+        self.confirm_dialog = None     
                 
 
     def paintEvent(self, event):
@@ -212,6 +207,8 @@ class BoardFile(QWidget):
         
         self.name = file_name
         self.main_board.update_lbl_title(file_name)
+        
+        Toast(f"Board saved as {file_name}.", 2000, self.parent, (58, 182, 125))
         
 
     def load_board(self, board_file):

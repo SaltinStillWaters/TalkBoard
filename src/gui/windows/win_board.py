@@ -91,23 +91,23 @@ class UI_BoardWindow(QWidget):
         self.lyt_header.setSpacing(10) # Space between widgets
 
         # Back button - To Dashboard
-        self.btn_home = HoverButton("btn_home", "back.png", 35)
+        self.btn_home = HoverButton("btn_home", "back2.png", 35)
+        self.btn_home.setObjectName('btn_home')
             # Allow to switch back and display the dashboard.
         self.btn_home.clicked.connect(self.close_board_and_go_home)
 
         # Board Title
         self.lbl_board_title = QLabel(self.frm_header)
         self.lbl_board_title.setObjectName("lbl_board_title")
-        self.lbl_board_title.setText(self.json_file)
+        if self.json_file == "" or self.json_file is None:
+            self.lbl_board_title.setText("New Board")
+        else:
+            self.lbl_board_title.setText(self.json_file)
         self.lbl_board_title.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred) # Expands dynamically 
-        
-        # Board Settings Button
-        self.btn_board_settings = HoverButton("btn_board_settings", "more.png", 25)
         
         # Add each element into the lyt_hdr_content
         self.lyt_header.addWidget(self.btn_home)
         self.lyt_header.addWidget(self.lbl_board_title)
-        self.lyt_header.addWidget(self.btn_board_settings)
 
         self.frm_header.setLayout(self.lyt_header)
 

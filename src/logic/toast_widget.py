@@ -2,19 +2,30 @@ from PyQt5.QtWidgets import QWidget, QLabel, QGraphicsOpacityEffect
 from PyQt5.QtCore import Qt, QTimer, QPropertyAnimation
 
 class Toast(QWidget):
-    def __init__(self, message, duration=2000, parent : QWidget =None):
+    def __init__(self, message, duration=2000, parent : QWidget =None, color=None):
         super().__init__(parent)
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.ToolTip)
         self.setAttribute(Qt.WA_TranslucentBackground)
-        self.setStyleSheet("""
-            QLabel {
-                background-color: rgba(150, 5, 5, 255);
-                color: white;
-                padding: 10px;
-                border-radius: 36px;
-                font-size: 20px;
-            }
-        """)
+        if color is not None:
+            self.setStyleSheet(f"""
+                QLabel {{
+                    background-color: rgba({color[0]}, {color[1]}, {color[2]}, 255);
+                    color: white;
+                    padding: 10px;
+                    border-radius: 36px;
+                    font-size: 20px;
+                }}
+            """)
+        else:
+            self.setStyleSheet("""
+                QLabel {
+                    background-color: rgba(150, 5, 5, 255);
+                    color: white;
+                    padding: 10px;
+                    border-radius: 36px;
+                    font-size: 20px;
+                }
+            """)
         
         label = QLabel(message, self)
         label.adjustSize()

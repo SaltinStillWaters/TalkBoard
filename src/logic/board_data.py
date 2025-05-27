@@ -49,7 +49,7 @@ class BoardData:
         color_dict = {int(k): tuple(v) for k, v in data["color_dict"].items()}
         math_ent_list = [MathEntWrapper.from_dict(math_ent) for math_ent in data["math_ent_list"]]
         math_ent_seq = [(i, j) for i, j in data["math_ent_seq"]]
-        current_math_ent_index = int(data["current_math_ent_index"])
+        current_math_ent_index = int(data["current_math_ent_index"]) if data["current_math_ent_index"] is not None else None
         
         integ_start_index = int(data["integ_start_index"]) if data["integ_start_index"] is not None else None
         integ_end_index = int(data["integ_end_index"]) if data["integ_end_index"] is not None else None

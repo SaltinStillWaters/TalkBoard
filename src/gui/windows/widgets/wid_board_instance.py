@@ -10,6 +10,8 @@ from .wid_hover_button import HoverButton
 from .wid_dialog_input import CustomInputDialog
 from .wid_dialog_message import CustomMessageDialog
 
+from datetime import datetime
+
 class BoardInstance(ClickableWidget):
     """
     Represents a single board instance UI component showing board details,
@@ -168,8 +170,14 @@ class BoardInstance(ClickableWidget):
         lbl_date_modified.setObjectName("lbl_date_modified")
 
         # Show date created and last modified info
-        lbl_date_created.setText(f"<b>DATE CREATED\t:\t</b> {self.json_file['date_created']}")
-        lbl_date_modified.setText(f"<b>LAST MODIFIED\t:\t</b> {self.json_file['date_modified']}")
+        date_created = datetime.strptime(self.json_file['date_created'], "%Y-%m-%d %H:%M:%S.%f")
+        date_modified = datetime.strptime(self.json_file['date_modified'], "%Y-%m-%d %H:%M:%S.%f")
+
+        str_date_created = date_created.strftime("%Y-%m-%d %I:%M %p")
+        str_date_modified = date_modified.strftime("%Y-%m-%d %I:%M %p")
+        
+        lbl_date_created.setText(f"<b>DATE CREATED\t:\t</b> {str_date_created}")
+        lbl_date_modified.setText(f"<b>LAST MODIFIED\t:\t</b> {str_date_modified}")
 
         lyt_board_dates.addWidget(lbl_date_created)
         lyt_board_dates.addWidget(lbl_date_modified)
@@ -199,11 +207,7 @@ class BoardInstance(ClickableWidget):
         Open the board via the window manager.
         Called on double-click or menu action.
         """
-
-        try:
-            self.window_manager.open_board(self.json_file['filename'], True)
-        except Exception as e:
-            print(f"Error opening \"{self.json_file['filename']}\" board: {e}")
+        self.window_manager.open_board(self.json_file['filename'], True)
 
 
     # --------------------------------------------------------------------------------------
