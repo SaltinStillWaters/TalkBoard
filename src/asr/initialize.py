@@ -10,6 +10,7 @@ import os
 import zipfile
 import gdown
 import sys
+import traceback
 
 from config import HIDE_VOSK_LOGS
 if HIDE_VOSK_LOGS:
@@ -62,6 +63,7 @@ def init_VOSK(progress_manager, model_name='en-us-0.22-lgraph', samplerate=16000
         return _load_model(progress_manager, model, samplerate, is_verbose, grammar)
 
     except Exception as e:
+        traceback.print_exc()
         print(e, '\nTerminating program...')
         sys.exit(1)
 
