@@ -24,7 +24,7 @@ class Expression(MathEnt):
     
     def sub(self, math_ent):
         if isinstance(math_ent, Expression):
-            self.expr = sympy.parse_expr(f'({self.expr}) - ({math_ent.expr})', evaluate=False)
+            self.expr = sympy.Add(self.expr, -math_ent.expr, evaluate=False)
             self._history.append(str(self))
             
     def mult(self, math_ent):

@@ -241,7 +241,7 @@ class BoardFile(QWidget):
         last_i = -1
         if len(self.board_data.math_ent_seq) == 0:
             print('Initial board gen')
-            initial_label = QLabel("No equations or expressions added yet.", self)
+            initial_label = QLabel("Board empty. Use your mic to input expressions or equations.", self)
             initial_label.setObjectName('initial_label')
             self.layout.addWidget(initial_label, stretch=0, alignment=Qt.AlignmentFlag.AlignTop)
             return
