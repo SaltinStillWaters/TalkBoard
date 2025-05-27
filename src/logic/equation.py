@@ -47,18 +47,18 @@ class Equation(MathEnt):
             if specifier is not None:
                 if specifier == 'lhs':
                     self.eq = sympy.Eq(
-                        sympy.parse_expr(f'({self.eq.lhs}) - ({math_ent.expr})', evaluate=False),
+                        sympy.Add(self.eq.lhs, -math_ent.expr, evaluate=False),
                         self.eq.rhs
                     )
                 elif specifier == 'rhs':
                     self.eq = sympy.Eq(
                         self.eq.lhs, 
-                        sympy.parse_expr(f'({self.eq.rhs}) - ({math_ent.expr})', evaluate=False),
+                        sympy.Add(self.eq.rhs, -math_ent.expr, evaluate=False)
                     )
             else:
                 self.eq = sympy.Eq(
-                    sympy.parse_expr(f'({self.eq.lhs}) - ({math_ent.expr})', evaluate=False),
-                    sympy.parse_expr(f'({self.eq.rhs}) - ({math_ent.expr})', evaluate=False),
+                    sympy.Add(self.eq.lhs, -math_ent.expr, evaluate=False),
+                    sympy.Add(self.eq.rhs, -math_ent.expr, evaluate=False)
                 )
             self._history.append(str(self))
             
