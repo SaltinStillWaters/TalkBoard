@@ -24,11 +24,7 @@ class CreateButton(QWidget):
         self.setObjectName("create_board_button")
         self.setStyleSheet("""
             QWidget#create_board_button {
-                border: 1px solid #00712d;
                 border-radius: 10px;
-                background-color: #13714c;
-            }
-            QWidget#create_board_button:hover {
                 background-color: #3ab67d;
             }
         """)
@@ -55,41 +51,28 @@ class CreateButton(QWidget):
         self.label.setStyleSheet("""
             QLabel {
                 background-color: transparent;
-                color: #3ab67d;
+                color: #13714c;
                 font-size: 24px;
                 font-weight: bold;
             }
         """)
         
         # Inner container to group button and label closely
-        content_widget = QWidget()
-        content_widget.setStyleSheet("""
-            QWidget {
-                background-color: #f5f5f5;
-                padding: 50px;
-                border-radius: 10px;
-            }
-            QLabel {
-                padding: 0px;
-                background-color: transparent;
-            }
-            QPushButton{
-                padding: 0px;
-                background-color: transparent;
-            }
-        """)
+        self.content_widget = QWidget()
+        self.content_widget.setStyleSheet("border-radius: 10px; background-color: #f5f5f5;")
         content_layout = QVBoxLayout()
         content_layout.setSpacing(2)  # small spacing between button and label
-        content_layout.setContentsMargins(0, 0, 0, 0)
+        
+        content_layout.setContentsMargins(75, 80, 75, 80)
         content_layout.addWidget(self.button, alignment=Qt.AlignCenter)
         content_layout.addWidget(self.label, alignment=Qt.AlignCenter)
-        content_widget.setLayout(content_layout)
+        self.content_widget.setLayout(content_layout)
 
         # Outer layout to center the group vertically
         layout = QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addStretch()
-        layout.addWidget(content_widget, alignment=Qt.AlignCenter)
+        layout.addWidget(self.content_widget, alignment=Qt.AlignCenter)
         layout.addStretch()
         
         self.setLayout(layout)
@@ -118,28 +101,32 @@ class CreateButton(QWidget):
         return super().eventFilter(source, event)
     
     def set_all_hover(self, hovered):
-        # if hovered:
-        #     self.button.setIcon(get_icon("highlighted_create2.png"))
-        #     self.label.setStyleSheet("""
-        #         QLabel {
-        #             color: #00712d;
-        #             background-color: transparent;
-        #             font-size: 24px;
-        #             font-weight: bold;
-        #         }
-        #     """)
-        # else:
-        #     self.button.setIcon(get_icon("reg_create2.png"))
-        #     self.label.setStyleSheet("""
-        #         QLabel {
-        #             color: white;
-        #             background-color: transparent;
-        #             font-size: 24px;
-        #             font-weight: bold;
-        #         }
-        #     """)
-        # self.button.style().unpolish(self.button)
-        # self.button.style().polish(self.button)
-        # self.label.style().unpolish(self.label)
-        # self.label.style().polish(self.label)
+        if hovered:
+            # self.button.setIcon(get_icon("highlighted_create.png"))
+            # self.label.setStyleSheet("""
+            #     QLabel {
+            #         color: #f5f5f5;
+            #         background-color: transparent;
+            #         font-size: 24px;
+            #         font-weight: bold;
+            #     }
+            # """)
+            self.content_widget.setStyleSheet("border-radius: 10px; background-color: #9BC7AD;")
+        else:
+            # self.button.setIcon(get_icon("reg_create.png"))
+            # self.label.setStyleSheet("""
+            #     QLabel {
+            #         color: #13714c;
+            #         background-color: transparent;
+            #         font-size: 24px;
+            #         font-weight: bold;
+            #     }
+            # """)
+            self.content_widget.setStyleSheet("border-radius: 10px; background-color: #f5f5f5;")
+        self.button.style().unpolish(self.button)
+        self.button.style().polish(self.button)
+        self.label.style().unpolish(self.label)
+        self.label.style().polish(self.label)
+        self.content_widget.style().unpolish(self.content_widget)
+        self.content_widget.style().polish(self.content_widget)
         pass

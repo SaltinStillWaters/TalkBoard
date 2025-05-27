@@ -84,7 +84,7 @@ class BoardInstance(ClickableWidget):
         img_board.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         img_board.setFixedHeight(155)
             # Set board icon image scaled properly
-        img_board.setPixmap(get_pixmap("reg_board.png").scaled(50, 50, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        img_board.setPixmap(get_pixmap("reg_board2.png").scaled(50, 50, Qt.KeepAspectRatio, Qt.SmoothTransformation))
         img_board.setAlignment(Qt.AlignCenter)
 
         lyt_board_image.addWidget(img_board)

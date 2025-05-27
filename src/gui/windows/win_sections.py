@@ -210,10 +210,29 @@ class UI_SectionWindow(QMainWindow):
         else:
              # For Restoring all the boards in the Trashbin
             self.btn_restore = ExpandingButton("btn_restore", "undo.png", "Restore All", 30)
+            self.btn_restore.setStyleSheet("""
+                QPushButton {
+                    background-color: transparent;
+                }
+                QPushButton:hover {
+                    background-color: #13714c;
+                    color: white;
+                }
+            """)
             self.btn_restore.clicked.connect(self.restore_all_boards)
 
             # For Deleting all the boards in the Trashbin
             self.btn_delete = ExpandingButton("btn_delete", "trash.png", "Delete All", 30)
+            self.btn_delete.setStyleSheet("""
+                QPushButton {
+                    background-color: transparent;
+                }
+                QPushButton:hover {
+                    background-color: #13714c;
+                    color: white;
+                }
+            """)
+            self.btn_restore.setObjectName('btn_delete')
             self.btn_delete.clicked.connect(self.delete_all_boards)
 
             # Add each element into the lyt_hdr_content
@@ -327,8 +346,9 @@ class UI_SectionWindow(QMainWindow):
     def clear_board_widgets(self):
         # Reset selected board (or any other stored reference)
         self.selected_board = None
-        self.create_btn.setParent(None)
-        self.create_btn.deleteLater() 
+        if hasattr(self, 'create_btn'):
+            self.create_btn.setParent(None)
+            self.create_btn.deleteLater() 
 
         # Disconnects any signal from the board instances and removes them into the layout.
         for board in self.board_instances:
@@ -350,8 +370,9 @@ class UI_SectionWindow(QMainWindow):
         # Sort the board data
         sorted_data = self.sort_board_data(board_data)
         
-        self.create_btn = CreateButton(self.window_manager, self.section)
-        self.lyt_content.addWidget(self.create_btn)
+        if self.section == 'Dashboard':
+            self.create_btn = CreateButton(self.window_manager, self.section)
+            self.lyt_content.addWidget(self.create_btn)
 
         # Create and add board widgets
         for data in sorted_data:
@@ -392,7 +413,7 @@ class UI_SectionWindow(QMainWindow):
             "Do you want to restore all boards in the Trashbin to the Dashboard?",
         )
 
-        if reply == QMessageBox.Yes:
+        if reply:
             try:
                 # Attempt to restore all JSON files from 'deleted_files' to 'saved_files'
                 restore_all_json_files("deleted_files", "saved_files")
@@ -409,8 +430,9 @@ class UI_SectionWindow(QMainWindow):
             'Delete All Boards',
             "Are you sure you want to permanently delete all boards in the Trashbin?"
         )
+        print(reply)
 
-        if reply == QMessageBox.Yes:
+        if reply:
             try:
                 # Attempt to delete all JSON files from 'deleted_files'
                 delete_all_json_files("deleted_files")
