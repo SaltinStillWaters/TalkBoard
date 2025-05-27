@@ -129,13 +129,14 @@ def get_target(command_ent, exp_eq_ents, doc):
                 print('>>is with respect')
             
 
-        is_related = (
-            command_root in ent_type.ancestors or
-            ent_type in command_root.children or
-            ent_type.head == command_root
-        )
+        is_related = is_connected(math_ent, command_root)
+        # is_related = (
+        #     command_root in ent_type.ancestors or
+        #     ent_type in command_root.children or
+        #     ent_type.head == command_root
+        # )
 
-        if is_related and ent_type.dep_ == 'dobj':
+        if is_related and ent_type.dep_ in ['dobj', 'punc']:
             result['target_index'] = index
             result['target_type'] = ent_type
 
@@ -150,3 +151,17 @@ def get_target(command_ent, exp_eq_ents, doc):
     # for math_ent, dep in zip(target_indices, roles):
     #     print(f"  {math_ent.text} -> {dep}")
     return result
+
+def is_connected(span, command_root):
+    for token in span:
+        if (
+            command_root in token.ancestors or
+            token in command_root.ancestors or
+            command_root in token.children or
+            token in command_root.children or
+            token.head == command_root or
+            command_root.head == token or
+            command_root.dep_
+        ):
+            return True
+    return False
