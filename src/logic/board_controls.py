@@ -26,7 +26,7 @@ from .toast_widget import Toast
 
 
 class BoardFile(QWidget):
-    def __init__(self, scrollarea, parent=None, main_board = None, json_file = None):
+    def __init__(self, scrollarea, parent=None, main_board = None, json_file = None, name=None):
         super().__init__(parent)
         self.parent = parent
         self.main_board = main_board
@@ -44,17 +44,25 @@ class BoardFile(QWidget):
         self.setLayout(self.layout)
         
         if json_file is not None:
+            self.name = json_file
             board_data_dict = self.load_board(json_file)
 
             if board_data_dict is not None:
                 self.board_data = BoardData.from_dict(board_data_dict) 
                 self.gen_board()
+            else:
+                QMessageBox.critical(self, "Error", f"Failed to load board data from {json_file}.")
+                self.board_data = BoardData()
         else:
+            self.name = None
             self.board_data = BoardData()
         
         self.undo_stack = [copy.deepcopy(self.board_data)]
         self.redo_stack = []  
         self.confirm_dialog = None
+        
+        self.add_math_ent('x + 1')
+        self.add_graph()
 
         
                 
@@ -146,6 +154,7 @@ class BoardFile(QWidget):
             self.gen_board()
     
     def board_data_changed(self, modif=False, index=None):
+        self.board_data.is_changed = True
         if modif:
             for i, j in self.board_data.math_ent_seq[:]:
                 if i == index and j != 0:
@@ -153,29 +162,55 @@ class BoardFile(QWidget):
         self.undo_stack.append(copy.deepcopy(self.board_data))
         self.redo_stack = []
     
-    def save_board(self, filename="board.json"):
+    def save_board(self, save_as=False):
         """ Saves the current board content to a JSON file. """
+        
         save_folder = "boards/saved_files"
         os.makedirs(save_folder, exist_ok=True)
-
-        options = QFileDialog.Options()
-        file_path, _ = QFileDialog.getSaveFileName(
-            self, "Save Board", os.path.join(save_folder, "untitled.json"),
-            "All Files ()", options=options
-        )
         
+        file_path = ''
+        
+        if self.name is not None:
+            file_path = os.path.join(save_folder, f"{self.name}.json")
+        
+        if save_as or self.name is None:
+            
+            save_name = 'untitled'
+            
+            if self.name is not None:
+                save_name = self.name
+            
+            options = QFileDialog.Options()
+            new_file_path, _ = QFileDialog.getSaveFileName(
+                self, "Save Board", os.path.join(save_folder, f"{save_name}.json"),
+                "All Files ()", options=options
+            )
+        
+            if not new_file_path:
+                print("Save operation cancelled.")
+                return
+            
+            file_path = new_file_path
+        
+        # Should not reach this point
+        if file_path == '':
+            print("Save operation ERROR.")
+            return
+        
+        self.board_data.is_changed = False
         self.board_data.update_date_modified()
         
         if not file_path.lower().endswith('.json'):
             file_path += '.json'
 
-        if file_path:
-            with open(file_path, "w", encoding="utf-8") as file:
-                file.write(json.dumps(self.board_data.to_dict(), indent=4))
-                
+        with open(file_path, "w", encoding="utf-8") as file:
+            file.write(json.dumps(self.board_data.to_dict(), indent=4))
+            
         file_name = Path(file_path).stem
         
+        self.name = file_name
         self.main_board.update_lbl_title(file_name)
+        
 
     def load_board(self, board_file):
         """Loads board content from a JSON file directly without prompting."""
@@ -195,7 +230,7 @@ class BoardFile(QWidget):
                 print(f"An error occurred while loading the board: {e}")
         else:
             print(f"The file {file_path} does not exist.")
-            return None  # Return None if file doesn't exist
+            return None
     
     def clear_board(self):
         while self.layout.count():
@@ -483,7 +518,8 @@ class BoardFile(QWidget):
     def clear_confirm_dialog(self):
         self.confirm_dialog = None
         
-        
+    def is_changed(self):
+        return self.board_data.is_changed
     
 def mic_event(asr_instance):
     asr_instance.asr_caller(True)
@@ -494,8 +530,8 @@ def undo_event(board):
 def redo_event(board):
     board.redo()
 
-def save_event(board):
-    board.save_board()
+def save_event(board, save_as=False):
+    board.save_board(save_as)
 
 def load_event(board, json_file):
     board.load_board(json_file)

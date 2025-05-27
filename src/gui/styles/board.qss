@@ -31,7 +31,7 @@ QPushButton#opt_mic_btn {
     padding: 10px 0px 10px 0px;
 }
 
-QPushButton#opt_mic_btn {
+QPushButton#save_as_btn {
     padding: 10px 0px 10px 0px;
 }
 

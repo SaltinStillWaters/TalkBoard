@@ -1,14 +1,10 @@
-import sounddevice as sd
-import sys
-from PyQt5 import QtCore, QtGui, QtWidgets
-from PyQt5.QtWidgets import QWidget, QFrame, QLabel, QPushButton, QVBoxLayout, QHBoxLayout, QSizePolicy, QScrollArea, QMenu, QAction, QWidgetAction, QActionGroup, QRadioButton
-from res import get_icon, set_iconSize
+from PyQt5 import QtWidgets
+from PyQt5.QtWidgets import QWidget, QFrame, QLabel, QVBoxLayout, QHBoxLayout, QSizePolicy, QScrollArea, QMessageBox
 from gui.styles import load_stylesheet, add_frameShadow
 from gui.windows.widgets.wid_mic_menu import MicOptionsButton
-from logic import BoardFile, mic_event, undo_event, redo_event, save_event, export_event, zoom_in_event, zoom_out_event, load_event
+from gui.windows.widgets.wid_save_as_menu import SaveAsButton
+from logic import BoardFile, mic_event, undo_event, redo_event, save_event, export_event
 from .widgets import HoverButton
-from PyQt5.QtCore import Qt, QPoint
-from config import Voice_Mode
 from asr.caller import ASR
 class UI_BoardWindow(QWidget):
     # Accept window_manager and a parameter for window title
@@ -61,7 +57,7 @@ class UI_BoardWindow(QWidget):
     
         self.central_widget.setLayout(self.main_layout)
 
-        self.toolbar.setFixedSize(440, 100)
+        self.toolbar.setFixedSize(500, 100)
 
         self.positionToolbar()
     
@@ -153,8 +149,8 @@ class UI_BoardWindow(QWidget):
         buttons = [
             ("undo.png", undo_event),
             ("redo.png", redo_event),
-            ("save.png", save_event),
-            ("export.png", export_event),
+            # ("save.png", save_event),
+            # ("export.png", export_event),
             #("z_in.png", zoom_in_event),
             #("z_out.png", zoom_out_event)
         ]
@@ -166,6 +162,14 @@ class UI_BoardWindow(QWidget):
             btn = HoverButton(None, icon, 40)
             btn.clicked.connect(lambda _, f=function: f(self.board_file))
             self.lyt_toolbar.addWidget(btn)
+        
+        self.show_save_button()
+        self.lyt_toolbar.addWidget(self.savebtn)
+        
+        btn = HoverButton(None, "export.png", 40)
+        btn.clicked.connect(lambda _, f=export_event: f(self.board_file))
+        self.lyt_toolbar.addWidget(btn)
+        
 
         self.toolbar.setLayout(self.lyt_toolbar)
 
@@ -187,9 +191,50 @@ class UI_BoardWindow(QWidget):
         layout.setSpacing(0)
 
         self.micbtn.setLayout(layout)
+    
+    def show_save_button(self):
+        self.savebtn = QWidget(self.toolbar)
+        main_save_btn = HoverButton(None, "save.png", 40)
+        main_save_btn.clicked.connect(lambda _, f=save_event: f(self.board_file))
+
+        save_as_up = SaveAsButton(save_event, self.board_file, self.savebtn)
+        save_as_up.setObjectName('save_as_btn')
+
+        layout = QHBoxLayout()
+
+        layout.addWidget(main_save_btn)
+        layout.addWidget(save_as_up)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+
+        self.savebtn.setLayout(layout)
+    
         
     def close_board_and_go_home(self):
         # Let the window manager handle cleanup
+        if self.board_file.is_changed():
+            msg = QMessageBox(self)
+            msg.setStyleSheet("""
+                QMessageBox {
+                    padding: 10px;
+                }
+                QPushButton {
+                    background-color: #00712d;
+                    padding: 4px 8px;
+                    text-align: center;
+                }
+            """)
+            msg.setWindowTitle("Unsaved Changes")
+            msg.setText("You have unsaved changes. Do you want to save it before going back?")
+            msg.setIcon(QMessageBox.Warning)
+            msg.setStandardButtons(QMessageBox.Yes | QMessageBox.No | QMessageBox.Cancel)
+            msg.setDefaultButton(QMessageBox.Yes)
+            
+            result = msg.exec_()
+            if result == QMessageBox.Yes:
+                self.board_file.save_board()
+            elif result == QMessageBox.Cancel:
+                return
         self.window_manager.close_board(self)
         self.window_manager.show_dashboard()
         
