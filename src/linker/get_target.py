@@ -103,18 +103,13 @@ def get_span(doc, pattern: str):
 # Used to get the target math_ent/eq of a command
 def get_target(command_ent, exp_eq_ents, doc):
     command_root = command_ent.root
-    target_indices = []
-    target_types = []
-    roles = []
     
     respect_span = get_span(doc, r'respect')
     respect_root = respect_span.root if respect_span else None
-    respect_exp = None
     next_token = doc[respect_span.end] if respect_span and respect_span.end < len(doc) else None
     
+    result = {}
     for index, math_ent in enumerate(exp_eq_ents):
-        print('math_ent ent:', math_ent[0])
-        likely_roles = {'punc', 'dobj', 'pobj', 'attr', 'nmod', 'conj', 'obl'}
         ent_type = math_ent[1]
         
         if respect_root and next_token:
@@ -127,7 +122,8 @@ def get_target(command_ent, exp_eq_ents, doc):
             )
             if is_related:
                 print('is with respect')
-                respect_exp = math_ent
+                result['respect_index'] = index
+                result['respect_type'] = ent_type
                 continue
             else:
                 print('>>is with respect')
@@ -139,19 +135,18 @@ def get_target(command_ent, exp_eq_ents, doc):
             ent_type.head == command_root
         )
 
-        if is_related and ent_type.dep_ in likely_roles:
-            target_indices.append(index)
-            target_types.append(math_ent.text[1:-1])
-            roles.append(ent_type.dep_)
+        if is_related and ent_type.dep_ == 'dobj':
+            result['target_index'] = index
+            result['target_type'] = ent_type
 
         # Fallback: if relation is not clear, use distance
-        elif is_related or abs(ent_type.i - command_root.i) <= 20:
-            target_indices.append(index)
-            target_types.append(math_ent.text[1:-1])
-            roles.append('proximity')
+        # elif is_related or abs(ent_type.i - command_root.i) <= 20:
+        #     target_indices.append(index)
+        #     target_types.append(math_ent.text[1:-1])
+        #     roles.append('proximity')
 
     # Test
     # print("Targets:")
     # for math_ent, dep in zip(target_indices, roles):
     #     print(f"  {math_ent.text} -> {dep}")
-    return target_indices, target_types, respect_exp
+    return result
