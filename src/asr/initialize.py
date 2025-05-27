@@ -102,7 +102,7 @@ def _download_model(progress_manager, model_name):
         except KeyError:
             raise Exception(f'❌ [Error] VOSK model: {model_name} does not exist')
 
-        gdown.download(f"https://drive.google.com/uc?id={file_id}", str(ZIP_FILE), quiet=False)
+        gdown.download(f"https://drive.google.com/uc?id={file_id}", str(ZIP_FILE), quiet=False, use_cookies=False)
        
         
         progress_manager.update_message('Extracting downloaded model...')
