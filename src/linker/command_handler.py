@@ -180,11 +180,8 @@ def handle_differentiate(ctx: CommandContext, from_setup: bool=False):
     if math_ent.in_derivation:
         ctx.board.modify_math_ent(['execute_differentiate'])
     else: 
-        expr = get_first_expr(ctx.targets, ctx.target_types)
-        if expr:
-            ctx.board.modify_math_ent(['differentiate', expr])
-        else:
-            ctx.board.modify_math_ent(['differentiate'])
+        ctx.board.modify_math_ent(['differentiate'])
+
 
 def handle_integrate(ctx: CommandContext):
     try:
@@ -310,6 +307,16 @@ def get_first_expr(targets: list[str], target_types: list[str]):
             return targets[x]
     return None
 
+def get_second_expr(targets: list[str], target_types: list[str]):
+    got = False
+    for x, type in enumerate(target_types):
+        if type == 'expression':
+            if not got:
+                got = True
+                continue
+            return targets[x]
+    return None
+    
 def get_args_setup(targets: list[str], target_types: list[str], exp_eq_list):
     # Prevents mutation of args
     targets = targets.copy()
