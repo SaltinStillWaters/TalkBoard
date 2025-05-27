@@ -15,16 +15,28 @@ def getTargetsAndTypes(command_ent, exp_eq_ents, exp_eq_list, doc):
     try:
         targets_dict = get_target(command_ent, exp_eq_ents, doc)
         print(targets_dict)
-        main_target = exp_eq_list[targets_dict['target_index']['text']]
-        main_type = exp_eq_list[targets_dict['target_index']['type']]
-
-        respect_target = exp_eq_list[targets_dict['respect_index']['text']]
-        respect_type = exp_eq_list[targets_dict['respect_index']['type']]
+        target_index = targets_dict.get('target_index')
+        if target_index is not None:
+            main_target = exp_eq_list[targets_dict.get('target_index')].get('text')
+            main_type = exp_eq_list[targets_dict.get('target_index')].get('type')
+        else:
+            main_target = None
+            main_type = None
+        
+        respect_index = targets_dict.get('respect_index')
+        if respect_index is not None:
+            respect_target = exp_eq_list[targets_dict.get('respect_index')].get('text')
+            respect_type = exp_eq_list[targets_dict.get('respect_index')].get('type')
+        else:
+            respect_target = None
+            respect_type = None
+            
     except Exception as ex:
         main_target = None
         main_type = None
         respect_target = None
         respect_type = None
+        traceback.print_exc()
         print('Warning: no target expr/eqs. (Ignore if not needed)', ex) #remove ex if done error proofing
     
     return main_target, main_type, respect_target, respect_type
