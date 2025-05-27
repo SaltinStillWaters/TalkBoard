@@ -7,40 +7,52 @@ from .get_command import get_command
 from .get_target import get_target
 from .get_target import get_direction
 
+from spacy import displacy
+import time
+
 # Gets the target exps and eqs, that the command is referring to using the dependency parser
-def getTargetsAndTypes(command_ent, exp_eq_ents, exp_eq_list):
+def getTargetsAndTypes(command_ent, exp_eq_ents, exp_eq_list, doc):
     try:
-        target_indices, target_types = get_target(command_ent, exp_eq_ents)
-        targets = [exp_eq_list[x]['text'] for x in target_indices] # add checker
+        targets_dict = get_target(command_ent, exp_eq_ents, doc)
+        print(targets_dict)
+        main_target = exp_eq_list[targets_dict['target_index']['text']]
+        main_type = exp_eq_list[targets_dict['target_index']['type']]
+
+        respect_target = exp_eq_list[targets_dict['respect_index']['text']]
+        respect_type = exp_eq_list[targets_dict['respect_index']['type']]
     except Exception as ex:
-        target_indices = []
-        target_types = []
-        targets = []
+        main_target = None
+        main_type = None
+        respect_target = None
+        respect_type = None
         print('Warning: no target expr/eqs. (Ignore if not needed)', ex) #remove ex if done error proofing
     
-    return targets, target_types
+    return main_target, main_type, respect_target, respect_type
 
 def linker(board, audio_text: str, exp_eq_list: list[dict]):
     doc = NLP_PIPELINE(audio_text)
-    
+
     print('doc ents:', doc.ents)
     command, packed_ents = get_command(doc, doc.ents, audio_text)
-    targets, target_types = getTargetsAndTypes(command.get('ent'), packed_ents.get('exp_eq'), exp_eq_list)
+    main_target, main_type, respect_target, respect_type = getTargetsAndTypes(command.get('ent'), packed_ents.get('exp_eq'), exp_eq_list, doc)
     direction = get_direction(command.get('ent'), packed_ents.get('command_attribute', []))
-    
+
+
     ctx = CommandContext(
         board=board,
         command=command,
         audio_text=audio_text,
-        targets=targets,
-        target_types=target_types,
+        main_target=main_target,
+        main_type=main_type,
+        respect_target=respect_target,
+        respect_type=respect_type,
         packed_ents=packed_ents,
         exp_eq_list=exp_eq_list,
         direction = direction
     )
     
     try:
-        print(command, direction, targets, packed_ents, exp_eq_list)
+        print(command, direction, main_target, respect_target, packed_ents, exp_eq_list)
         handler_fn = COMMAND_HANDLERS.get(command.get('text'))
         if handler_fn:
             handler_fn(ctx)
