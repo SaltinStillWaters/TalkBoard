@@ -170,9 +170,12 @@ def handle_differentiate(ctx: CommandContext, from_setup: bool=False):
     if not from_setup:
         targets, target_types = get_args_setup(ctx.targets, ctx.target_types, ctx.exp_eq_list)
         eq = get_first_eq(targets, target_types)
-
+        expr = get_first_expr(targets, target_types)
+        
         if eq:
             ctx.board.add_math_ent(eq)
+        elif expr:
+            ctx.board.add_math_ent(expr)
             
     if math_ent.in_derivation:
         ctx.board.modify_math_ent(['execute_differentiate'])
