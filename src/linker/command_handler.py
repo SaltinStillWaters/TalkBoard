@@ -48,12 +48,14 @@ class CommandStateManager:
 _CSM = CommandStateManager
 
 class CommandContext:
-    def __init__(self, board, command, audio_text: str, targets, target_types: list, packed_ents: list, exp_eq_list: list, direction: str | None):
+    def __init__(self, board, command, audio_text: str, main_target: str, main_type: str, respect_target: str, respect_type: str, packed_ents: list, exp_eq_list: list, direction: str | None):
         self.board = board
         self.command = command
         self.audio_text = audio_text
-        self.targets = targets
-        self.target_types = target_types
+        self.main_target = main_target
+        self.main_type = main_type
+        self.respect_target = respect_target
+        self.respect_type = respect_type
         self.packed_ents = packed_ents
         self.exp_eq_list = exp_eq_list
         self.direction = direction
@@ -87,11 +89,11 @@ def handle_1_expr(ctx: CommandContext):
         print('No direction', e)
         direction = None
         
-    if ctx.targets:  # check that there's at least 1 target 
+    if ctx.main_target:  # check that there's at least 1 target 
         if direction:
-            ctx.board.modify_math_ent([ctx.command['text'], ctx.targets[0], direction])
+            ctx.board.modify_math_ent([ctx.command['text'], ctx.main_target, direction])
         else:
-            ctx.board.modify_math_ent([ctx.command['text'], ctx.targets[0]])
+            ctx.board.modify_math_ent([ctx.command['text'], ctx.main_target])
     else:
         print(f'[{ctx.command["text"]} failed. Missing 1 target expression]')
         Toast('Missing an equation or expression', 2000, ctx.board.scrollarea)
@@ -112,45 +114,32 @@ def handle_none(ctx: CommandContext):
             print('No Command')                        
             
 def handle_setup(ctx: CommandContext):
-    targets, target_types = get_args_setup(ctx.targets, ctx.target_types, ctx.exp_eq_list)
+    # targets, target_types = get_args_setup(ctx.targets, ctx.target_types, ctx.exp_eq_list)
     
+    # print('TARGETS:', targets, target_types)
+    # eq = get_first_eq(targets, target_types)
+    # expr = get_first_expr(targets, target_types)
+    # print('eq:', eq, 'exp:', expr)
+
     #removes '_setup' so command['text'] can be used directly for modify_math_ent 
     ctx.command['text'] = ctx.command['text'].removeprefix('setup').removeprefix('_') 
-    print('TARGETS:', targets, target_types)
-    eq = get_first_eq(targets, target_types)
-    expr = get_first_expr(targets, target_types)
-    print('eq:', eq, 'exp:', expr)
     
-    if eq:
-        ctx.board.add_math_ent(eq)
-    elif expr:
-        ctx.board.add_math_ent(expr)
+    if ctx.main_target:    
+        ctx.board.add_math_ent(ctx.main_target)
     else:
         print('Can be Ignored. CANNOT DO. EXPECTS AN EQ OR EXPRE')
 
     if ctx.command['text']: # if ctx.command['text'] is not blank, then it is for integ/deriv
-        if eq:
-            if expr:
-                if ctx.command['text'] == 'integrate':
-                    handle_integrate(ctx)
-                else:
-                    ctx.board.modify_math_ent([ctx.command['text'], expr])
-            else:
-                if ctx.command['text'] == 'integrate':
-                    handle_integrate(ctx)
-                else:
-                    ctx.board.modify_math_ent([ctx.command['text']])            
-        else:
-            if ctx.command['text'] == 'differentiate':
-                handle_differentiate(ctx, True)
-            elif ctx.command['text'] == 'integrate':
-                handle_integrate(ctx)
+        if ctx.command['text'] == 'differentiate':
+            handle_differentiate(ctx)
+        elif ctx.command['text'] == 'integrate':
+            handle_integrate(ctx)
 
 
-def handle_differentiate(ctx: CommandContext, from_setup: bool=False):
+def handle_differentiate(ctx: CommandContext):
     try:
         math_ent = ctx.board.board_data.math_ent_list[ctx.board.board_data.current_math_ent_index].math_ent
-    except TypeError:
+    except TypeError | UnboundLocalError:
         print('Define an equation/expression first')
         Toast('Define an equation/expression first', 2000, ctx.board.scrollarea)
     
@@ -167,27 +156,20 @@ def handle_differentiate(ctx: CommandContext, from_setup: bool=False):
     #         ctx.board.modify_math_ent(['differentiate'])
         
     ## MESSAGE TO RAIU... UNCOMMENT THIS IF YOU WANT THE PREV BEHAVIOUR
-    if not from_setup:
-        targets, target_types = get_args_setup(ctx.targets, ctx.target_types, ctx.exp_eq_list)
-        eq = get_first_eq(targets, target_types)
-        expr = get_first_expr(targets, target_types)
-        
-        if eq:
-            ctx.board.add_math_ent(eq)
-        elif expr:
-            ctx.board.add_math_ent(expr)
-            
     if math_ent.in_derivation:
-        ctx.board.modify_math_ent(['execute_differentiate'])
+            ctx.board.modify_math_ent(['execute_differentiate'])
     else: 
-        ctx.board.modify_math_ent(['differentiate'])
+        if ctx.respect_target:
+            ctx.board.modify_math_ent(['differentiate', ctx.respect_target])
+        else:
+            ctx.board.modify_math_ent(['differentiate'])
 
 
 def handle_integrate(ctx: CommandContext):
     try:
         math_ent = ctx.board.board_data.math_ent_list[ctx.board.board_data.current_math_ent_index].math_ent
         print('math ent:', math_ent, 'is in integrate:', math_ent.in_integration)
-    except TypeError:
+    except TypeError | UnboundLocalError:
         print('Define an equation/expression first')
         Toast('Define an equation/expression first', 2000, ctx.board.scrollarea)
         return
@@ -200,18 +182,17 @@ def handle_integrate(ctx: CommandContext):
     #     ctx.board.modify_math_ent(['integrate', expr])
 
     ## MESSAGE TO RAIU... UNCOMMENT THIS IF YOU WANT THE PREV BEHAVIOUR
-    if not math_ent.in_integration:
-        expr = get_first_expr(ctx.targets, ctx.target_types)
-        if expr:
-            ctx.board.modify_math_ent(['integrate', expr])
+    
+    if math_ent.in_integration:
+        ctx.board.modify_math_ent(['integrate_with_steps'])
+    else:
+        if ctx.respect_target:
+            ctx.board.modify_math_ent(['integrate', ctx.respect_target])
         else:
             ctx.board.modify_math_ent(['integrate'])
             
         if math_ent.in_integration:
-            ctx.board.modify_math_ent(['integrate_with_steps'])
-    else:
-        ctx.board.modify_math_ent(['integrate_with_steps'])
-        
+            ctx.board.modify_math_ent(['integrate_with_steps'])        
     
 def handle_graph(ctx: CommandContext):
     ctx.board.add_graph()
@@ -220,19 +201,19 @@ def handle_transpose(ctx: CommandContext):
     if not ctx.direction:
         ctx.direction = '' # so that it defaults when modify_math_ent() is called
         
-    expr = get_first_expr(ctx.targets, ctx.target_types)
+    expr = ctx.main_target if ctx.main_type == 'expression' else None
 
     # falls back to '_term' if expr is present
     # can be changed if you think '_all' takes precedence
     ctx.command['text'] = 'transpose_term' if expr else ctx.command['text']
     if ctx.command['text'] == 'transpose_term':
         if expr:
-            ctx.board.modify_math_ent([ctx.command['text'], expr])
+            ctx.board.modify_math_ent(['transpose_term', expr])
         else:
             print('Missing expression to transpose')
             Toast('No Expression to transpose', 2000, ctx.board.scrollarea)
     elif ctx.command['text'] == 'transpose_all':
-        ctx.board.modify_math_ent([ctx.command['text'], ctx.direction])
+        ctx.board.modify_math_ent(['transpose_all', ctx.direction])
 
 # Absolutely no other args except the command
 def handle_no_args(ctx: CommandContext):
