@@ -1,3 +1,5 @@
+import re
+
 _prep2direction = {
     'to': 'dest',
     'into': 'dest',
@@ -92,38 +94,64 @@ def get_direction(command_ent, attr_ents):
     # for attr in attributes:
     #     print(f"  {attr['text']} ({attr['direction']})")
 
+def get_span(doc, pattern: str):
+    matched = re.search(pattern, doc.text, flags=re.IGNORECASE)
+    if matched:
+        return doc.char_span(matched.start(), matched.end(), alignment_mode="expand")
+    return None
 
-# Used to get the target expr/eq of a command
-def get_target(command_ent, exp_eq_ents):
-    # print(command_ent, type(command_ent))
+# Used to get the target math_ent/eq of a command
+def get_target(command_ent, exp_eq_ents, doc):
     command_root = command_ent.root
     target_indices = []
     target_types = []
     roles = []
-
-    for index, expr in enumerate(exp_eq_ents):
-        expr_root = expr.root
-        likely_roles = {'dobj', 'pobj', 'attr', 'nmod', 'conj', 'obl'}
+    
+    respect_span = get_span(doc, r'respect')
+    respect_root = respect_span.root if respect_span else None
+    respect_exp = None
+    next_token = doc[respect_span.end] if respect_span and respect_span.end < len(doc) else None
+    
+    for index, math_ent in enumerate(exp_eq_ents):
+        print('math_ent ent:', math_ent[0])
+        likely_roles = {'punc', 'dobj', 'pobj', 'attr', 'nmod', 'conj', 'obl'}
+        ent_type = math_ent[1]
+        
+        if respect_root and next_token:
+            is_related = (
+                next_token in ent_type.ancestors or
+                ent_type in next_token.children or
+                math_ent[0] == next_token or
+                ent_type in next_token.subtree or
+                next_token == math_ent[0]
+            )
+            if is_related:
+                print('is with respect')
+                respect_exp = math_ent
+                continue
+            else:
+                print('>>is with respect')
+            
 
         is_related = (
-            command_root in expr_root.ancestors or
-            expr_root in command_root.children or
-            expr_root.head == command_root
+            command_root in ent_type.ancestors or
+            ent_type in command_root.children or
+            ent_type.head == command_root
         )
 
-        if is_related and expr_root.dep_ in likely_roles:
+        if is_related and ent_type.dep_ in likely_roles:
             target_indices.append(index)
-            target_types.append(expr.text[1:-1])
-            roles.append(expr_root.dep_)
+            target_types.append(math_ent.text[1:-1])
+            roles.append(ent_type.dep_)
 
         # Fallback: if relation is not clear, use distance
-        elif is_related or abs(expr_root.i - command_root.i) <= 20:
+        elif is_related or abs(ent_type.i - command_root.i) <= 20:
             target_indices.append(index)
-            target_types.append(expr.text[1:-1])
+            target_types.append(math_ent.text[1:-1])
             roles.append('proximity')
 
     # Test
     # print("Targets:")
-    # for expr, dep in zip(target_indices, roles):
-    #     print(f"  {expr.text} -> {dep}")
-    return target_indices, target_types
+    # for math_ent, dep in zip(target_indices, roles):
+    #     print(f"  {math_ent.text} -> {dep}")
+    return target_indices, target_types, respect_exp
