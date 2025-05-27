@@ -4,7 +4,7 @@ from PyQt5.QtCore import Qt
 from res import get_pixmap
 from logic import read_json_files_from, restore_all_json_files, delete_all_json_files
 from gui.styles import load_stylesheet, add_frameShadow
-from gui.windows.widgets import BoardInstance, FlowLayout, ExpandingButton, SortButton, HoverButton, CustomMessageDialog
+from gui.windows.widgets import BoardInstance, FlowLayout, ExpandingButton, SortButton, HoverButton, CustomMessageDialog, CreateButton
 
 
 class UI_SectionWindow(QMainWindow):
@@ -87,14 +87,14 @@ class UI_SectionWindow(QMainWindow):
         self.nav_sw_logo = QLabel(self.nav_software)
         self.nav_sw_logo.setObjectName("nav_sw_logo")
             # Sets the image's aspect ratio as it is.
-        self.nav_sw_logo.setPixmap(get_pixmap("Talkboard_Icon.png").scaledToHeight(30, Qt.SmoothTransformation))
+        self.nav_sw_logo.setPixmap(get_pixmap("Talkboard_Icon3.png").scaledToHeight(30, Qt.SmoothTransformation))
         self.nav_sw_logo.setScaledContents(False)
 
         # The name of the system
         self.nav_sw_name = QLabel(self.nav_software)    
         self.nav_sw_name.setObjectName("nav_sw_name")
             # Sets the image's aspect ratio as it is.
-        self.nav_sw_name.setPixmap(get_pixmap("Talkboard_Logo.png").scaledToHeight(30, Qt.SmoothTransformation))
+        self.nav_sw_name.setPixmap(get_pixmap("Talkboard_Logo2.png").scaledToHeight(30, Qt.SmoothTransformation))
         self.nav_sw_name.setScaledContents(False)
 
         # Adding the elements to the layout
@@ -144,19 +144,19 @@ class UI_SectionWindow(QMainWindow):
         self.lyt_nav_buttons.setSpacing(5)  # Space between widgets
 
         # Help Button
-        self.btn_help = ExpandingButton("btn_help", "help.png", "Help")
+        self.btn_help = ExpandingButton("btn_help", "help2.png", "Help")
         
         # Home Button - For Switching section
         if (self.section == 'Dashboard'):
             # Home Button - To Trashbin
-            self.btn_switch_window = ExpandingButton("btn_trash_bin", "trash.png", "Go to Trashbin")
+            self.btn_switch_window = ExpandingButton("btn_trash_bin", "trash2.png", "Go to Trashbin")
         else:
             # Home Button - To Dashboard
-            self.btn_switch_window = ExpandingButton("btn_dashboard", "board.png", "Go to Dashboard")
+            self.btn_switch_window = ExpandingButton("btn_dashboard", "board2.png", "Go to Dashboard")
         self.btn_switch_window.clicked.connect(self.switch_window)
 
         # Settings Button
-        self.btn_settings = ExpandingButton("btn_settings", "settings.png", "Settings")
+        self.btn_settings = ExpandingButton("btn_settings", "settings2.png", "Settings")
         
         # Adding the elements to lyt_navButtons
         self.lyt_nav_buttons.addWidget(self.btn_help)
@@ -204,14 +204,9 @@ class UI_SectionWindow(QMainWindow):
         self.btn_sort.sort_changed.connect(self.on_sort_changed)
         
         if (self.section == 'Dashboard'):
-            # Creates a button that will open new boards
-            self.btn_create = ExpandingButton("btn_create", "create.png", "Create Board", 27)
-            self.btn_create.clicked.connect(self.open_new_board)
-
             # Add Top Layout to Header Layout
             self.lyt_hdr_content.addWidget(self.lbl_section)
             self.lyt_hdr_content.addWidget(self.btn_sort)
-            self.lyt_hdr_content.addWidget(self.btn_create)
         else:
              # For Restoring all the boards in the Trashbin
             self.btn_restore = ExpandingButton("btn_restore", "undo.png", "Restore All", 30)
@@ -295,28 +290,6 @@ class UI_SectionWindow(QMainWindow):
     # --------------------------------------------------------------------------------------
     # Functions for opening the board
     def open_new_board(self):
-        # Creates initial value.
-        # base_name = "Untitled Board"
-        # count = 1
-        # file_name = f"{base_name}.json"
-
-        # # Construct the correct path to saved_boards relative to main.py
-        # base_dir = os.path.abspath(os.path.dirname(__file__))
-        # save_dir = os.path.join(base_dir, "..", "..", "boards", "saved_files")
-        # full_path = os.path.join(save_dir, file_name)
-
-        # # Ensure uniqueness in both open_windows and the actual filesystem
-        # while file_name in self.window_manager.open_windows or os.path.exists(full_path):
-        #     # If the file is already existing, updates the suggested filename.
-        #     file_name = f"{base_name} ({count})"
-        #     full_path = os.path.join(save_dir, file_name)
-        #     count += 1
-
-        # # Removes the extension name
-        # file_name_only = os.path.splitext(file_name)[0]
-        # print(f"\nCreating a new board...")
-
-        # Now open the board with a unique name
         self.window_manager.open_board(None, False)
 
     def switch_window(self):
@@ -354,6 +327,8 @@ class UI_SectionWindow(QMainWindow):
     def clear_board_widgets(self):
         # Reset selected board (or any other stored reference)
         self.selected_board = None
+        self.create_btn.setParent(None)
+        self.create_btn.deleteLater() 
 
         # Disconnects any signal from the board instances and removes them into the layout.
         for board in self.board_instances:
@@ -374,6 +349,9 @@ class UI_SectionWindow(QMainWindow):
 
         # Sort the board data
         sorted_data = self.sort_board_data(board_data)
+        
+        self.create_btn = CreateButton(self.window_manager, self.section)
+        self.lyt_content.addWidget(self.create_btn)
 
         # Create and add board widgets
         for data in sorted_data:

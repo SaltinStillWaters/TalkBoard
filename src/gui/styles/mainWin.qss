@@ -3,19 +3,40 @@
     NAVBAR STYLING
     -------------------------------------
 */
+QWidget#nav_software {
+    background-color: #13714C;
+}
+QLabel#nav_sw_logo {
+    background-color: #13714C;
+}
+QLabel#nav_sw_name {
+    background-color: #13714C;
+}
+
+QWidget#nav_buttons {
+    background-color: #13714C;
+}
+
+ExpandingButton {
+    background-color: #13714C;
+}
+ExpandingButton:hover {
+    background-color: white;
+    color: #13714C;
+}
 
 QFrame#frm_nav {
-    background-color: #FFFFFF;
+    background-color: #13714C;
 }
 
 QFrame#nav_search_bar {
-    background-color: #FFFFFF;
-    border: 1px solid #00712d;
+    background-color: #F5F5F5;
+    border: 1px solid #13714C;
     border-radius: 20px
 }
 
 QLineEdit#nav_search_field {
-    background-color: #FFFFFF;
+    background-color: #F5F5F5;
     border: none;
     margin-left:20px;
     font-size: 15px;
@@ -41,11 +62,11 @@ HoverButton#btn_search:hover {
 QLabel#lbl_header {
     font-size: 45px;
     font-weight: bold;
-    color: #00712d;
+    color: #13714C;
 }
 
 QFrame#hdr_line_separator {
-    background-color: #00712d;
+    background-color: #13714C;
 }
 
 /*
@@ -64,7 +85,7 @@ QScrollArea {
     padding: 0px;
     padding-bottom: 10px;
     margin: 0px;
-    background-color: #ffffff;  /* To ensure the background is visible */
+    background-color: #f5f5f5;  /* To ensure the background is visible */
 }
 
 QScrollBar:vertical {
@@ -76,13 +97,13 @@ QScrollBar:vertical {
 }
 
 QScrollBar::handle:vertical {
-    background: #f0f0f0;
+    background: #f5f5f5;
     min-height: 20px;
     border-radius: 4px;
 }
 
 QScrollBar::handle:vertical:hover {
-    background: #00712d;
+    background: #a2e494;
 }
 
 QScrollBar::add-line:vertical, 
@@ -106,4 +127,3 @@ SortButton#QLabel {
     font-size: 15px;
     color: #00712d;
 }
-

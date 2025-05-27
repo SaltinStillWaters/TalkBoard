@@ -5,11 +5,11 @@
 */
 
 QMainWindow {
-    background-color: #FFFFFF;
+    background-color: #F5F5F5;
 }
 
 QWidget {
-    background-color: #FFFFFF;
+    background-color: #F5F5F5;
 }
 
 QPushButton {
@@ -23,7 +23,7 @@ QPushButton {
 }
 
 QPushButton:hover {
-  background-color: #00712d;
+  background-color: #13714c;
 }
 
 QMenu {

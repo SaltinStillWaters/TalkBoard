@@ -4,6 +4,11 @@
     -------------------------------------
 */
 
+QLabel#img_board {
+    background-color: #a2e494;
+    border-radius: 10px;
+}
+
 /* Default */
 [board_state="default"] {
     border: 1px solid #00712d;

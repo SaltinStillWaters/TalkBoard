@@ -75,7 +75,7 @@ class ExpandingButton(HoverButton):
         Shrinks the button back to its normal size and hides text.
         """
         
-        self.setIcon(get_icon(f"reg_{self.icon_path}"))
+        self.setIcon(get_icon(f"highlighted_{self.icon_path}"))
 
         self.anim.stop()
         self.anim.setStartValue(self.width())

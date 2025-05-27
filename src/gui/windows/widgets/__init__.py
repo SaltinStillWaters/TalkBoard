@@ -7,3 +7,4 @@ from .wid_dialog_input import CustomInputDialog
 from .wid_dialog_message import CustomMessageDialog
 
 from .lyt_responsive_flowlayout import FlowLayout
+from .wid_create_button import CreateButton
