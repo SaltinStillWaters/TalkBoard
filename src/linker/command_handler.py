@@ -115,13 +115,12 @@ def handle_setup(ctx: CommandContext):
     targets, target_types = get_args_setup(ctx.targets, ctx.target_types, ctx.exp_eq_list)
     
     #removes '_setup' so command['text'] can be used directly for modify_math_ent 
-    print('command_text', ctx.command['text'])
     ctx.command['text'] = ctx.command['text'].removeprefix('setup').removeprefix('_') 
-    print('command_text', ctx.command['text'])
     print('TARGETS:', targets, target_types)
     eq = get_first_eq(targets, target_types)
     expr = get_first_expr(targets, target_types)
     print('eq:', eq, 'exp:', expr)
+    
     if eq:
         ctx.board.add_math_ent(eq)
     elif expr:
@@ -143,12 +142,12 @@ def handle_setup(ctx: CommandContext):
                     ctx.board.modify_math_ent([ctx.command['text']])            
         else:
             if ctx.command['text'] == 'differentiate':
-                handle_differentiate(ctx)
+                handle_differentiate(ctx, True)
             elif ctx.command['text'] == 'integrate':
                 handle_integrate(ctx)
 
 
-def handle_differentiate(ctx: CommandContext):
+def handle_differentiate(ctx: CommandContext, from_setup: bool=False):
     try:
         math_ent = ctx.board.board_data.math_ent_list[ctx.board.board_data.current_math_ent_index].math_ent
     except TypeError:
@@ -168,6 +167,13 @@ def handle_differentiate(ctx: CommandContext):
     #         ctx.board.modify_math_ent(['differentiate'])
         
     ## MESSAGE TO RAIU... UNCOMMENT THIS IF YOU WANT THE PREV BEHAVIOUR
+    if not from_setup:
+        targets, target_types = get_args_setup(ctx.targets, ctx.target_types, ctx.exp_eq_list)
+        eq = get_first_eq(targets, target_types)
+
+        if eq:
+            ctx.board.add_math_ent(eq)
+            
     if math_ent.in_derivation:
         ctx.board.modify_math_ent(['execute_differentiate'])
     else: 
