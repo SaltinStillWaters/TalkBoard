@@ -61,6 +61,8 @@ function_phrases = {
     "two right": "to right",
     "with respect two": "with respect to",
     "respect two": "respect to",
+    "respect": "respect to",
+    "respect to to": "respect to",
     
     "raise two the first power": "^1",
     "raise two first power": "^1",
