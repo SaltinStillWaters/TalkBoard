@@ -1,4 +1,5 @@
 import os
+from rapidfuzz import process
 from PyQt5.QtWidgets import QMainWindow, QFrame, QWidget, QLabel, QLineEdit, QVBoxLayout, QHBoxLayout, QSizePolicy, QScrollArea, QMessageBox
 from PyQt5.QtCore import Qt
 from res import get_pixmap
@@ -122,6 +123,7 @@ class UI_SectionWindow(QMainWindow):
         self.nav_search_field = QLineEdit(self.nav_search_bar)
         self.nav_search_field.setObjectName("nav_search_field")
         self.nav_search_field.setFixedHeight(30)
+        self.nav_search_field.textChanged.connect(self.refresh_boards)
 
         # Search Button
         self.btn_search = HoverButton("search", "search.png", 20)
@@ -367,8 +369,12 @@ class UI_SectionWindow(QMainWindow):
         folder = 'saved_files' if self.section == 'Dashboard' else 'deleted_files'
         board_data = read_json_files_from(folder)
 
-        # Sort the board data
-        sorted_data = self.sort_board_data(board_data)
+        search_text = self.nav_search_field.text().strip()
+        if search_text not in (None, '', ' '):
+            sorted_data = self.filter_files_by_name(board_data, search_text)
+            print('MAY SINESEARCH')
+        else:
+            sorted_data = self.sort_board_data(board_data)
         
         if self.section == 'Dashboard':
             self.create_btn = CreateButton(self.window_manager, self.section)
@@ -447,3 +453,19 @@ class UI_SectionWindow(QMainWindow):
         for board in self.board_instances:
             if board != selected_board:
                 board.deselect()
+
+    def filter_files_by_name(self, files, search_text, threshold = 70):
+        if not search_text:
+            return files
+        
+        names = [file['filename'].lower() for file in files]
+        search_text = search_text.lower()
+        
+        matches = process.extract(search_text, names, limit=None)
+        
+        result = [files[match[2]] for match in matches if match[1] >= threshold]
+        
+        if len(result) < 3:
+            result = [files[match[2]] for match in matches[:3]]
+        
+        return result
