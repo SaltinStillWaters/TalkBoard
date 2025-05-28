@@ -301,11 +301,28 @@ class Equation(MathEnt):
             sympy.parse_expr(str(integral_obj.get_result()), evaluate = False)
         )
     
-    def simplify(self):
-        self.eq = sympy.Eq(
-            sympy.simplify(self.eq.lhs), 
-            sympy.simplify(self.eq.rhs)
-        )
+    def simplify(self, specifier = None):
+        if specifier is not None:
+            if specifier == 'lhs':
+                self.eq = sympy.Eq(
+                    sympy.simplify(self.eq.lhs),
+                    self.eq.rhs
+                )
+            elif specifier == 'rhs':
+                self.eq = sympy.Eq(
+                    self.eq.lhs, 
+                    sympy.simplify(self.eq.rhs)
+                )
+            elif specifier == 'both':
+                self.eq = sympy.Eq(
+                    sympy.simplify(self.eq.lhs), 
+                    sympy.simplify(self.eq.rhs)
+                )
+        else:
+            self.eq = sympy.Eq(
+                self.eq.lhs, 
+                sympy.simplify(self.eq.rhs)
+            )
         self._history.append(str(self))
         
     def factor_out(self, math_ent):

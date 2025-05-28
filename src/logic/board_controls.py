@@ -364,7 +364,10 @@ class BoardFile(QWidget):
                     math_ent.factor_out_all()
                 self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, math_ent.get_history_len()-1))
             elif command[0] == 'simplify':
-                math_ent.simplify()
+                if len(command) > 1:
+                    math_ent.simplify(command[1])
+                else:
+                    math_ent.simplify()
                 self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, math_ent.get_history_len()-1))
             elif command[0] == 'differentiate':
                 if len(command) > 1:

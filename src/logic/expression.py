@@ -17,27 +17,27 @@ class Expression(MathEnt):
         elif isinstance(self.expr, sympy.Integral):
             self.in_integration = True
     
-    def add(self, math_ent):
+    def add(self, math_ent, *args):
         if isinstance(math_ent, Expression):
             self.expr = sympy.parse_expr(f'({self.expr}) + ({math_ent.expr})', evaluate=False)
             self._history.append(str(self))
     
-    def sub(self, math_ent):
+    def sub(self, math_ent, *args):
         if isinstance(math_ent, Expression):
             self.expr = sympy.Add(self.expr, -math_ent.expr, evaluate=False)
             self._history.append(str(self))
             
-    def mult(self, math_ent):
+    def mult(self, math_ent, *args):
         if isinstance(math_ent, Expression):
             self.expr = sympy.parse_expr(f'({math_ent.expr}) * ({self.expr})', evaluate=False)
             self._history.append(str(self))
     
-    def div(self, math_ent):
+    def div(self, math_ent, *args):
         if isinstance(math_ent, Expression):
             self.expr = sympy.parse_expr(f'({self.expr}) / ({math_ent.expr})', evaluate=False)
             self._history.append(str(self))
     
-    def raise_to(self, math_ent):
+    def raise_to(self, math_ent, *args):
         if isinstance(math_ent, Expression):
             self.expr = sympy.Pow(self.expr, math_ent.expr, evaluate = False)
             self._history.append(str(self))
@@ -156,7 +156,7 @@ class Expression(MathEnt):
         self.expr = integral_obj.get_result()
         self.in_integration = False
         
-    def simplify(self):
+    def simplify(self, *args):
         self.expr = sympy.simplify(self.expr)
         self._history.append(str(self))
         
