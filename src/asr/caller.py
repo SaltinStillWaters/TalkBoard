@@ -133,7 +133,7 @@ class ASR:
             print('\t...board none. Returning')
             return
         
-        with sd.RawInputStream(samplerate=16000, blocksize=8000, dtype='int16', channels=1, callback=self._callback):
+        with sd.RawInputStream(samplerate=16000, blocksize=32000, dtype='int16', channels=1, callback=self._callback):
             while self._voice_mode == Voice_Mode.ALWAYS_ON:
                 if (
                     ASR._board == None or
@@ -162,7 +162,7 @@ class ASR:
         
         start_time = time.time()
         timeout = 5
-        with sd.RawInputStream(samplerate=16000, blocksize=8000, dtype='int16', channels=1, callback=self._callback):
+        with sd.RawInputStream(samplerate=16000, blocksize=32000, dtype='int16', channels=1, callback=self._callback):
             while True:
                 if (
                     ASR._board == None or
