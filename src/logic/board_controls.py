@@ -41,18 +41,21 @@ class BoardFile(QWidget):
         self.layout.setAlignment(Qt.AlignTop)
         self.setLayout(self.layout)
         
+        self.buffer = QWidget(self)
+        self.buffer.setFixedHeight(100)
+        self.adjustSize()
+        self.layout.addWidget(self.buffer, stretch = 0, alignment=Qt.AlignmentFlag.AlignTop)
+        
         if json_file is not None:
             self.name = json_file
             board_data_dict = self.load_board(json_file)
 
             if board_data_dict is not None:
                 self.board_data = BoardData.from_dict(board_data_dict) 
-                self.gen_board()
             else:
                 QMessageBox.critical(self, "Error", f"Failed to load board data from {json_file}.")
                 self.board_data = BoardData()
         else:
-            print("JSON FILE IS NONE")
             self.name = None
             self.board_data = BoardData()
         
@@ -131,8 +134,7 @@ class BoardFile(QWidget):
         
         self.board_data_changed()
         
-        self.clear_board()
-        self.gen_board()
+        self.gen_board(1)
 
     def undo(self):
         """ Undo the last added EquationLabel. """
@@ -237,15 +239,19 @@ class BoardFile(QWidget):
             if child.widget():
                 child.widget().deleteLater()
                 
-    def gen_board(self):
-        last_i = -1
+    def gen_board(self, add_new = None):
+        self.layout.removeWidget(self.buffer)
         if len(self.board_data.math_ent_seq) == 0:
             print('Initial board gen')
             initial_label = QLabel("Board empty. Use your mic to input expressions or equations.", self)
             initial_label.setObjectName('initial_label')
             self.layout.addWidget(initial_label, stretch=0, alignment=Qt.AlignmentFlag.AlignTop)
             return
-        for i, j in self.board_data.math_ent_seq:
+        
+        seq = self.board_data.math_ent_seq if add_new is None else self.board_data.math_ent_seq[-add_new:]
+        last_i = -1 if add_new is None else self.board_data.math_ent_seq[-add_new-1][0] if len(self.board_data.math_ent_seq) > add_new else -1
+        
+        for i, j in seq:
             if i == -1:
                 math_ent = self.board_data.math_ent_list[j[0]].math_ent
                 if isinstance(math_ent, Equation):
@@ -267,10 +273,10 @@ class BoardFile(QWidget):
                 snapshot.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
                 self.layout.addWidget(snapshot, stretch = 0, alignment=Qt.AlignmentFlag.AlignTop)
         
-        buffer = QWidget()
-        buffer.setFixedHeight(100)
-        self.layout.addWidget(buffer, stretch = 0, alignment=Qt.AlignmentFlag.AlignTop)
+        self.buffer = QWidget(self)
+        self.buffer.setFixedHeight(100)
         self.adjustSize()
+        self.layout.addWidget(self.buffer, stretch = 0, alignment=Qt.AlignmentFlag.AlignTop)
         QApplication.processEvents()
         self.scroll_to_bottom()
 
@@ -314,6 +320,7 @@ class BoardFile(QWidget):
         # ATTRIBUTEERROR (for equation specific methods applied to expressions)
         # INDEXERROR (for trying to access command arguments that weren't supplied)
         # MUST IMPLEMENT ERROR CATCHING.
+        new_added_ents = 1
         try:
             if command[0] == 'add':
                 if len(command) > 2:
@@ -382,18 +389,22 @@ class BoardFile(QWidget):
                 math_ent.product_rule()
                 self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, math_ent.get_history_len()-2))
                 self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, math_ent.get_history_len()-1))
+                new_added_ents = 2
             elif command[0] == 'quotient_rule':
                 math_ent.quotient_rule()
                 self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, math_ent.get_history_len()-2))
                 self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, math_ent.get_history_len()-1))
+                new_added_ents = 2
             elif command[0] == 'power_rule':
                 math_ent.power_rule()
                 self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, math_ent.get_history_len()-2))
                 self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, math_ent.get_history_len()-1))
+                new_added_ents = 2
             elif command[0] == 'chain_rule':
                 math_ent.chain_rule()
                 self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, math_ent.get_history_len()-2))
                 self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, math_ent.get_history_len()-1))
+                new_added_ents = 2
             elif command[0] == 'integrate':
                 if len(command) > 1:
                     print('INTEGRATING with exp')
@@ -424,8 +435,10 @@ class BoardFile(QWidget):
                         self.board_data.integ_end_index = None
             elif command[0] == 'all_integration_steps':
                 if self.board_data.in_integ_steps:
+                    new_added_ents = 0
                     while self.board_data.integ_start_index < self.board_data.integ_end_index:
                         self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, self.board_data.integ_start_index))
+                        new_added_ents += 1
                         self.board_data.integ_start_index += 1
                     self.board_data.in_integ_steps = False
                     self.board_data.integ_start_index = None
@@ -450,8 +463,7 @@ class BoardFile(QWidget):
             else:
                 print('Unrecognized command:', command[0])
             self.board_data_changed()
-            self.clear_board()
-            self.gen_board()
+            self.gen_board(new_added_ents)
         except Exception as e:
             print(str(e))
             Toast(str(e), 2000, self.scrollarea)
@@ -469,8 +481,7 @@ class BoardFile(QWidget):
         self.board_data.math_ent_seq.append((-1, (self.board_data.current_math_ent_index, math_ent.get_history_len()-1)))
         
         self.board_data_changed()
-        self.clear_board()
-        self.gen_board()
+        self.gen_board(1)
     
     def export_to_pdf(self):
         documents = QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation)
