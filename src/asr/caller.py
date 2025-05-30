@@ -133,7 +133,8 @@ class ASR:
             print('\t...board none. Returning')
             return
         
-        with sd.RawInputStream(samplerate=16000, blocksize=32000, dtype='int16', channels=1, callback=self._callback):
+        primal_start = time.time()
+        with sd.RawInputStream(samplerate=16000, blocksize=16000, dtype='int16', channels=1, callback=self._callback):
             while self._voice_mode == Voice_Mode.ALWAYS_ON:
                 if (
                     ASR._board == None or
@@ -142,16 +143,25 @@ class ASR:
                     return
                 
                 data = _q.get()
+                
                 if _rec.AcceptWaveform(data):
                     res = _rec.Result()
                     res = json.loads(res).get('text', '').strip()
                     res = res.removeprefix('the').strip()
-                    _rec.Reset()
                     
                     if res and not res == '[unk]' and not res == 'the':
+                        a = time.time()
+                        self.reset_asr_state()
+                        # print('reset time:', time.time() - a)
+                        
+                        a = time.time()
                         processed = result_catcher(res)
+                        # print('minor processing time:', time.time() - a)
+
                         print('\n\n>', processed)
+                        # print(f'whole processing time:', time.time() - primal_start)
                         ASR.signal_bridge.result_ready.emit(ASR._board, processed)
+                        primal_start = time.time()
             self.stop_mic()
 
                         
