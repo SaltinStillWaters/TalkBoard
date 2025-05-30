@@ -1,51 +1,5 @@
 import traceback
 from logic.toast_widget import Toast
-class CommandStateManager:
-    _state_by_board = {}
-
-    @classmethod
-    def _ensure_board(cls, board):
-        if board not in cls._state_by_board:
-            cls._state_by_board[board] = {
-                'equation_tracker': -1,
-                'equation_count': 0,
-                'allow_sympy_except': False
-            }
-    
-    @classmethod
-    def _ensure_key(cls, board, key):
-        if key not in cls._state_by_board[board]:
-            raise Exception(f'Error, invalid key: {key}. Only accepts: equation_tracker, equation_count, allow_sympy_except')
-        
-    @classmethod
-    def get(cls, board, key):
-        cls._ensure_board(board)
-        cls._ensure_key(board, key)
-        return cls._state_by_board[board][key]
-
-    @classmethod
-    def set(cls, board, key, val):
-        cls._ensure_board(board)
-        cls._ensure_key(board, key)
-        cls._state_by_board[board][key] = val
-    
-    @classmethod
-    def inc(cls, board, key):
-        cls._ensure_board(board)
-        cls._ensure_key(board, key)
-
-        val = cls._state_by_board[board][key]
-        if isinstance(val, int) and not isinstance(val, bool):
-            cls._state_by_board[board][key] += 1
-        else:
-            raise Exception(f'Error: can only increment ints. Cannot do so for key: {key} with type: {type(val)}')
-
-    @classmethod
-    def display(cls, board):
-        print('='*20)
-        print(cls._state_by_board[board])
-    
-_CSM = CommandStateManager
 
 class CommandContext:
     def __init__(self, board, command, audio_text: str, main_target: str, main_type: str, respect_target: str, respect_type: str, packed_ents: list, exp_eq_list: list, direction: str | None):
@@ -193,6 +147,24 @@ def handle_integrate(ctx: CommandContext):
             
         if math_ent.in_integration:
             ctx.board.modify_math_ent(['integrate_with_steps'])        
+
+def handle_simplify(ctx: CommandContext):
+    try:
+        direction = ctx.direction
+        if 'left' in direction:
+            direction = 'lhs'
+        elif 'right' in direction:
+            direction = 'rhs'
+        else:
+            direction = None
+    except Exception as e:
+        print('No direction', e)
+        direction = None
+        
+    if direction:
+        ctx.board.modify_math_ent(['simplify', direction])
+    else:
+        ctx.board.modify_math_ent(['simplify'])
     
 def handle_graph(ctx: CommandContext):
     ctx.board.add_graph()
@@ -235,12 +207,11 @@ COMMAND_HANDLERS = {
     'undo': handle_undo_redo,
     'redo': handle_undo_redo,
     
-    'differentiate': handle_differentiate,
-
-    'integrate': handle_integrate,
 
     'graph': handle_graph,
     
+    'differentiate': handle_setup,
+    'integrate': handle_setup,
     'setup': handle_setup,
     'setup_integrate': handle_setup,
     'setup_differentiate': handle_setup,
@@ -266,8 +237,9 @@ COMMAND_HANDLERS = {
     'div': handle_1_expr,
     'raise_to': handle_1_expr,
     'factor_out': handle_1_expr,
-    'simplify': handle_1_expr,
     
+    'simplify': handle_simplify,
+
     'transpose_term': handle_transpose,
     'transpose_all': handle_transpose,
     
