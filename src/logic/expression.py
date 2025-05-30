@@ -28,7 +28,7 @@ class Expression(MathEnt):
     def sub(self, math_ent, *args):
         if isinstance(math_ent, Expression):
             self.expr = sympy.Add(self.expr, -math_ent.expr, evaluate=False)
-            self._history.append(str(self))
+            self._history.append(sympy.srepr(self.expr))
             
     def mult(self, math_ent, *args):
         if isinstance(math_ent, Expression):
@@ -87,49 +87,58 @@ class Expression(MathEnt):
             return
         for sub in substitutions:
             self._history.append(sympy.srepr(sub))
-            print('PUT:', sub)
         self._history.append(sympy.srepr(function_form))
         self._history.append(str(symbolic_form))
+        self.expr = symbolic_form
         self.in_derivation = False
         return len(substitutions) + 2
     
     def quotient_rule(self):
         if not self.in_derivation:
             raise DerivativeSetupError()
-        function_form, symbolic_form = Derivative(self.expr.args[0], self.expr.args[1]).quotient_rule()
+        function_form, symbolic_form, substitutions = Derivative(self.expr.args[0], self.expr.args[1]).quotient_rule()
         if function_form == None and symbolic_form == None:
             return
-        self._history.append(str(function_form))
+        for sub in substitutions:
+            self._history.append(sympy.srepr(sub))
+        self._history.append(sympy.srepr(function_form))
         self._history.append(str(symbolic_form))
-        self.expr = sympy.parse_expr(str(symbolic_form), evaluate = False)
+        self.expr = symbolic_form
         self.in_derivation = False
+        return len(substitutions) + 2
     
     def power_rule(self):
         if not self.in_derivation:
             raise DerivativeSetupError()
-        function_form, symbolic_form = Derivative(self.expr.args[0], self.expr.args[1]).power_rule()
-        self._history.append(str(function_form))
+        _, symbolic_form, substitutions = Derivative(self.expr.args[0], self.expr.args[1]).power_rule()
+        for sub in substitutions:
+            self._history.append(sympy.srepr(sub))
         self._history.append(str(symbolic_form))
-        self.expr = sympy.parse_expr(str(symbolic_form), evaluate = False)
+        self.expr = symbolic_form
         self.in_derivation = False
+        return len(substitutions) + 1
     
     def exponential_rule(self):
         if not self.in_derivation:
             raise DerivativeSetupError()
-        function_form, symbolic_form = Derivative(self.expr.args[0], self.expr.args[1]).exponential_rule()
-        self._history.append(str(function_form))
+        _, symbolic_form, substitutions = Derivative(self.expr.args[0], self.expr.args[1]).exponential_rule()
+        for sub in substitutions:
+            self._history.append(sympy.srepr(sub))
         self._history.append(str(symbolic_form))
-        self.expr = sympy.parse_expr(str(symbolic_form), evaluate = False)
+        self.expr = symbolic_form
         self.in_derivation = False
+        return len(substitutions) + 1
     
     def chain_rule(self):
         if not self.in_derivation:
             raise DerivativeSetupError()
-        function_form, symbolic_form = Derivative(self.expr.args[0], self.expr.args[1]).chain_rule()
-        self._history.append(str(function_form))
-        self._history.append(str(symbolic_form))
-        self.expr = sympy.parse_expr(str(symbolic_form), evaluate = False)
+        _, symbolic_form, substitutions = Derivative(self.expr.args[0], self.expr.args[1]).chain_rule()
+        for sub in substitutions:
+            self._history.append(sympy.srepr(sub))
+        self._history.append(sympy.srepr(symbolic_form))
+        self.expr = symbolic_form
         self.in_derivation = False
+        return len(substitutions) + 1
     
     def setup_integration(self, math_ent = None):
         if self.in_integration:
@@ -181,7 +190,6 @@ class Expression(MathEnt):
         
     
     def latexify(self, index : int = -1) -> str:
-        print('LATEXIFYING:', self._history[index])
         if index < 0:
             return sympy.latex(self.expr)
         else:

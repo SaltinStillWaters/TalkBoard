@@ -84,13 +84,7 @@ class MathEnt:
             'floor': sympy.floor,
             'Max': sympy.Max,
             'Min': sympy.Min,
-        }
-        
-        try:
-            print('EVALUATED:', str(eval(math_ent, safe_globals)))
-        except Exception as e:
-            print('EVALUATION ERROR:', e)
-            
+        }    
         return eval(math_ent, safe_globals)
     
     def get_history_len(self) -> int:

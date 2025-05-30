@@ -37,7 +37,7 @@ class Derivative:
     
     def product_rule(self):
         symbolic_funcs = []
-        subs = {}
+        subs_dict = {}
         
         if not isinstance(self.expr, sympy.Mul):
             raise InapplicableMethodError()
@@ -47,18 +47,21 @@ class Derivative:
         if sum(not self.is_constant(arg) for arg in self.args) < 2:
             return sympy.diff(self.expr, self.variable), sympy.diff(self.expr, self.variable)
         
+        subs = []
+        
         for i, factor in enumerate(self.args):
             f = sympy.Function(f'f{i}')(self.variable)
+            subs.append(sympy.Eq(f, factor))
             symbolic_funcs.append(f)
-            subs[f] = factor
-            subs[sympy.Derivative(f, self.variable)] = sympy.diff(factor, self.variable)
+            subs_dict[f] = factor
+            subs_dict[sympy.Derivative(f, self.variable)] = sympy.diff(factor, self.variable)
         
         symbolic_product = sympy.Mul(*symbolic_funcs)
         function_form = sympy.diff(symbolic_product, self.variable)
 
-        symbolic_form = self.substitute(function_form, subs)
+        symbolic_form = self.substitute(function_form, subs_dict)
 
-        return function_form, symbolic_form
+        return function_form, symbolic_form, subs
     
     def quotient_rule(self):
         if not isinstance(self.expr, sympy.Mul):
@@ -83,12 +86,15 @@ class Derivative:
         f = sympy.Function('f')(self.variable)
         g = sympy.Function('g')(self.variable)
         
-        subs = {f: numerator, g: denominator, sympy.Derivative(f, self.variable): sympy.diff(numerator, self.variable), sympy.Derivative(g, self.variable): sympy.diff(denominator, self.variable)}
+        subs_dict = {f: numerator, g: denominator, sympy.Derivative(f, self.variable): sympy.diff(numerator, self.variable), sympy.Derivative(g, self.variable): sympy.diff(denominator, self.variable)}
+        
+        subs = [sympy.Eq(f, numerator), sympy.Eq(g, denominator)]
         
         function_form = sympy.Add(sympy.Mul(g, sympy.Derivative(f, self.variable), evaluate=False), -sympy.Mul(f, sympy.Derivative(g, self.variable), evaluate = False), evaluate=False) / (g**2)
-        symbolic_form = self.substitute(function_form, subs)
         
-        return function_form, symbolic_form
+        symbolic_form = self.substitute(function_form, subs_dict)
+        
+        return function_form, symbolic_form, subs
     
     def power_rule(self):
         if not isinstance(self.expr, sympy.Pow):
@@ -106,21 +112,18 @@ class Derivative:
             return self.exponential_rule()
         
         if self.is_constant(base):
-            return sympy.diff(self.expr, self.variable), sympy.diff(self.expr, self.variable)
+            return sympy.diff(self.expr, self.variable), sympy.diff(self.expr, self.variable), []
         
         f = sympy.Function('f')(self.variable)
         
-        if isinstance(base, sympy.Function):
-            func_form, diff = Derivative(base, self.variable).chain_rule()
-        else:
-            diff = sympy.diff(base, self.variable)
+        diff = sympy.diff(base, self.variable)
         
-        subs = {f: base, sympy.Derivative(f, self.variable): diff}
+        subs_dict = {f: base, sympy.Derivative(f, self.variable): diff}
         
-        function_form = exponent * (f**sympy.Add(exponent, -1, evaluate=False)) * sympy.Derivative(f, self.variable)
-        symbolic_form = self.substitute(function_form, subs)
+        function_form = exponent * (sympy.Pow(base, sympy.Add(exponent, -1, evaluate=False))) * sympy.Derivative(f, self.variable)
+        symbolic_form = self.substitute(function_form, subs_dict)
         
-        return function_form, symbolic_form
+        return function_form, symbolic_form, []
 
     def exponential_rule(self):
         if not isinstance(self.expr, sympy.Pow):
@@ -142,20 +145,17 @@ class Derivative:
         
         f = sympy.Function('f')(self.variable)
         
-        if isinstance(exponent, sympy.Function):
-            func_form, diff = Derivative(exponent, self.variable).chain_rule()
-        else:
-            diff = sympy.diff(exponent, self.variable)
+        diff = sympy.diff(exponent, self.variable)
         
         subs = {f: exponent, sympy.Derivative(f, self.variable): diff}
         
         function_form = base ** exponent * sympy.ln(base) * sympy.Derivative(f, self.variable)
         symbolic_form = self.substitute(function_form, subs)
         
-        return function_form, symbolic_form
+        return function_form, symbolic_form, []
         
     
-    def chain_rule(self, depth = 0):
+    def chain_rule(self, depth = 0, subs = None):
         if isinstance(self.expr, sympy.Pow):
             return self.power_rule()
         elif isinstance(self.expr, sympy.Mul) or isinstance(self.expr, sympy.Add):
@@ -166,22 +166,40 @@ class Derivative:
             inner_function_form = None
             inner_symbolic_form = None
             
+            if subs is None:
+                subs = []
+                
+            f = sympy.Function(f'f{depth}')(self.variable)
+            subs.append(sympy.Eq(f, self.args[0]))
+            temp_subs_dict = {self.args[0] : f}
+            temp_function_form = self.substitute(self.expr, temp_subs_dict)
+            subs.append(sympy.Eq(sympy.Derivative(self.expr, self.variable), sympy.Derivative(temp_function_form, self.variable)))
+            
+            function_form = sympy.diff(self.expr.func(f))
+            subs.append(sympy.Eq(sympy.Derivative(self.expr, self.variable), function_form))
+            temp_subs_dict = {f: self.args[0]}
+            temp_function_form = self.substitute(function_form, temp_subs_dict)
+            subs.append(sympy.Eq(sympy.Derivative(self.expr, self.variable), temp_function_form))
+            subs.append(sympy.Eq(sympy.Derivative(f, self.variable), sympy.Derivative(self.args[0], self.variable)))
+            
+            
             if isinstance(self.args[0], sympy.Function):
-                inner_function_form, inner_symbolic_form = Derivative(self.args[0], self.variable).chain_rule(depth+1)
+                inner_function_form, inner_symbolic_form, _ = Derivative(self.args[0], self.variable).chain_rule(depth+1, subs)
             
             if inner_symbolic_form is None:
                 inner_symbolic_form = sympy.diff(self.args[0], self.variable)
+                subs.append(sympy.Eq(sympy.Derivative(f, self.variable), inner_symbolic_form))
             
-            f = sympy.Function(f'f{depth}')(self.variable)
             
-            subs = {f: self.args[0], sympy.Derivative(f, self.variable) : inner_symbolic_form}
-            function_form = sympy.diff(self.expr.func(f))
-            symbolic_form = self.substitute(function_form, subs)
+            subs_dict = {f: self.args[0], sympy.Derivative(f, self.variable) : inner_symbolic_form}
+            symbolic_form = self.substitute(function_form, subs_dict)
+            
+            subs.append(sympy.Eq(temp_function_form, symbolic_form))
             
             if inner_function_form is not None:
-                subs = {sympy.Derivative(f, self.variable) : sympy.Derivative(inner_function_form, self.variable)}
-                function_form = self.substitute(function_form, subs)
+                subs_dict = {sympy.Derivative(f, self.variable) : inner_function_form}
+                function_form = self.substitute(function_form, subs_dict)
                 
-            return function_form, symbolic_form
+            return function_form, symbolic_form, subs
         else:
             raise UnsupportedDerivativeRule()

@@ -65,7 +65,7 @@ class Equation(MathEnt):
                     sympy.Add(self.eq.lhs, -math_ent.expr, evaluate=False),
                     sympy.Add(self.eq.rhs, -math_ent.expr, evaluate=False)
                 )
-            self._history.append(str(self))
+            self._history.append(sympy.srepr(self.eq))
             
     def mult(self, math_ent : Expression, specifier = None):
         if isinstance(math_ent, Expression):
@@ -207,13 +207,15 @@ class Equation(MathEnt):
         if not self.in_derivation:
             raise DerivativeSetupError()
         function_form, symbolic_form, substitutions = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).product_rule()
+        if function_form == None and symbolic_form == None:
+            return
         for sub in substitutions:
-            self._history.append(str(sub.lhs) + " = " + str(sub.rhs))
-        self._history.append(str(self.eq.lhs) + '=' + str(function_form))
+            self._history.append(sympy.srepr(sub))
+        self._history.append(sympy.srepr(sympy.Eq(self.eq.lhs, function_form)))
         self._history.append(str(self.eq.lhs) + '=' + str(symbolic_form))
         self.eq = sympy.Eq(
-            sympy.parse_expr(str(self.eq.lhs), evaluate = False),
-            sympy.parse_expr(str(symbolic_form), evaluate = False)
+            self.eq.lhs,
+            symbolic_form
         )
         self.in_derivation = False
         return len(substitutions) + 2  # +2 for the function form and symbolic form
@@ -221,50 +223,61 @@ class Equation(MathEnt):
     def quotient_rule(self):
         if not self.in_derivation:
             raise DerivativeSetupError()
-        function_form, symbolic_form = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).quotient_rule()
-        self._history.append(str(self.eq.lhs) + '=' + str(function_form))
+        function_form, symbolic_form, substitutions = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).quotient_rule()
+        if function_form == None and symbolic_form == None:
+            return
+        for sub in substitutions:
+            self._history.append(sympy.srepr(sub))
+        self._history.append(sympy.srepr(sympy.Eq(self.eq.lhs, function_form)))
         self._history.append(str(self.eq.lhs) + '=' + str(symbolic_form))
         self.eq = sympy.Eq(
-            sympy.parse_expr(str(self.eq.lhs), evaluate = False),
-            sympy.parse_expr(str(symbolic_form), evaluate = False)
+            self.eq.lhs,
+            symbolic_form
         )
         self.in_derivation = False
+        return len(substitutions) + 2  # +2 for the function form and symbolic form
     
     def power_rule(self):
         if not self.in_derivation:
             raise DerivativeSetupError()
-        function_form, symbolic_form = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).power_rule()
-        self._history.append(str(self.eq.lhs) + '=' + str(function_form))
+        _, symbolic_form, substitutions = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).power_rule()
+        for sub in substitutions:
+            self._history.append(sympy.srepr(sub))
         self._history.append(str(self.eq.lhs) + '=' + str(symbolic_form))
         self.eq = sympy.Eq(
-            sympy.parse_expr(str(self.eq.lhs), evaluate = False),
-            sympy.parse_expr(str(symbolic_form), evaluate = False)
+            self.eq.lhs,
+            symbolic_form
         )
         self.in_derivation = False
+        return len(substitutions) + 1
     
     def exponential_rule(self):
         if not self.in_derivation:
             raise DerivativeSetupError()
-        function_form, symbolic_form = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).exponential_rule()
-        self._history.append(str(self.eq.lhs) + '=' + str(function_form))
+        _, symbolic_form, substitutions = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).exponential_rule()
+        for sub in substitutions:
+            self._history.append(sympy.srepr(sub))
         self._history.append(str(self.eq.lhs) + '=' + str(symbolic_form))
         self.eq = sympy.Eq(
-            sympy.parse_expr(str(self.eq.lhs), evaluate = False),
-            sympy.parse_expr(str(symbolic_form), evaluate = False)
+            self.eq.lhs,
+            symbolic_form
         )
         self.in_derivation = False
+        return len(substitutions) + 1
     
     def chain_rule(self):
         if not self.in_derivation:
             raise DerivativeSetupError()
-        function_form, symbolic_form = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).chain_rule()
-        self._history.append(str(self.eq.lhs) + '=' + str(function_form))
-        self._history.append(str(self.eq.lhs) + '=' + str(symbolic_form))
+        _, symbolic_form, substitutions = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).chain_rule()
+        for sub in substitutions:
+            self._history.append(sympy.srepr(sub))
         self.eq = sympy.Eq(
-            sympy.parse_expr(str(self.eq.lhs), evaluate = False),
-            sympy.parse_expr(str(symbolic_form), evaluate = False)
+            self.eq.lhs,
+            symbolic_form
         )
+        self._history.append(sympy.srepr(self.eq))
         self.in_derivation = False
+        return len(substitutions) + 1
     
     def setup_integration(self, math_ent : Expression = None):
         if self.in_integration:
