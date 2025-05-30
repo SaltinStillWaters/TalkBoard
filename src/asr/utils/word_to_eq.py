@@ -127,6 +127,7 @@ operator_to_symbol = {
     'multiplied': '*',
     'divided by' : '/',
     'divided': '/',
+    'all over': ')/(',
     'over': '/',
     'equals': '=',
     'equal': '=',
@@ -206,6 +207,32 @@ def tag_math_entities(text):
     Returns both the tagged text and a list of identified entities.
     """
     entities = []
+    
+    result = ''
+    last_index = 0
+    # Parentheses completion
+    for match in re.finditer(pattern_expr, text):
+        start, end = match.start(), match.end()
+        temp = match.group()
+        stack = []
+        unmatched_closing = 0
+        
+        for char in temp:
+            if char == '(':
+                stack.append(char)
+            elif char == ')':
+                if stack:
+                    stack.pop()
+                else:
+                    unmatched_closing += 1
+        
+        fixed_temp = ' (' * unmatched_closing + temp + ')' * len(stack)
+        result += text[last_index:start] + fixed_temp
+        last_index = end
+    result += text[last_index:]
+    
+    text = result
+    print('PARENTHESIS FIXED', text)
 
     # Find equations first (to differentiate them from expressions)
     for match in re.finditer(pattern_eq, text):
