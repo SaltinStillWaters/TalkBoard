@@ -103,12 +103,15 @@ def get_span(doc, pattern: str):
 # Used to get the target math_ent/eq of a command
 def get_target(command_ent, exp_eq_ents, doc):
     command_root = command_ent.root
-    
+    next_cmd_token = doc[command_ent.end] if command_ent and command_ent.end < len(doc) else None
+    print('next cmd token:', next_cmd_token)
+
     respect_span = get_span(doc, r'respect')
     respect_root = respect_span.root if respect_span else None
     next_token = doc[respect_span.end] if respect_span and respect_span.end < len(doc) else None
     
     result = {}
+    is_approx = True
     for index, math_ent in enumerate(exp_eq_ents):
         ent_type = math_ent[1]
         
@@ -129,7 +132,10 @@ def get_target(command_ent, exp_eq_ents, doc):
                 print('>>is with respect')
             
 
-        is_related = is_connected(math_ent, command_root)
+        is_related = (
+            is_connected(math_ent, command_root) or
+            next_cmd_token == math_ent[0]
+        )
         # is_related = (
         #     command_root in ent_type.ancestors or
         #     ent_type in command_root.children or
@@ -139,12 +145,12 @@ def get_target(command_ent, exp_eq_ents, doc):
         if is_related and ent_type.dep_ in ['dobj', 'punc']:
             result['target_index'] = index
             result['target_type'] = ent_type
+            is_approx = False
 
         # Fallback: if relation is not clear, use distance
-        # elif is_related or abs(ent_type.i - command_root.i) <= 20:
-        #     target_indices.append(index)
-        #     target_types.append(math_ent.text[1:-1])
-        #     roles.append('proximity')
+        if is_approx:
+            result['target_index'] = index
+            result['target_type'] = ent_type
 
     # Test
     # print("Targets:")
