@@ -129,6 +129,8 @@ operator_to_symbol = {
     'divided': '/',
     'all over': ')/(',
     'over': '/',
+    'is equals': '=',
+    'is equal': '=',
     'equals': '=',
     'equal': '=',
     'raised two the power of': '^',
@@ -144,7 +146,7 @@ def result_catcher(raw_input):
     Catch the result of the caller to convert keywords to their respective math vals and tag equations and expressions.
     """
     text = raw_input.strip().lower()
-    print(text)
+    print('\n\n> raw text:', text)
     
     for phrase, func in function_phrases.items():
         text = re.sub(r'(^|\s+)' + re.escape(phrase) + r'($|\s+)', ' ' + func + ' ', text)
@@ -198,9 +200,7 @@ def result_catcher(raw_input):
         'sentence': tagged_sentence,
         'entities': entities
     }
-
     
-
 def tag_math_entities(text):
     """
     Identifies and tags mathematical expressions and equations in text.
