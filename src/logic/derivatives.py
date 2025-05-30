@@ -156,11 +156,11 @@ class Derivative:
         
     
     def chain_rule(self, depth = 0, subs = None):
-        if isinstance(self.expr, sympy.Pow):
-            return self.power_rule()
-        elif isinstance(self.expr, sympy.Mul) or isinstance(self.expr, sympy.Add):
+        # if isinstance(self.expr, sympy.Pow):
+        #     return self.power_rule()
+        if isinstance(self.expr, sympy.Mul) or isinstance(self.expr, sympy.Add):
             return sympy.diff(self.expr, self.variable), sympy.diff(self.expr, self.variable)
-        elif isinstance(self.expr, sympy.Function):
+        elif isinstance(self.expr, sympy.Function) or isinstance(self.expr, sympy.Pow):
             self.args = list(self.expr.args)
             
             inner_function_form = None
@@ -175,7 +175,10 @@ class Derivative:
             temp_function_form = self.substitute(self.expr, temp_subs_dict)
             subs.append(sympy.Eq(sympy.Derivative(self.expr, self.variable), sympy.Derivative(temp_function_form, self.variable)))
             
-            function_form = sympy.diff(self.expr.func(f))
+            if isinstance(self.expr, sympy.Function):
+                function_form = sympy.diff(self.expr.func(f))
+            else:
+                function_form = sympy.diff(self.expr.func(f, self.args[1]))
             subs.append(sympy.Eq(sympy.Derivative(self.expr, self.variable), function_form))
             temp_subs_dict = {f: self.args[0]}
             temp_function_form = self.substitute(function_form, temp_subs_dict)
