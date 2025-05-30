@@ -159,7 +159,7 @@ class Derivative:
         # if isinstance(self.expr, sympy.Pow):
         #     return self.power_rule()
         if isinstance(self.expr, sympy.Mul) or isinstance(self.expr, sympy.Add):
-            return sympy.diff(self.expr, self.variable), sympy.diff(self.expr, self.variable)
+            return sympy.diff(self.expr, self.variable), sympy.diff(self.expr, self.variable), []
         elif isinstance(self.expr, sympy.Function) or isinstance(self.expr, sympy.Pow):
             self.args = list(self.expr.args)
             
@@ -202,7 +202,7 @@ class Derivative:
             if inner_function_form is not None:
                 subs_dict = {sympy.Derivative(f, self.variable) : inner_function_form}
                 function_form = self.substitute(function_form, subs_dict)
-                
+            
             return function_form, symbolic_form, subs
         else:
             raise UnsupportedDerivativeRule()
