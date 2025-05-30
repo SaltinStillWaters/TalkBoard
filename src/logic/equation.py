@@ -8,11 +8,16 @@ from .math_errors import MultipleDerivationError, MultipleIntegrationError, Deri
 class Equation(MathEnt):
     def __init__(self, equation: str = ""):
         super().__init__()
-        equation = equation.split("=")
-        self.eq = sympy.Eq(
-            sympy.parse_expr(equation[0], evaluate = False, transformations='all'),
-            sympy.parse_expr(equation[1], evaluate = False, transformations='all')
-        )
+        try:
+            self.eq = MathEnt.evaluate(equation)
+        except:
+            equation = equation.split('=')
+            lhs = sympy.parse_expr(equation[0], evaluate = False, transformations='all')
+            rhs = sympy.parse_expr(equation[1], evaluate = False, transformations='all')
+            self.eq = sympy.Eq(
+                lhs,
+                rhs
+            )
         self._history = [str(self)]
         
         self.in_derivation = False
@@ -201,7 +206,9 @@ class Equation(MathEnt):
     def product_rule(self):
         if not self.in_derivation:
             raise DerivativeSetupError()
-        function_form, symbolic_form = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).product_rule()
+        function_form, symbolic_form, substitutions = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).product_rule()
+        for sub in substitutions:
+            self._history.append(str(sub.lhs) + " = " + str(sub.rhs))
         self._history.append(str(self.eq.lhs) + '=' + str(function_form))
         self._history.append(str(self.eq.lhs) + '=' + str(symbolic_form))
         self.eq = sympy.Eq(
@@ -209,6 +216,7 @@ class Equation(MathEnt):
             sympy.parse_expr(str(symbolic_form), evaluate = False)
         )
         self.in_derivation = False
+        return len(substitutions) + 2  # +2 for the function form and symbolic form
     
     def quotient_rule(self):
         if not self.in_derivation:
@@ -342,11 +350,15 @@ class Equation(MathEnt):
         if index < 0:
             return sympy.latex(self.eq)
         else:
-            if MathEnt.is_eq(self._history[index]):
-                return sympy.latex(Equation(self._history[index]).eq)
-            else:
-                expr = sympy.parse_expr(self._history[index], evaluate = False)
-                return sympy.latex(expr)
+            try:
+                eq = MathEnt.evaluate(self._history[index])
+                return sympy.latex(eq)
+            except:
+                if MathEnt.is_eq(self._history[index]):
+                    return sympy.latex(Equation(self._history[index]).eq)
+                else:
+                    expr = sympy.parse_expr(self._history[index], evaluate = False, transformations='all')
+                    return sympy.latex(expr)
     
     def __str__(self):
         return str(self.eq.lhs) + " = " + str(self.eq.rhs)

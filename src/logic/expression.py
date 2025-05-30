@@ -7,7 +7,10 @@ import sympy
 class Expression(MathEnt):
     def __init__(self, expression: str = ""):
         super().__init__()
-        self.expr = sympy.parse_expr(expression, evaluate = False, transformations='all')
+        try:
+            self.expr = MathEnt.evaluate(expression)
+        except:
+            self.expr = sympy.parse_expr(expression, evaluate = False, transformations='all')
         self._history = [str(self)]
         
         self.in_derivation = False
@@ -79,13 +82,16 @@ class Expression(MathEnt):
     def product_rule(self):
         if not self.in_derivation:
             raise DerivativeSetupError()
-        function_form, symbolic_form = Derivative(self.expr.args[0], self.expr.args[1]).product_rule()
+        function_form, symbolic_form, substitutions = Derivative(self.expr.args[0], self.expr.args[1]).product_rule()
         if function_form == None and symbolic_form == None:
             return
-        self._history.append(str(function_form))
+        for sub in substitutions:
+            self._history.append(sympy.srepr(sub))
+            print('PUT:', sub)
+        self._history.append(sympy.srepr(function_form))
         self._history.append(str(symbolic_form))
-        self.expr = sympy.parse_expr(str(symbolic_form), evaluate = False)
         self.in_derivation = False
+        return len(substitutions) + 2
     
     def quotient_rule(self):
         if not self.in_derivation:
@@ -175,18 +181,25 @@ class Expression(MathEnt):
         
     
     def latexify(self, index : int = -1) -> str:
+        print('LATEXIFYING:', self._history[index])
         if index < 0:
             return sympy.latex(self.expr)
         else:
-            if MathEnt.is_expr(self._history[index]):
-                return sympy.latex(Expression(self._history[index]).expr)
-            else:
-                equation = self._history[index].split("=")
-                eq = sympy.Eq(
-                    sympy.parse_expr(equation[0], evaluate = False),
-                    sympy.parse_expr(equation[1], evaluate = False)
-                )
-                return sympy.latex(eq)
+            try:
+                expr = MathEnt.evaluate(self._history[index])
+                return sympy.latex(expr)
+            except:
+                if MathEnt.is_expr(self._history[index]):
+                    return sympy.latex(Expression(self._history[index]).expr)
+                else:
+                    equation = self._history[index].split('=')
+                    lhs = sympy.parse_expr(equation[0], evaluate = False, transformations='all')
+                    rhs = sympy.parse_expr(equation[1], evaluate = False, transformations='all')
+                    eq = sympy.Eq(
+                        lhs,
+                        rhs
+                    )
+                    return sympy.latex(eq)
     
     def __str__(self) -> str:
         return str(self.expr)
