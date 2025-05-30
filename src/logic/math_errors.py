@@ -3,11 +3,11 @@ class InapplicableMethodError(Exception):
         super().__init__(message)
         
 class DerivativeSetupError(Exception):
-    def __init__(self, message="MathEnt is not in derivative state yet."):
+    def __init__(self, message="Statement is not in derivative state yet."):
         super().__init__(message)
 
 class IntegralSetupError(Exception):
-    def __init__(self, message="MathEnt is not in integral state yet."):
+    def __init__(self, message="Statement is not in integral state yet."):
         super().__init__(message)
 
 class UnsupportedIntegrationStep(Exception):
