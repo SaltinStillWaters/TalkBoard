@@ -253,7 +253,6 @@ COMMAND_HANDLERS = {
     'quotient_rule': handle_0_ctx,
     'power_rule': handle_0_ctx,
     'chain_rule': handle_0_ctx,
-    'simplify': handle_0_ctx,
     'distribute': handle_0_ctx,
     
     'execute_differentiation': handle_0_ctx,
@@ -267,6 +266,7 @@ COMMAND_HANDLERS = {
     'div': handle_1_expr,
     'raise_to': handle_1_expr,
     'factor_out': handle_1_expr,
+    'simplify': handle_1_expr,
     
     'transpose_term': handle_transpose,
     'transpose_all': handle_transpose,
