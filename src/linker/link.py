@@ -14,7 +14,7 @@ import time
 def getTargetsAndTypes(command_ent, exp_eq_ents, exp_eq_list, doc):
     try:
         targets_dict = get_target(command_ent, exp_eq_ents, doc)
-        print(targets_dict)
+        # print(targets_dict)
         target_index = targets_dict.get('target_index')
         if target_index is not None:
             main_target = exp_eq_list[targets_dict.get('target_index')].get('text')
@@ -44,7 +44,7 @@ def getTargetsAndTypes(command_ent, exp_eq_ents, exp_eq_list, doc):
 def linker(board, audio_text: str, exp_eq_list: list[dict]):
     doc = NLP_PIPELINE(audio_text)
 
-    print('doc ents:', doc.ents)
+    # print('doc ents:', doc.ents)
     command, packed_ents = get_command(doc, doc.ents, audio_text)
     main_target, main_type, respect_target, respect_type = getTargetsAndTypes(command.get('ent'), packed_ents.get('exp_eq'), exp_eq_list, doc)
     direction = get_direction(command.get('ent'), packed_ents.get('command_attribute', []))
@@ -64,7 +64,15 @@ def linker(board, audio_text: str, exp_eq_list: list[dict]):
     )
     
     try:
-        print(command, direction, main_target, respect_target, packed_ents, exp_eq_list)
+        print(
+            "command:", command,
+            "| direction:", direction,
+            "| main_target:", main_target,
+            "| respect_target:", respect_target,
+            "| packed_ents:", packed_ents,
+            "| exp_eq_list:", exp_eq_list,
+        )
+
         handler_fn = COMMAND_HANDLERS.get(command.get('text'))
         if handler_fn:
             handler_fn(ctx)

@@ -104,7 +104,7 @@ def get_span(doc, pattern: str):
 def get_target(command_ent, exp_eq_ents, doc):
     command_root = command_ent.root
     next_cmd_token = doc[command_ent.end] if command_ent and command_ent.end < len(doc) else None
-    print('next cmd token:', next_cmd_token)
+    # print('next cmd token:', next_cmd_token)
 
     respect_span = get_span(doc, r'respect')
     respect_root = respect_span.root if respect_span else None
@@ -124,13 +124,13 @@ def get_target(command_ent, exp_eq_ents, doc):
                 next_token == math_ent[0]
             )
             if is_related:
-                print('is with respect')
+                # print('is with respect')
                 result['respect_index'] = index
                 result['respect_type'] = ent_type
                 continue
             else:
-                print('>>is with respect')
-            
+                # print('>>is with respect')
+                pass
 
         is_related = (
             is_connected(math_ent, command_root) or

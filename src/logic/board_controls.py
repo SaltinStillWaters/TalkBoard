@@ -89,7 +89,6 @@ class BoardFile(QWidget):
         print('redisplay', index, len(self.board_data.math_ent_list))
         """Redisplays the latest state of an existing equation/expression."""
         if index < 0 or index >= len(self.board_data.math_ent_list):
-            print('toast')
             Toast(f"Invalid index {index}.", 2000, self.scrollarea)
             return
 
@@ -409,10 +408,8 @@ class BoardFile(QWidget):
                     self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, math_ent.get_history_len()+i))
             elif command[0] == 'integrate':
                 if len(command) > 1:
-                    print('INTEGRATING with exp')
                     math_ent.setup_integration(Expression(command[1]))
                 else:
-                    print('INTEGRATING without exp')
                     math_ent.setup_integration()
                 self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, math_ent.get_history_len()-1))
             elif command[0] == 'execute_integrate':
@@ -464,6 +461,7 @@ class BoardFile(QWidget):
                 self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, math_ent.get_history_len()-1))
             else:
                 print('Unrecognized command:', command[0])
+                Toast(f'Unrecognized command: {command[0]}', 2000, self.scrollarea)
             self.board_data_changed()
             self.gen_board(new_added_ents)
         except Exception as e:
