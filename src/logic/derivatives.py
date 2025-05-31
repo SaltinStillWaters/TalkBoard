@@ -59,6 +59,9 @@ class Derivative:
             symbolic_funcs.append(f)
             subs_dict[f] = factor
             subs_dict[sympy.Derivative(f, self.variable)] = sympy.diff(factor, self.variable)
+            
+        for eq in subs[:]:
+            subs.append(sympy.Eq(sympy.Derivative(eq.lhs, self.variable), sympy.diff(eq.rhs, self.variable)))
         
         symbolic_product = sympy.Mul(*symbolic_funcs)
         function_form = sympy.diff(symbolic_product, self.variable)
@@ -92,7 +95,7 @@ class Derivative:
         
         subs_dict = {f: numerator, g: denominator, sympy.Derivative(f, self.variable): sympy.diff(numerator, self.variable), sympy.Derivative(g, self.variable): sympy.diff(denominator, self.variable)}
         
-        subs = [sympy.Eq(f, numerator), sympy.Eq(g, denominator)]
+        subs = [sympy.Eq(f, numerator), sympy.Eq(g, denominator), sympy.Eq(sympy.Derivative(f, self.variable), sympy.diff(numerator, self.variable)), sympy.Eq(sympy.Derivative(g, self.variable), sympy.diff(denominator, self.variable))]
         
         function_form = sympy.Add(sympy.Mul(g, sympy.Derivative(f, self.variable), evaluate=False), -sympy.Mul(f, sympy.Derivative(g, self.variable), evaluate = False), evaluate=False) / (g**2)
         
