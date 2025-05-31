@@ -2,6 +2,7 @@ import time
 import json
 import threading
 import queue
+import re
 from enum import Enum
 
 import sounddevice as sd
@@ -146,20 +147,22 @@ class ASR:
                 
                 if _rec.AcceptWaveform(data):
                     res = _rec.Result()
-                    res = json.loads(res).get('text', '').strip()
+                    res = json.loads(res).get('text', '')
+                    res = re.sub(r'\[unk\]', '', res)
+                    res = re.sub(r'\s+', ' ', res)
                     res = res.removeprefix('the').strip()
                     
                     if res and not res == '[unk]' and not res == 'the':
                         a = time.time()
                         self.reset_asr_state()
-                        # print('reset time:', time.time() - a)
+                        print('reset time:', time.time() - a)
                         
                         a = time.time()
                         processed = result_catcher(res)
-                        # print('minor processing time:', time.time() - a)
+                        print('minor processing time:', time.time() - a)
 
                         print('\n\n>', processed)
-                        # print(f'whole processing time:', time.time() - primal_start)
+                        print(f'whole processing time:', time.time() - primal_start)
                         ASR.signal_bridge.result_ready.emit(ASR._board, processed)
                         primal_start = time.time()
             self.stop_mic()

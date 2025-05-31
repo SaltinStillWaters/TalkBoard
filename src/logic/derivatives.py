@@ -48,8 +48,24 @@ class Derivative:
         
         self.args = list(self.expr.args)
         
-        if sum(not self.is_constant(arg) for arg in self.args) < 2:
+        final_args = [[]]
+        for arg in self.args:
+            final_args[-1].append(arg)
+            if not self.is_constant(arg):
+                final_args.append([])
+        if len(final_args) < 3:
             return None, sympy.diff(self.expr, self.variable), []
+
+        final_args[-2].extend(final_args[-1])
+        final_args.pop()
+        
+        self.args = []
+        
+        for arg in final_args:
+            if len(arg) > 1:
+                self.args.append(sympy.Mul(*arg))
+            else:
+                self.args.append(arg[0])
         
         subs = []
         

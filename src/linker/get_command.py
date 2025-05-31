@@ -12,6 +12,7 @@ Patterns that map the spoken command to its equivalent
     specific command
 '''
 _raw_patterns = {
+    'apply_no_method': r'(apply|use)',
     'setup_no_method': r'\b(let|lets)\b',
     'setup': r'\b(say|have|define|write|set)\b',
     'graph': r'\b(graph|draw|plot|illustrate|redraw)\b',
@@ -60,6 +61,7 @@ def get_command(doc, doc_ents: tuple, text: str):
     result = {}
     
     for cmd_ent in packed_ents.get('command', []):
+        print(cmd_ent)
         for cmd_type, pattern in _cmd2op.items():
             if cmd_ent.text == 'rule':
                 cmd_ent = expand_ent_with_previous(cmd_ent)
@@ -69,6 +71,10 @@ def get_command(doc, doc_ents: tuple, text: str):
                 result['ent'] = cmd_ent
                 # if cmd_type.endswith('_rule'):
                 #     result['text'] += '_rule'
+                # if cmd_type == 'apply' or cmd_type == 'use':
+                #     result['text'] += '_no_method'
+                # else:
+                #     break
                 break
             # print('did not go')
         if result and 'no_method' not in result['text']: #allow no_method to be overwritten

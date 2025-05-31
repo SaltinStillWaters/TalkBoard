@@ -42,6 +42,7 @@ def getTargetsAndTypes(command_ent, exp_eq_ents, exp_eq_list, doc):
     return main_target, main_type, respect_target, respect_type
 
 def linker(board, audio_text: str, exp_eq_list: list[dict]):
+    a = time.time()
     doc = NLP_PIPELINE(audio_text)
 
     # print('doc ents:', doc.ents)
@@ -82,3 +83,4 @@ def linker(board, audio_text: str, exp_eq_list: list[dict]):
         print(e)
         traceback.print_exc()
         Toast('Please try again.', 2000, ctx.board.parent)
+    print('POST ASR TIME:', time.time() - a)

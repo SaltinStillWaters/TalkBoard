@@ -2,9 +2,9 @@ from word2number import w2n
 import re
 
 # Math detection patterns - Enhanced to better capture nested functions
-pattern_expr = r'(^|\s)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*)((\+|\-|(\*\*)|\*|\/|\^)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*))*($|\s)'
+pattern_expr = r'(^|\s)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt|x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*)((\+|\-|(\*\*)|\*|\/|\^)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt|x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*))*($|\s)'
 
-pattern_eq = r'(^|\s)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*)((\+|\-|(\*\*)|\*|\/|\^)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*))*\=(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*)((\+|\-|(\*\*)|\*|\/|\^)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*))*($|\s)'
+pattern_eq = r'(^|\s)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt|x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*)((\+|\-|(\*\*)|\*|\/|\^)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt|x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*))*\=(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt|x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*)((\+|\-|(\*\*)|\*|\/|\^)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt|x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*))*($|\s)'
 
 # Word to number mappings
 supported_nums = {
@@ -29,21 +29,32 @@ function_phrases = {
     "logarithm of": "log ",
     "log of": "log ",
     "log": "log ",
+    "co sine of": "cos ",
+    "co sine": "cos ",
     "cosine of": "cos ",
+    "cosine": "cos ",
     "cos": "cos ",
-    "cotangent of": "cot ",
+    "co tangent of": "cot ",
+    "co tangent": "cot ",
+    "co tan of": "cot ",
+    "co tan": "cot ",
     "cot": "cot ",
-    "cotan": "cot ",
-    "cotan of": "cot ",
-    "cosecant of": "csc ",
-    "cosec": "csc ",
-    "cosec of": "csc ",
+    "co secant of": "csc ",
+    "co second of": "csc ",
+    "co secant": "csc ",
+    "co second": "csc ",
+    "co sec of": "csc ",
+    "co sec": "csc ",
     "sine of": "sin ",
     "sine": "sin ",
     "tangent of": "tan ",
+    "tangent": "tan ",
     "tan of": "tan ",
+    "tan": "tan ",
     "secant of": "sec ",
+    "secant": "sec ",
     "sec of": "sec ",
+    "sec": "sec ",
     "exponential of": "exp ",
     "e two the": "exp ",
     "e raised two": "exp ",
@@ -138,6 +149,8 @@ operator_to_symbol = {
     'is equal': '=',
     'equals': '=',
     'equal': '=',
+    'raised the': '^',
+    'raise the': '^',
     'raised two the power of': '^',
     'raise two the power of': '^',
     'raise two power': '^',
@@ -146,6 +159,8 @@ operator_to_symbol = {
     'raise two the': '^',
     'raised two': '^',
     'raise two': '^',
+    'raised': '^',
+    'raise': '^',
 }
 
 def result_catcher(raw_input):
