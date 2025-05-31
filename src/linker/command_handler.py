@@ -223,6 +223,7 @@ COMMAND_HANDLERS = {
     'product_rule': handle_0_ctx,
     'quotient_rule': handle_0_ctx,
     'power_rule': handle_0_ctx,
+    'exponential_rule': handle_0_ctx,
     'chain_rule': handle_0_ctx,
     'distribute': handle_0_ctx,
     

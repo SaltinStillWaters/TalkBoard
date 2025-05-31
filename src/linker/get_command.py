@@ -32,7 +32,7 @@ _raw_patterns = {
     'quotient_rule': r'\bquotient\s*(rule)?\b',
     'power_rule': r'\bpower\s*(rule)?\b',
     'chain_rule': r'\bchain\s*(rule)?\b',
-    # 'exponential_rule': r'\b(exponential|exponent)\s*(rule)?\b', #no exponent rule?
+    'exponential_rule': r'\b(exponential|exponent)\s*(rule)?\b', #no exponent rule?
     
     'simplify_no_method': r'\bsimplify\b',
     'differentiate_no_method': r'\b(deriv|differenti)',
