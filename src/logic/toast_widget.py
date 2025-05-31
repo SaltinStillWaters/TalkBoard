@@ -6,6 +6,7 @@ class Toast(QWidget):
         super().__init__(parent)
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.ToolTip)
         self.setAttribute(Qt.WA_TranslucentBackground)
+        self.parent = parent
         if color is not None:
             self.setStyleSheet(f"""
                 QLabel {{
@@ -32,14 +33,7 @@ class Toast(QWidget):
         
         self.resize(label.size())
         
-        if parent:
-            # Get the global center-bottom of the parent
-            parent_rect = parent.rect()
-            global_pos = parent.mapToGlobal(parent_rect.center())
-            global_pos2 = parent.mapToGlobal(parent_rect.topLeft())
-            x = global_pos.x() - self.width() // 2
-            y = global_pos2.y() + 20
-            self.move(x, y)
+        
             
         self.opacity_effect = QGraphicsOpacityEffect(self)
         self.setGraphicsEffect(self.opacity_effect)
@@ -48,6 +42,16 @@ class Toast(QWidget):
 
         # Automatically close after duration
         QTimer.singleShot(duration, lambda: self.fade_out(1000))
+        
+    def showEvent(self, event):
+        if self.parent:
+            # Get the global center-bottom of the parent
+            parent_rect = self.parent.rect()
+            global_pos = self.parent.mapToGlobal(parent_rect.center())
+            global_pos2 = self.parent.mapToGlobal(parent_rect.topLeft())
+            x = global_pos.x() - self.width() // 2
+            y = global_pos2.y() + 10
+            self.move(x, y)
         
     def fade_out(self, duration):
         try:

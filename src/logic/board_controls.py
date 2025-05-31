@@ -66,10 +66,6 @@ class BoardFile(QWidget):
         self.clear_board()
         self.gen_board()
         
-        self.add_math_ent('x = y + 1')
-        self.modify_math_ent(['differentiate'])
-        self.modify_math_ent(['quotient_rule'])
-        
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setPen(self.color)
@@ -469,8 +465,8 @@ class BoardFile(QWidget):
             self.board_data_changed()
             self.gen_board(new_added_ents)
         except Exception as e:
-            print(str(e))
-            Toast(str(e), 2000, self.scrollarea)
+            print('EXCEPTION CAUGHT IN MODIFICATION:', str(e))
+            Toast(str(e), 2000, parent=self.scrollarea)
                 
     
     def add_graph(self, index = None):
