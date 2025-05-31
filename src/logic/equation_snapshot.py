@@ -88,14 +88,14 @@ class EquationSnapshot(QWidget):
         latex_str = self.__math_ent_wrapper.math_ent.latexify(self.__index)
         
         fig = plt.figure()
-        plt.text(0.5, 0.5, f'${latex_str}$', fontsize=100, ha='left', va='center')
+        plt.text(0.5, 0.5, f'${latex_str}$', fontsize=120, ha='left', va='center')
         plt.axis('off')
 
         plt.savefig('latex-temp.svg', format='svg', dpi = 500, bbox_inches='tight', pad_inches = 0)
     
         svg = svgutils.transform.fromfile('latex-temp.svg')
         orig_svg = svgutils.compose.SVG('latex-temp.svg')
-        scale = 0.5
+        scale = 0.4
         orig_svg.scale(scale)
         
         width = str(float(svg.width.replace('pt', '')) * scale) + 'pt'
