@@ -131,7 +131,7 @@ class Expression(MathEnt):
         function_form, symbolic_form, substitutions = Derivative(self.expr.args[0], self.expr.args[1]).exponential_rule()
         for sub in substitutions:
             self._history.append(sympy.srepr(sub))
-        self._history.append(sympy.srep(function_form))
+        self._history.append(sympy.srepr(function_form))
         self._history.append(str(symbolic_form))
         self.expr = symbolic_form
         self.in_derivation = False
