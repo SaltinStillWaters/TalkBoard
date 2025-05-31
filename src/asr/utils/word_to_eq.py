@@ -2,9 +2,9 @@ from word2number import w2n
 import re
 
 # Math detection patterns - Enhanced to better capture nested functions
-pattern_expr = r'(^|\s)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*)((\+|\-|(\*\*)|\*|\/|\^)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*))*($|\s)'
+pattern_expr = r'(^|\s)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*)((\+|\-|(\*\*)|\*|\/|\^)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*))*($|\s)'
 
-pattern_eq = r'(^|\s)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*)((\+|\-|(\*\*)|\*|\/|\^)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*))*\=(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*)((\+|\-|(\*\*)|\*|\/|\^)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*))*($|\s)'
+pattern_eq = r'(^|\s)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*)((\+|\-|(\*\*)|\*|\/|\^)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*))*\=(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*)((\+|\-|(\*\*)|\*|\/|\^)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*))*($|\s)'
 
 # Word to number mappings
 supported_nums = {
@@ -46,7 +46,10 @@ function_phrases = {
     "sec of": "sec ",
     "exponential of": "exp ",
     "e two the": "exp ",
+    "cube root of": "cbrt ",
+    "cube root": "cbrt ",
     "square root of": "sqrt ",
+    "square root": "sqrt ",
     "squared": "^2 ",
     "square": "^2 ",
     "cubed": "^3 ",
@@ -135,6 +138,8 @@ operator_to_symbol = {
     'equal': '=',
     'raised two the power of': '^',
     'raise two the power of': '^',
+    'raise two power': '^',
+    'raise two power': '^',
     'raised two the': '^',
     'raise two the': '^',
     'raised two': '^',
