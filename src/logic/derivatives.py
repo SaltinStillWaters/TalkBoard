@@ -6,9 +6,13 @@ class Derivative:
         self.expr = expr
         self.variables = expr.free_symbols
         self.valid = True
-        if len(self.variables) != 1:
+        count = len(self.variables)
+        if count != 1:
             self.valid = False
-            raise MultiplePossibleVariablesError()
+            if count > 1:
+                raise MultiplePossibleVariablesError()
+            elif count < 1:
+                raise InapplicableMethodError('No variables found in the expression.')
         self.variable = list(self.variables)[0]
     
     def is_valid(self):
@@ -40,7 +44,7 @@ class Derivative:
         subs_dict = {}
         
         if not isinstance(self.expr, sympy.Mul):
-            raise InapplicableMethodError()
+            raise InapplicableMethodError('Product Rule not applicable.')
         
         self.args = list(self.expr.args)
         
@@ -65,7 +69,7 @@ class Derivative:
     
     def quotient_rule(self):
         if not isinstance(self.expr, sympy.Mul):
-            raise InapplicableMethodError()
+            raise InapplicableMethodError('Quotient Rule not applicable.')
         
         self.args = list(self.expr.args)
         
@@ -98,7 +102,7 @@ class Derivative:
     
     def power_rule(self):
         if not isinstance(self.expr, sympy.Pow):
-            raise InapplicableMethodError()
+            raise InapplicableMethodError('Power Rule not applicable.')
         
         self.args = list(self.expr.args)
         
@@ -127,7 +131,7 @@ class Derivative:
 
     def exponential_rule(self):
         if not isinstance(self.expr, sympy.Pow):
-            raise InapplicableMethodError()
+            raise InapplicableMethodError('Exponential Rule not applicable.')
         
         self.args = list(self.expr.args)
         
