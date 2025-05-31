@@ -65,7 +65,11 @@ class BoardFile(QWidget):
         
         self.clear_board()
         self.gen_board()
-
+        
+        self.add_math_ent('x = y + 1')
+        self.modify_math_ent(['differentiate'])
+        self.modify_math_ent(['quotient_rule'])
+        
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setPen(self.color)

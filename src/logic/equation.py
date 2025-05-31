@@ -65,7 +65,7 @@ class Equation(MathEnt):
                     sympy.Add(self.eq.lhs, -math_ent.expr, evaluate=False),
                     sympy.Add(self.eq.rhs, -math_ent.expr, evaluate=False)
                 )
-            self._history.append(sympy.srepr(self.eq))
+            self._history.append(str(self))
             
     def mult(self, math_ent : Expression, specifier = None):
         if isinstance(math_ent, Expression):
@@ -211,14 +211,18 @@ class Equation(MathEnt):
             return
         for sub in substitutions:
             self._history.append(sympy.srepr(sub))
-        self._history.append(sympy.srepr(sympy.Eq(self.eq.lhs, function_form)))
+        
+        size = 1
+        if function_form is not None:
+            self._history.append(sympy.srepr(sympy.Eq(self.eq.lhs, function_form)))
+            size += 1
         self._history.append(str(self.eq.lhs) + '=' + str(symbolic_form))
         self.eq = sympy.Eq(
             self.eq.lhs,
             symbolic_form
         )
         self.in_derivation = False
-        return len(substitutions) + 2  # +2 for the function form and symbolic form
+        return len(substitutions) + size
     
     def quotient_rule(self):
         if not self.in_derivation:
@@ -228,14 +232,18 @@ class Equation(MathEnt):
             return
         for sub in substitutions:
             self._history.append(sympy.srepr(sub))
-        self._history.append(sympy.srepr(sympy.Eq(self.eq.lhs, function_form)))
+            
+        size = 1
+        if function_form is not None:
+            self._history.append(sympy.srepr(sympy.Eq(self.eq.lhs, function_form)))
+            size += 1
         self._history.append(str(self.eq.lhs) + '=' + str(symbolic_form))
         self.eq = sympy.Eq(
             self.eq.lhs,
             symbolic_form
         )
         self.in_derivation = False
-        return len(substitutions) + 2  # +2 for the function form and symbolic form
+        return len(substitutions) + size
     
     def power_rule(self):
         if not self.in_derivation:

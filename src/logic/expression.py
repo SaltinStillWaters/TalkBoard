@@ -28,7 +28,8 @@ class Expression(MathEnt):
     def sub(self, math_ent, *args):
         if isinstance(math_ent, Expression):
             self.expr = sympy.Add(self.expr, -math_ent.expr, evaluate=False)
-            self._history.append(sympy.srepr(self.expr))
+            print(str(self))
+            self._history.append(str(self))
             
     def mult(self, math_ent, *args):
         if isinstance(math_ent, Expression):
@@ -87,11 +88,14 @@ class Expression(MathEnt):
             return
         for sub in substitutions:
             self._history.append(sympy.srepr(sub))
-        self._history.append(sympy.srepr(function_form))
+        size = 1
+        if function_form is not None:
+            self._history.append(sympy.srepr(function_form))
+            size += 1
         self._history.append(str(symbolic_form))
         self.expr = symbolic_form
         self.in_derivation = False
-        return len(substitutions) + 2
+        return len(substitutions) + size
     
     def quotient_rule(self):
         if not self.in_derivation:
@@ -101,11 +105,14 @@ class Expression(MathEnt):
             return
         for sub in substitutions:
             self._history.append(sympy.srepr(sub))
-        self._history.append(sympy.srepr(function_form))
+        size = 1
+        if function_form is not None:
+            self._history.append(sympy.srepr(function_form))
+            size += 1
         self._history.append(str(symbolic_form))
         self.expr = symbolic_form
         self.in_derivation = False
-        return len(substitutions) + 2
+        return len(substitutions) + size
     
     def power_rule(self):
         if not self.in_derivation:

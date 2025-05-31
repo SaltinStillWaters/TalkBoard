@@ -45,7 +45,7 @@ class Derivative:
         self.args = list(self.expr.args)
         
         if sum(not self.is_constant(arg) for arg in self.args) < 2:
-            return sympy.diff(self.expr, self.variable), sympy.diff(self.expr, self.variable)
+            return None, sympy.diff(self.expr, self.variable), []
         
         subs = []
         
