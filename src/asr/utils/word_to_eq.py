@@ -46,6 +46,8 @@ function_phrases = {
     "sec of": "sec ",
     "exponential of": "exp ",
     "e two the": "exp ",
+    "e raised two": "exp ",
+    "e raised": "exp ",
     "cube root of": "cbrt ",
     "cube root": "cbrt ",
     "square root of": "sqrt ",

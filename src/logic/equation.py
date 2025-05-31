@@ -262,16 +262,17 @@ class Equation(MathEnt):
     def exponential_rule(self):
         if not self.in_derivation:
             raise DerivativeSetupError()
-        _, symbolic_form, substitutions = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).exponential_rule()
+        function_form, symbolic_form, substitutions = Derivative(self.eq.rhs.args[0], self.eq.rhs.args[1]).exponential_rule()
         for sub in substitutions:
             self._history.append(sympy.srepr(sub))
+        self._history.append(sympy.srepr(sympy.Eq(self.eq.lhs, function_form)))
         self._history.append(str(self.eq.lhs) + '=' + str(symbolic_form))
         self.eq = sympy.Eq(
             self.eq.lhs,
             symbolic_form
         )
         self.in_derivation = False
-        return len(substitutions) + 1
+        return len(substitutions) + 2
     
     def chain_rule(self):
         if not self.in_derivation:

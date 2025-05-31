@@ -133,6 +133,9 @@ class Derivative:
         return function_form, symbolic_form, []
 
     def exponential_rule(self):
+        if isinstance(self.expr, sympy.exp):
+            return self.chain_rule()
+        
         if not isinstance(self.expr, sympy.Pow):
             raise InapplicableMethodError('Exponential Rule not applicable.')
         
@@ -154,12 +157,14 @@ class Derivative:
         
         diff = sympy.diff(exponent, self.variable)
         
-        subs = {f: exponent, sympy.Derivative(f, self.variable): diff}
+        subs_dict = {f: exponent, sympy.Derivative(f, self.variable): diff}
+        
+        subs = [sympy.Eq(f, exponent), sympy.Eq(sympy.Derivative(f, self.variable), diff)]
         
         function_form = base ** exponent * sympy.ln(base) * sympy.Derivative(f, self.variable)
-        symbolic_form = self.substitute(function_form, subs)
+        symbolic_form = self.substitute(function_form, subs_dict)
         
-        return function_form, symbolic_form, []
+        return function_form, symbolic_form, subs
         
     
     def chain_rule(self, depth = 0, subs = None):

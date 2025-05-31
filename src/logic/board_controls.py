@@ -402,6 +402,10 @@ class BoardFile(QWidget):
                 new_added_ents = math_ent.power_rule()
                 for i in range(-new_added_ents, 0):
                     self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, math_ent.get_history_len()+i))
+            elif command[0] == 'exponential_rule':
+                new_added_ents = math_ent.exponential_rule()
+                for i in range(-new_added_ents, 0):
+                    self.board_data.math_ent_seq.append((self.board_data.current_math_ent_index, math_ent.get_history_len()+i))
             elif command[0] == 'chain_rule':
                 new_added_ents = math_ent.chain_rule()
                 for i in range(-new_added_ents, 0):
