@@ -217,7 +217,9 @@ def result_catcher(raw_input):
 
     tagged_sentence, entities = tag_math_entities(result)
 
+    tagged_sentence = re.sub(r'/2', ' have ', tagged_sentence)
     tagged_sentence = re.sub(r'/', ' divide it ', tagged_sentence)
+    tagged_sentence = re.sub(r'\s+', ' ', tagged_sentence)
 
     print('PROCESSED:', tagged_sentence)
     return {
@@ -262,7 +264,9 @@ def tag_math_entities(text):
     for match in re.finditer(pattern_eq, text):
         entities.append({'text': match.group().strip(), 'type': 'equation'})
     
-    text = re.sub(pattern_eq, ' <equation> ', text)
+    for entity in entities:
+        if entity['type'] == 'equation':
+            text = text.replace(entity['text'], ' <equation> ')
 
     # Find expressions (exclude those already detected as equations)
     for match in re.finditer(pattern_expr, text):
