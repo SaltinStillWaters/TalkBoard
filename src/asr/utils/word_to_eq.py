@@ -2,9 +2,9 @@ from word2number import w2n
 import re
 
 # Math detection patterns - Enhanced to better capture nested functions
-pattern_expr = r'(^|\s)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt|x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*)((\+|\-|(\*\*)|\*|\/|\^)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt|x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*))*($|\s)'
+pattern_expr = r'(^|\s)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt|pi|x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*)((\+|\-|(\*\*)|\*|/|\^)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt|pi|x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*))*($|\s)'
 
-pattern_eq = r'(^|\s)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt|x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*)((\+|\-|(\*\*)|\*|\/|\^)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt|x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*))*\=(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt|x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*)((\+|\-|(\*\*)|\*|\/|\^)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt|x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*))*($|\s)'
+pattern_eq = r'(^|\s)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt|pi|x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*)((\+|\-|(\*\*)|\*|/|\^)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt|pi|x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*))*\=(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt|pi|x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*)((\+|\-|(\*\*)|\*|/|\^)(((\(|\)|\s)*)(\+|\-)*((\(|\)|\s)*)((sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt)((\(|\)|\s)*))*((\(|\)|\s)*)(\+|-)*((\(|\)|\s)*)(sin|cos|tan|csc|sec|cot|exp|log|ln|sqrt|cbrt|pi|x|y|z|m|n|(\d(\.(\d)*)?)))+((\(|\)|\s)*))*($|\s)'
 
 # Word to number mappings
 supported_nums = {
@@ -23,6 +23,8 @@ single_digits = {'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 
 
 # Enhanced function phrases with more variations
 function_phrases = {
+    "by" : "pi",
+    "pie" : "pi", 
     "two it" : "to it",
     "natural logarithm of": "ln ",
     "natural log of": "ln ",
@@ -139,9 +141,9 @@ operator_to_symbol = {
     'plus': '+',
     'minus': '-',
     'times': '*',
-    'multiplied by': '*',
+    'multiplied pi': '*',
     'multiplied': '*',
-    'divided by' : '/',
+    'divided pi' : '/',
     'divided': '/',
     'all over': ')/(',
     'over': '/',
@@ -168,7 +170,7 @@ def result_catcher(raw_input):
     Catch the result of the caller to convert keywords to their respective math vals and tag equations and expressions.
     """
     text = raw_input.strip().lower()
-    print('\n\n> raw text:', text)
+    print('\n\n> RAW:', text)
     
     for phrase, func in function_phrases.items():
         text = re.sub(r'(^|\s+)' + re.escape(phrase) + r'($|\s+)', ' ' + func + ' ', text)
@@ -214,10 +216,10 @@ def result_catcher(raw_input):
     result = re.sub(r'\s*\.\s*', '.', result.strip())
 
     tagged_sentence, entities = tag_math_entities(result)
-    print('TAGGED', tagged_sentence)
-    tagged_sentence = re.sub(r'/', ' divide it ', tagged_sentence)
-    print('POST', tagged_sentence)
 
+    tagged_sentence = re.sub(r'/', ' divide it ', tagged_sentence)
+
+    print('PROCESSED:', tagged_sentence)
     return {
         'sentence': tagged_sentence,
         'entities': entities
@@ -264,10 +266,15 @@ def tag_math_entities(text):
 
     # Find expressions (exclude those already detected as equations)
     for match in re.finditer(pattern_expr, text):
+        if match.group().strip() == 'pi':
+            continue
         entities.append({'text': match.group().strip(), 'type': 'expression'})
-
-    # Replace equations and expressions with tags
-    tagged = re.sub(pattern_expr, ' <expression> ', text)
+    
+    for entity in entities:
+        if entity['type'] == 'expression':
+            text = text.replace(entity['text'], ' <expression> ')
+    # tagged = re.sub(pattern_expr, ' <expression> ', text)
+    tagged = re.sub(r'(^|\s)pi(\s|$)', ' by ', text)
 
     return tagged.strip(), entities
 
