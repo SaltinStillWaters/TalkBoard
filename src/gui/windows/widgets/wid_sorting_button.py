@@ -6,7 +6,7 @@ from .wid_hover_button import HoverButton
 class SortButton(HoverButton):
     sort_changed = pyqtSignal(str, str)  # Custom signal emitted when sort settings are changed
 
-    def __init__(self, parent=None):
+    def __init__(self, sort_mode = None, parent=None):
         """
         Initialize the SortButton widget, setting up animations, sorting menu, 
         and default values for sort type and order.
@@ -37,13 +37,23 @@ class SortButton(HoverButton):
         self.setMenu(None)                    # Disable default popup behavior
         self.clicked.connect(self.toggle_menu)  # Connect click to custom toggle
 
-        self.setup_menu()                     # Populate menu items
+        self.setup_menu(sort_mode)                     # Populate menu items
 
-    def setup_menu(self):
+    def setup_menu(self, sort_mode : str = None):
         """
         Set up the drop-down menu for sorting options, including sort-by
         and sort-order headers and their respective actions.
         """
+        
+        init_sort_by = None
+        init_sort_order = None
+        if sort_mode is not None:
+            sort_mode = sort_mode.split("_")
+            init_sort_order = sort_mode[-1].capitalize().strip()
+            init_sort_by = ''
+            for word in sort_mode[:-1]:
+                init_sort_by += word.capitalize() + ' '
+            init_sort_by = init_sort_by.strip()
 
         # Header: Sort By
         lbl_sort_by = QLabel("Sort By")
@@ -58,6 +68,8 @@ class SortButton(HoverButton):
         # Add sort-by options
         for option in ["Alphabetical", "Date Created", "Date Modified"]:
             action = QAction(option, self, checkable=True)
+            if init_sort_by == option:
+                action.setChecked(True)
             self.menu.addAction(action)
             self.sort_by_group.addAction(action)
             # Use lambda to bind the current option
@@ -78,6 +90,8 @@ class SortButton(HoverButton):
         # Add sort-order options
         for option in ["Ascending", "Descending"]:
             action = QAction(option, self, checkable=True)
+            if init_sort_order == option:
+                action.setChecked(True)
             self.menu.addAction(action)
             self.sort_order_group.addAction(action)
             action.triggered.connect(lambda checked, opt=option: self.sort_order_handler(checked, opt))

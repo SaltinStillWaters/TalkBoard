@@ -157,14 +157,10 @@ class UI_SectionWindow(QMainWindow):
             # Home Button - To Dashboard
             self.btn_switch_window = ExpandingButton("btn_dashboard", "board2.png", "Go to Dashboard")
         self.btn_switch_window.clicked.connect(self.switch_window)
-
-        # Settings Button
-        self.btn_settings = ExpandingButton("btn_settings", "settings2.png", "Settings")
         
         # Adding the elements to lyt_navButtons
         self.lyt_nav_buttons.addWidget(self.btn_help)
         self.lyt_nav_buttons.addWidget(self.btn_switch_window)
-        self.lyt_nav_buttons.addWidget(self.btn_settings)
         self.nav_buttons.setLayout(self.lyt_nav_buttons)
 
         # --------------------------------------------------------------------------------------
@@ -203,7 +199,7 @@ class UI_SectionWindow(QMainWindow):
         self.lbl_section.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)  # Expands dynamically   
         
         # Creates a sort button
-        self.btn_sort = SortButton()
+        self.btn_sort = SortButton(self.sort_mode)
         self.btn_sort.sort_changed.connect(self.on_sort_changed)
         
         if (self.section == 'Dashboard'):
@@ -374,7 +370,6 @@ class UI_SectionWindow(QMainWindow):
         search_text = self.nav_search_field.text().strip()
         if search_text not in (None, '', ' '):
             sorted_data = self.filter_files_by_name(board_data, search_text)
-            print('MAY SINESEARCH')
         else:
             sorted_data = self.sort_board_data(board_data)
         
