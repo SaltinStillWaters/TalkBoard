@@ -1,11 +1,17 @@
 import json
 import shutil
+import sys
 from pathlib import Path
 from PyQt5.QtWidgets import QMessageBox
 
+root_dir = Path(sys.executable).parent if hasattr(sys, 'frozen') else None
+
 def read_json_files_from(folder_name):
     # Build the path relative to the working directory
-    target_folder = Path("boards") / folder_name
+    if root_dir is not None:
+        target_folder = root_dir / "boards" / folder_name
+    else:
+        target_folder = Path("boards") / folder_name
 
     json_data_list = []
 
@@ -15,7 +21,7 @@ def read_json_files_from(folder_name):
         raise FileNotFoundError(f"The folder '{folder_name}' does not exist at {target_folder}.")
 
     for file in target_folder.iterdir():
-        if file.suffix == '.json' and file.is_file():
+        if file.suffix.lower() == '.json' and file.is_file():
             filename_without_extension = file.stem
             
             with file.open('r', encoding='utf-8') as f:
@@ -33,7 +39,11 @@ def read_json_files_from(folder_name):
     return json_data_list
 
 def change_board_name(folder_name, filename, new_name):
-    folder_path = Path("boards") / folder_name
+    if root_dir is not None:
+        folder_path = root_dir / "boards" / folder_name
+    else:
+        folder_path = Path("boards") / folder_name
+        
     if not folder_path.exists():
         folder_path.mkdir(parents=True, exist_ok=True)
         return False
@@ -57,8 +67,12 @@ def change_board_name(folder_name, filename, new_name):
         return False
 
 def move_json_file(folder_name, filename, destination_folder):
-    json_file_path = Path("boards") / folder_name / f"{filename}.json"
-    destination_path = Path("boards") / destination_folder / f"{filename}.json"
+    if root_dir is not None:
+        json_file_path = root_dir / "boards" / folder_name / f"{filename}.json"
+        destination_path = root_dir / "boards" / destination_folder / f"{filename}.json"
+    else:
+        json_file_path = Path("boards") / folder_name / f"{filename}.json"
+        destination_path = Path("boards") / destination_folder / f"{filename}.json"
 
     destination_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -82,7 +96,10 @@ def move_json_file(folder_name, filename, destination_folder):
         print("Failed to move JSON file:", e)
 
 def delete_json_file(folder_name, filename):
-    json_file_path = Path("boards") / folder_name / f"{filename}.json"
+    if root_dir is not None:
+        json_file_path = root_dir / "boards" / folder_name / f"{filename}.json"
+    else:
+        json_file_path = Path("boards") / folder_name / f"{filename}.json"
 
     if json_file_path.exists() and json_file_path.is_file():
         json_file_path.unlink()
@@ -91,34 +108,44 @@ def delete_json_file(folder_name, filename):
         print("JSON file does not exist.")
 
 def delete_all_json_files(folder_name):
-    folder_path = Path("boards") / folder_name
+    if root_dir is not None:
+        folder_path = root_dir / "boards" / folder_name
+    else:
+        folder_path = Path("boards") / folder_name
 
     if not folder_path.exists() or not folder_path.is_dir():
         print("Folder does not exist.")
         return
 
     for filename in folder_path.iterdir():
-        if filename.suffix == '.json' and filename.is_file():
+        if filename.suffix.lower() == '.json' and filename.is_file():
             filename.unlink()
 
     print("All JSON files deleted permanently from", folder_name)
 
 def restore_all_json_files(origin_folder, destination_folder):
-    origin_path = Path("boards") / origin_folder
-    destination_path = Path("boards") / destination_folder
+    if root_dir is not None:
+        origin_path = root_dir / "boards" / origin_folder
+        destination_path = root_dir / "boards" / destination_folder
+    else:
+        origin_path = Path("boards") / origin_folder
+        destination_path = Path("boards") / destination_folder
 
     if not origin_path.exists() or not destination_path.exists():
         print("One or both folders do not exist.")
         return
 
     for file in origin_path.iterdir():
-        if file.suffix == ".json" and file.is_file():
+        if file.suffix.lower() == ".json" and file.is_file():
             shutil.move(str(file), str(destination_path / file.name))
 
     print("All JSON files restored from", origin_folder, "to", destination_folder)
     
 def update_json_file(filename, field, new_data, folder_name = ''):
-    json_file_path = Path(folder_name) / f"{filename}.json" if folder_name else Path(f"{filename}.json")
+    if root_dir is not None:
+        json_file_path = root_dir / folder_name / f"{filename}.json" if folder_name else root_dir / f"{filename}.json"
+    else:
+        json_file_path = Path(folder_name) / f"{filename}.json" if folder_name else Path(f"{filename}.json")
     
     try:
         with json_file_path.open('r+', encoding='utf-8') as f:

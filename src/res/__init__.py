@@ -2,9 +2,12 @@ import os
 from PyQt5.QtGui import QIcon, QPixmap, QFontDatabase, QFont
 from PyQt5 import QtCore
 import json
+import sys
+from pathlib import Path
 
 # Base directory for all resources files
-BASE_PATH = os.path.dirname(__file__)
+root_dir = Path(sys._MEIPASS) if hasattr(sys, 'frozen') else None
+BASE_PATH = Path(__file__).resolve().parent if root_dir is None else root_dir / "res"
 
 _font_family = "Arial"  # Default fallback
 

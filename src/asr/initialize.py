@@ -25,9 +25,12 @@ from pathlib import Path
 __all__ = ['init_VOSK']
 
 # Path to the current ASR module
-_ASR_DIR = Path(__file__).resolve().parent
+root_dir = Path(sys.executable).parent if hasattr(sys, 'frozen') else None
+
+_ASR_DIR = Path(__file__).resolve().parent if root_dir is None else root_dir / "asr"
 # Directory to store downloaded/extracted models
 _DEST_DIR = _ASR_DIR / "models"
+_DEST_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def init_VOSK(progress_manager, model_name='en-us-0.22-lgraph', samplerate=16000, is_verbose=False, grammar_filename=None):

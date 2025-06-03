@@ -1,8 +1,11 @@
 import spacy
+import sys
 from pathlib import Path
 
 # Path to the current ASR module
-_CURR_DIR = Path(__file__).resolve().parent
+root_dir = Path(sys._MEIPASS) if hasattr(sys, 'frozen') else None
+
+_CURR_DIR = Path(__file__).resolve().parent if root_dir is None else root_dir / 'spacy_pipeline' / 'dep_parser'
 
 def load_parser(parser_tagger_path='dep_parse'):
     return spacy.load(_CURR_DIR / parser_tagger_path)

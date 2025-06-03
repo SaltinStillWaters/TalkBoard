@@ -1,6 +1,6 @@
 import copy
 import json
-import os
+import sys
 import random
 import math
 
@@ -21,6 +21,7 @@ from .board_data import BoardData
 from .graph_widget import GraphWidget
 from .toast_widget import Toast
 
+root_dir = Path(sys.executable).parent if hasattr(sys, 'frozen') else None
 
 class BoardFile(QWidget):
     def __init__(self, scrollarea, parent=None, main_board = None, json_file = None):
@@ -162,24 +163,21 @@ class BoardFile(QWidget):
     def save_board(self, save_as=False):
         """ Saves the current board content to a JSON file. """
         
-        save_folder = "boards/saved_files"
-        os.makedirs(save_folder, exist_ok=True)
+        if root_dir is not None:
+            save_folder = root_dir / "boards" / "saved_files"
+        else:
+            save_folder = Path("boards/saved_files")
+            
+        save_folder.mkdir(parents=True, exist_ok=True)
         
-        file_path = ''
-        
-        if self.name is not None:
-            file_path = os.path.join(save_folder, f"{self.name}.json")
+        file_path = save_folder / f"{self.name}.json" if self.name else None
         
         if save_as or self.name is None:
-            
-            save_name = 'untitled'
-            
-            if self.name is not None:
-                save_name = self.name
+            save_name = self.name or 'untitled'
             
             options = QFileDialog.Options()
             new_file_path, _ = QFileDialog.getSaveFileName(
-                self, "Save Board", os.path.join(save_folder, f"{save_name}.json"),
+                self, "Save Board", str(save_folder / f"{save_name}.json"),
                 "All Files ()", options=options
             )
         
@@ -187,42 +185,43 @@ class BoardFile(QWidget):
                 print("Save operation cancelled.")
                 return
             
-            file_path = new_file_path
+            file_path = Path(new_file_path)
         
         # Should not reach this point
-        if file_path == '':
+        if not file_path:
             print("Save operation ERROR.")
             return
+        
+        if file_path.suffix.lower() != '.json':
+            file_path = file_path.with_suffix('.json')
         
         self.board_data.is_changed = False
         self.board_data.update_date_modified()
         
-        if not file_path.lower().endswith('.json'):
-            file_path += '.json'
-
-        with open(file_path, "w", encoding="utf-8") as file:
-            file.write(json.dumps(self.board_data.to_dict(), indent=4))
-            
-        file_name = Path(file_path).stem
+        with file_path.open("w", encoding="utf-8") as file:
+            json.dump(self.board_data.to_dict(), file, indent=4)
         
-        self.name = file_name
-        self.main_board.update_lbl_title(file_name)
+        self.name = file_path.stem
+        self.main_board.update_lbl_title(self.name)
         
-        Toast(f"Board saved as {file_name}.", 2000, self.scrollarea, (58, 182, 125))
+        Toast(f"Board saved as {self.name}.", 2000, self.scrollarea, (58, 182, 125))
         
 
     def load_board(self, board_file):
         """Loads board content from a JSON file directly without prompting."""
-        base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "boards", "saved_files"))
-        os.makedirs(base_dir, exist_ok=True)
+        
+        if root_dir is not None:
+            base_dir = root_dir / "boards" / "saved_files"
+        else:
+            base_dir = Path("boards/saved_files")
+        base_dir.mkdir(parents=True, exist_ok=True)
 
-        file_path = os.path.join(base_dir, f"{board_file}.json")
+        file_path = base_dir / f"{board_file}.json"
 
-        if os.path.exists(file_path):
+        if file_path.exists():
             try:
-                with open(file_path, "r", encoding="utf-8") as file:
+                with file_path.open("r", encoding="utf-8") as file:
                     data = json.load(file)  # Load the JSON content into a dictionary
-
                 # Return the data so it can be passed to BoardData
                 return data
             except (json.JSONDecodeError, IOError) as e:
@@ -492,22 +491,25 @@ class BoardFile(QWidget):
             return
     
     def export_to_pdf(self):
-        documents = QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation)
-        if not os.path.exists(documents):
-            documents = ""
+        documents = Path(QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation)).resolve()
+        if not documents.exists():
+            documents = Path.home()
         
         filename, _ = QFileDialog.getSaveFileName(
-            self, "Save PDF", documents, "PDF Files (*.pdf)"
+            self, "Save PDF", str(documents), "PDF Files (*.pdf)"
         )
+        
         if not filename:
             return
 
-        if not filename.lower().endswith('.pdf'):
-            filename += '.pdf'
+        file_path = Path(filename)
+        
+        if file_path.suffix.lower() != '.pdf':
+            file_path = file_path.with_suffix('.pdf')
 
         widget_size = self.size()
         
-        pdf_writer = QPdfWriter(filename)
+        pdf_writer = QPdfWriter(str(file_path))
         pdf_writer.setResolution(96)
         pdf_writer.setPageMargins(QMarginsF(0, 0, 0, 0))
 
@@ -516,8 +518,8 @@ class BoardFile(QWidget):
         painter = QPainter(pdf_writer)
         self.render(painter)
         painter.end()
-
-
+        
+        Toast(f"Saved PDF as {file_path.name}.", 2000, self.scrollarea, (58, 182, 125))
 
     def receive_response(self, response):
         if self.confirm_dialog is not None:

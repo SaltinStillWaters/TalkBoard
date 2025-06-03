@@ -13,9 +13,12 @@ _device = 0 if is_available() else -1
 __all__ = ['init_NER']
 
 # Path to the current ASR module
-_NER_DIR = Path(__file__).resolve().parent
+root_dir = Path(sys.executable).parent if hasattr(sys, 'frozen') else None
+
+_NER_DIR = Path(__file__).resolve().parent if root_dir is None else root_dir / "spacy_pipeline" / "ner"
 # Directory to store downloaded/extracted models
 _MODEL_DIR = _NER_DIR / "models"
+_MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
 def init_NER(progress_manager, nlp_pipeline, model_name):
     try:

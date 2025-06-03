@@ -1,7 +1,7 @@
 import sys
 from gui.windows.win_splash_screen import UI_SplashScreen
 from PyQt5.QtWidgets import QApplication
-from PyQt5.QtGui import QFont, QFontDatabase
+from PyQt5.QtGui import QFontDatabase
 from res import load_fonts, get_icon, set_font_family
 
 if __name__ == "__main__":
