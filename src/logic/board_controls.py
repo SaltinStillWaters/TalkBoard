@@ -474,18 +474,22 @@ class BoardFile(QWidget):
                 
     
     def add_graph(self, index = None):
-        if index is not None:
-            self.board_data.current_math_ent_index = index
-        
-        if self.board_data.current_math_ent_index is None:
-            Toast('No index provided.', 2000, self.scrollarea)
+        try:
+            if index is not None:
+                self.board_data.current_math_ent_index = index
+            
+            if self.board_data.current_math_ent_index is None:
+                Toast('No index provided.', 2000, self.scrollarea)
+                return
+            
+            math_ent = self.board_data.math_ent_list[self.board_data.current_math_ent_index].math_ent
+            self.board_data.math_ent_seq.append((-1, (self.board_data.current_math_ent_index, math_ent.get_history_len()-1)))
+            
+            self.board_data_changed()
+            self.gen_board(1)
+        except:
+            Toast('Graph cannot be done yet.', 2000, self.scrollarea)
             return
-        
-        math_ent = self.board_data.math_ent_list[self.board_data.current_math_ent_index].math_ent
-        self.board_data.math_ent_seq.append((-1, (self.board_data.current_math_ent_index, math_ent.get_history_len()-1)))
-        
-        self.board_data_changed()
-        self.gen_board(1)
     
     def export_to_pdf(self):
         documents = QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation)
