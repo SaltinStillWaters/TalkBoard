@@ -103,3 +103,25 @@ def restore_all_json_files(origin_folder, destination_folder):
             shutil.move(os.path.join(origin_path, filename), os.path.join(destination_path, filename))
 
     print("All JSON files restored from", origin_folder, "to", destination_folder)
+    
+def update_json_file(filename, field, new_data, folder_name = ''):
+    json_file_path = os.path.join(folder_name, f"{filename}")
+    
+    print(os.getcwd())
+    try:
+        with open(json_file_path, 'r+', encoding='utf-8') as f:
+            try:
+                print('Updating JSON file:', json_file_path)
+                f.seek(0)
+                data = json.load(f)
+                f.seek(0)
+                f.truncate(0)
+                data[field] = new_data
+                json.dump(data, f, indent=4)
+            except:
+                raise Exception('JSON file might be corrupted or empty.')
+    except Exception as e:
+        print(e)
+        data = {field: new_data}
+        with open(json_file_path, 'w', encoding='utf-8') as f:
+            json.dump(data, f, indent=4)

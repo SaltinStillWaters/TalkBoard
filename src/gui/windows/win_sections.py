@@ -4,12 +4,13 @@ from PyQt5.QtWidgets import QMainWindow, QFrame, QWidget, QLabel, QLineEdit, QVB
 from PyQt5.QtCore import Qt
 from res import get_pixmap
 from logic import read_json_files_from, restore_all_json_files, delete_all_json_files
+from logic.json_functions import update_json_file
 from gui.styles import load_stylesheet, add_frameShadow
 from gui.windows.widgets import BoardInstance, FlowLayout, ExpandingButton, SortButton, HoverButton, CustomMessageDialog, CreateButton
 
 
 class UI_SectionWindow(QMainWindow):
-    def __init__(self, section, window_manager):
+    def __init__(self, section, sort_mode, window_manager):
         super().__init__()
 
         # Initializing global arguments
@@ -26,7 +27,7 @@ class UI_SectionWindow(QMainWindow):
         self.setObjectName("win_title")
 
         # This is for smooth displaying of boards
-        self.sort_mode = None # For sort
+        self.sort_mode = sort_mode # For sort
         self.board_instances = [] # For highlighting boards
 
         # For setting up the layouts and elements of the window.
@@ -330,6 +331,7 @@ class UI_SectionWindow(QMainWindow):
     
     def on_sort_changed(self, sort_by, sort_order):
         self.sort_mode = f"{sort_by.lower().replace(' ', '_')}_{sort_order.lower()}"
+        update_json_file('preferences.json', f'{self.section.lower()}_sort_mode', self.sort_mode)
         print(f"Sort mode set to: {self.sort_mode}")  # Debug print
         self.refresh_boards()
 

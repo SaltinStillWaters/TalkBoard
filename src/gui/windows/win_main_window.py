@@ -3,7 +3,10 @@ from PyQt5.QtCore import Qt
 from gui.windows.win_board import UI_BoardWindow
 from res import get_icon
 from .win_sections import UI_SectionWindow
-from asr.caller import ASR
+from asr.caller import ASR, Voice_Mode
+
+import json
+import sounddevice as sd
 
 class UI_WindowManager(QMainWindow):
     """
@@ -26,19 +29,26 @@ class UI_WindowManager(QMainWindow):
         
         super().__init__()
         
+        self.asr_instance = ASR()
+        
         # Set basic window properties: title, icon, geometry, minimum size
         self.setWindowTitle("TalkBoard")
         self.setWindowIcon(get_icon("Talkboard_Icon.png"))
         self.setGeometry(100, 100, 1150, 750)
         self.setMinimumSize(1100, 650)
+        
+        self.dashboard_sort_mode = None
+        self.trashbin_sort_mode = None
+
+        self.load_preferences()
 
         # Create a QStackedWidget as central widget to manage multiple pages/windows
         self.stack_window_manager = QStackedWidget()
         self.setCentralWidget(self.stack_window_manager)
 
         # Initialize main UI sections: Dashboard and Trashbin windows
-        self.dashboard_window = UI_SectionWindow('Dashboard', self)
-        self.trash_window = UI_SectionWindow('Trashbin', self)
+        self.dashboard_window = UI_SectionWindow('Dashboard', self.dashboard_sort_mode, self)
+        self.trash_window = UI_SectionWindow('Trashbin', self.trashbin_sort_mode, self)
 
         # Add these section windows to the stacked widget
         self.stack_window_manager.addWidget(self.dashboard_window)
@@ -85,7 +95,7 @@ class UI_WindowManager(QMainWindow):
             print(f'Opening {file_name} board...')
             print("existing file:", is_existing_file)
 
-        board_window = UI_BoardWindow(self, file_name, is_existing_file)
+        board_window = UI_BoardWindow(self, file_name, self.asr_instance, is_existing_file)
         self.stack_window_manager.addWidget(board_window)
         self.stack_window_manager.setCurrentWidget(board_window)
 
@@ -102,3 +112,23 @@ class UI_WindowManager(QMainWindow):
         ASR.switch_board(None)
         self.stack_window_manager.removeWidget(board_window)
         board_window.deleteLater()
+
+    def load_preferences(self):
+        try:
+            with open('preferences.json', 'r') as f:
+                try:
+                    preferences = json.load(f)
+                    mic_option = preferences.get('default_mic', None)
+                    mic_mode = preferences.get('mic_mode', Voice_Mode.CLICK_TO_SPEAK)
+                    self.dashboard_sort_mode = preferences.get('dashboard_sort_mode', None)
+                    self.trashbin_sort_mode = preferences.get('trashbin_sort_mode', None)
+                    
+                    current_speaker = sd.default.device[1] if sd.default.device else None            
+                    sd.default.device = (mic_option, current_speaker)
+                    
+                    self.asr_instance.set_mode(mic_mode)
+                    return
+                except:
+                    print('Unable to load preferences.json')
+        except FileNotFoundError:
+            print('No preferences.json found, using default settings')

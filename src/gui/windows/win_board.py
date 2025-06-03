@@ -9,11 +9,12 @@ from asr.caller import ASR
 class UI_BoardWindow(QWidget):
     # Accept window_manager and a parameter for window title
     # If window title is not supplied, then default will be untitle board.
-    def __init__(self, window_manager, json_file, is_existing_file = False): 
+    def __init__(self, window_manager, json_file, asr_instance, is_existing_file = False): 
         super().__init__()
 
         self.json_file = json_file
         self.is_existing_file = is_existing_file
+        self.asr_instance = asr_instance
 
         self.setWindowTitle(f"TalkBoard - {self.json_file}")
         self.window_manager = window_manager  # Store reference to Main Window Manager
@@ -174,7 +175,6 @@ class UI_BoardWindow(QWidget):
         self.toolbar.setLayout(self.lyt_toolbar)
 
     def show_mic_button(self):
-        self.asr_instance = ASR()
         self.micbtn = QWidget(self.toolbar)
         main_mic_btn = HoverButton('main_mic_btn', "mic.png", 40)
         main_mic_btn.clicked.connect(lambda _, f=mic_event: f(self.asr_instance))

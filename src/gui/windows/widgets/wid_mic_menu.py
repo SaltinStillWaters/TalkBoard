@@ -1,9 +1,11 @@
 import sounddevice as sd
-from res import get_icon, set_iconSize
+from res import set_iconSize
 from .wid_hover_button import HoverButton
 from PyQt5.QtWidgets import QWidget, QLabel, QVBoxLayout, QScrollArea, QMenu, QWidgetAction, QActionGroup, QRadioButton, QSizePolicy
 from PyQt5.QtCore import Qt, QPoint
 from asr.caller import Voice_Mode, ASR
+
+from logic.json_functions import update_json_file
 
 class MicOptionsButton(HoverButton):
     def __init__(self, asr_instance : ASR, parent=None):
@@ -181,9 +183,13 @@ class MicOptionsButton(HoverButton):
         sd.default.device = (index, current_output)
         if self.asr_instance.get_mode() == Voice_Mode.ALWAYS_ON:
             self.asr_instance.asr_caller()
+            
+        update_json_file('preferences.json', 'default_mic', index)
         
     def set_mic_mode(self, mode):
         self.asr_instance.switch_mode(mode)
         print(self.asr_instance.get_mode())
         if self.asr_instance.get_mode() == Voice_Mode.ALWAYS_ON:
             self.asr_instance.asr_caller()
+        
+        update_json_file('preferences.json', 'mic_mode', mode.value)
