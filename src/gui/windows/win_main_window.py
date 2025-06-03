@@ -7,6 +7,7 @@ from asr.caller import ASR, Voice_Mode
 
 import json
 import sounddevice as sd
+import traceback
 
 class UI_WindowManager(QMainWindow):
     """
@@ -126,7 +127,7 @@ class UI_WindowManager(QMainWindow):
                     current_speaker = sd.default.device[1] if sd.default.device else None            
                     sd.default.device = (mic_option, current_speaker)
                     
-                    self.asr_instance.set_mode(mic_mode)
+                    self.asr_instance.switch_mode(Voice_Mode(mic_mode))
                     return
                 except:
                     print('Unable to load preferences.json')

@@ -105,6 +105,7 @@ class MicOptionsButton(HoverButton):
                     ]
         
         current_mode = self.asr_instance.get_mode()
+        print('Current mic mode:', current_mode)
         
         for option, mode in mic_modes:
             radio_btn = QRadioButton(option)
