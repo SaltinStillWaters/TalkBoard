@@ -185,7 +185,7 @@ class MicOptionsButton(HoverButton):
         if self.asr_instance.get_mode() == Voice_Mode.ALWAYS_ON:
             self.asr_instance.asr_caller()
             
-        update_json_file('preferences.json', 'default_mic', index)
+        update_json_file('preferences', 'default_mic', index)
         
     def set_mic_mode(self, mode):
         self.asr_instance.switch_mode(mode)
@@ -193,4 +193,4 @@ class MicOptionsButton(HoverButton):
         if self.asr_instance.get_mode() == Voice_Mode.ALWAYS_ON:
             self.asr_instance.asr_caller()
         
-        update_json_file('preferences.json', 'mic_mode', mode.value)
+        update_json_file('preferences', 'mic_mode', mode.value)

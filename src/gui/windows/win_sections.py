@@ -327,7 +327,7 @@ class UI_SectionWindow(QMainWindow):
     
     def on_sort_changed(self, sort_by, sort_order):
         self.sort_mode = f"{sort_by.lower().replace(' ', '_')}_{sort_order.lower()}"
-        update_json_file('preferences.json', f'{self.section.lower()}_sort_mode', self.sort_mode)
+        update_json_file('preferences', f'{self.section.lower()}_sort_mode', self.sort_mode)
         print(f"Sort mode set to: {self.sort_mode}")  # Debug print
         self.refresh_boards()
 
