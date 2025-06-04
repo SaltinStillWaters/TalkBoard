@@ -67,6 +67,12 @@ class UI_WindowManager(QMainWindow):
         """
 
         print("Switching to Dashboard")
+        self.load_preferences(True)
+        self.stack_window_manager.removeWidget(self.dashboard_window)
+        self.dashboard_window.setParent(None)
+        self.dashboard_window.deleteLater()
+        self.dashboard_window = UI_SectionWindow('Dashboard', self.dashboard_sort_mode, self)
+        self.stack_window_manager.addWidget(self.dashboard_window)
         self.dashboard_window.refresh_boards()
         self.stack_window_manager.setCurrentWidget(self.dashboard_window)
 
@@ -76,6 +82,12 @@ class UI_WindowManager(QMainWindow):
         """
 
         print("Switching to Trash Bin")
+        self.load_preferences(True)
+        self.stack_window_manager.removeWidget(self.trash_window)
+        self.trash_window.setParent(None)
+        self.trash_window.deleteLater()
+        self.trash_window = UI_SectionWindow('Trashbin', self.trashbin_sort_mode, self)
+        self.stack_window_manager.addWidget(self.trash_window)
         self.trash_window.refresh_boards()
         self.stack_window_manager.setCurrentWidget(self.trash_window)
 
@@ -114,7 +126,7 @@ class UI_WindowManager(QMainWindow):
         self.stack_window_manager.removeWidget(board_window)
         board_window.deleteLater()
 
-    def load_preferences(self):
+    def load_preferences(self, early_return=False):
         try:
             with open('preferences.json', 'r') as f:
                 try:
@@ -123,6 +135,8 @@ class UI_WindowManager(QMainWindow):
                     mic_mode = preferences.get('mic_mode', Voice_Mode.CLICK_TO_SPEAK)
                     self.dashboard_sort_mode = preferences.get('dashboard_sort_mode', None)
                     self.trashbin_sort_mode = preferences.get('trashbin_sort_mode', None)
+                    if early_return:
+                        return
                     
                     current_speaker = sd.default.device[1] if sd.default.device else None            
                     sd.default.device = (mic_option, current_speaker)

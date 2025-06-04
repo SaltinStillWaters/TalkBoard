@@ -175,7 +175,7 @@ class ASR:
         
         start_time = time.time()
         timeout = 5
-        with sd.RawInputStream(samplerate=16000, blocksize=32000, dtype='int16', channels=1, callback=self._callback):
+        with sd.RawInputStream(samplerate=16000, blocksize=16000, dtype='int16', channels=1, callback=self._callback):
             while True:
                 if (
                     ASR._board == None or
