@@ -147,7 +147,7 @@ class UI_SectionWindow(QMainWindow):
         self.lyt_nav_buttons.setSpacing(5)  # Space between widgets
 
         # Help Button
-        self.btn_help = ExpandingButton("btn_help", "help2.png", "Help")
+        # self.btn_help = ExpandingButton("btn_help", "help2.png", "Help")
         
         # Home Button - For Switching section
         if (self.section == 'Dashboard'):
@@ -159,7 +159,7 @@ class UI_SectionWindow(QMainWindow):
         self.btn_switch_window.clicked.connect(self.switch_window)
         
         # Adding the elements to lyt_navButtons
-        self.lyt_nav_buttons.addWidget(self.btn_help)
+        # self.lyt_nav_buttons.addWidget(self.btn_help)
         self.lyt_nav_buttons.addWidget(self.btn_switch_window)
         self.nav_buttons.setLayout(self.lyt_nav_buttons)
 
@@ -324,6 +324,7 @@ class UI_SectionWindow(QMainWindow):
         height = self.lyt_content.heightForWidth(width)
         self.board_instance_holder.setMinimumHeight(height)
         self.board_instance_holder.setMaximumHeight(height)
+        self.board_instance_holder.adjustSize()
     
     def on_sort_changed(self, sort_by, sort_order):
         self.sort_mode = f"{sort_by.lower().replace(' ', '_')}_{sort_order.lower()}"
