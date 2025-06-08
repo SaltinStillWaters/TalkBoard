@@ -1,6 +1,8 @@
 # Additional files we want to ignore
 models/
 C/
+boards/
+preferences.json
 
 #---------------------------
 # Recommended files to ignore; recommended by github itself
