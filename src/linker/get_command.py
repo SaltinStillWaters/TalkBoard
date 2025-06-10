@@ -53,7 +53,7 @@ _raw_patterns = {
 
 _all_qualifiers = re.compile(r'\b(all|whole|entire|complete|everything)\b')
 
-def build_cmd2op(patterns):
+def _build_cmd2op(patterns):
     result = {}
     for key, vals in patterns.items():
         regex = r'\b('
@@ -68,37 +68,37 @@ def build_cmd2op(patterns):
     print('->>>', result)
     return result
 
-_cmd2op = build_cmd2op(_raw_patterns)
-
-# _cmd2op = {key: re.compile(val, re.IGNORECASE) for key, val in _raw_patterns.items()}
-
+def _build_reverse_patterns(patterns):
+    result = {}
+    for key, vals in patterns.items():
+        for val in vals:
+            result[val] = key
+    print('>reverse patterns:', result)
+    return result
+    
+_cmd2op = _build_cmd2op(_raw_patterns)
+_reverse_pattern = _build_reverse_patterns(_raw_patterns)
 
 def get_command(doc, doc_ents: tuple, text: str):
+    print(doc_ents)
     packed_ents = _pack_ents(doc_ents)
     result = {}
     
     for cmd_ent in packed_ents.get('command', []):
-        print(cmd_ent)
-        for cmd_type, pattern in _cmd2op.items():
-            if cmd_ent.text == 'rule':
-                cmd_ent = expand_ent_with_previous(cmd_ent)
-            if pattern.search(cmd_ent.text):
-                result['text'] = cmd_type
-                result['ent'] = cmd_ent
-                break
-        if result and 'no_method' not in result['text']: #allow no_method to be overwritten
+        print(f':{cmd_ent}:')
+        result['ent'] = cmd_ent
+        result['text'] = _reverse_pattern.get(cmd_ent.text)
+        
+        if result.get('text') and not result['text'].endswith('no_method'): #allow no_method to be overwritten
             break
             
-    if not result or 'no_method' in result['text']:
+    if not result or result['text'].endswith('no_method'):
         for method_ent in packed_ents.get('method', []):
-            if method_ent.text == 'rule':
-                method_ent = expand_ent_with_previous(method_ent)
-            for cmd_type, pattern in _cmd2op.items():
-                if pattern.search(method_ent.text):
-                    result['text'] = cmd_type
-                    result['ent'] = method_ent
-                    break
-            if result and 'no_method' not in result['text']:
+            print(method_ent)
+            result['ent'] = method_ent
+            result['text'] = _reverse_pattern.get(method_ent.text)
+        
+            if result.get('text') and not result['text'].endswith('no_method'):
                 break
     
     # Early return, since no command found
@@ -129,17 +129,6 @@ def expand_ent_with_previous(ent):
     if ent.start == 0:
         return ent
     return ent.doc[ent.start - 1 : ent.end]
-
-def get_span(doc, pattern_key: str):
-    pattern = _raw_patterns.get(pattern_key)
-    print('******', pattern, _raw_patterns.get(pattern_key), pattern_key)
-    if not pattern:
-        return None
-    
-    matched = re.search(pattern, doc.text, flags=re.IGNORECASE)
-    if matched:
-        return doc.char_span(matched.start(), matched.end(), alignment_mode="expand")
-    return None
 
 # Packs ents from doc.ents into a dict
 def _pack_ents(doc_ents: tuple):
