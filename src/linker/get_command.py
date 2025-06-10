@@ -64,8 +64,6 @@ def _build_cmd2op(patterns):
         regex += r')\b'
         
         result[key] = re.compile(regex, re.IGNORECASE)
-    
-    print('->>>', result)
     return result
 
 def _build_reverse_patterns(patterns):
@@ -73,7 +71,6 @@ def _build_reverse_patterns(patterns):
     for key, vals in patterns.items():
         for val in vals:
             result[val] = key
-    print('>reverse patterns:', result)
     return result
     
 _cmd2op = _build_cmd2op(_raw_patterns)
