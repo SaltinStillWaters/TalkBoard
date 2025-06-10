@@ -10,7 +10,7 @@ from PyQt5.QtCore import QObject, pyqtSignal
 
 from .initialize import *
 from initializer import ASR_REC, ASR_QUEUE
-from .utils.word_to_eq import result_catcher
+from .word_to_eq import result_catcher
 
 class ASRSignalBridge(QObject):
     result_ready = pyqtSignal(object, object)

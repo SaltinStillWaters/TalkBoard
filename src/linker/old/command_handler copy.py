@@ -1,0 +1,305 @@
+import traceback
+from logic.toast_widget import Toast
+
+class CommandContext:
+    def __init__(self, board, command, audio_text: str, main_target: str, main_type: str, respect_target: str, respect_type: str, packed_ents: list, exp_eq_list: list, direction: str | None):
+        self.board = board
+        self.command = command
+        self.audio_text = audio_text
+        self.main_target = main_target
+        self.main_type = main_type
+        self.respect_target = respect_target
+        self.respect_type = respect_type
+        self.packed_ents = packed_ents
+        self.exp_eq_list = exp_eq_list
+        self.direction = direction
+        
+def handle_0_ctx(ctx: CommandContext):
+    ctx.board.modify_math_ent([ctx.command['text']])
+
+def handle_switch(ctx: CommandContext):
+    try:
+        math_expr = next((x['text'] for x in ctx.exp_eq_list if x['type'] == 'expression'), None)
+        new_track = int(math_expr) - 1
+        ctx.board.redisplay(new_track)
+    except Exception as ex:
+        # print(ex)
+        if not math_expr:
+            msg = 'No index given'
+        else:
+            msg = f'Invalid index: {math_expr}'
+        Toast(msg, 2000, ctx.board.scrollarea)
+                
+def handle_1_expr(ctx: CommandContext):
+    try:
+        direction = ctx.direction
+        if 'left' in direction:
+            direction = 'lhs'
+        elif 'right' in direction:
+            direction = 'rhs'
+        else:
+            direction = None
+    except Exception as e:
+        print('No direction', e)
+        direction = None
+        
+    if ctx.main_target:  # check that there's at least 1 target 
+        if direction:
+            ctx.board.modify_math_ent([ctx.command['text'], ctx.main_target, direction])
+        else:
+            ctx.board.modify_math_ent([ctx.command['text'], ctx.main_target])
+    else:
+        print(f'[{ctx.command["text"]} failed. Missing 1 target expression]')
+        Toast('Missing an equation or expression', 2000, ctx.board.scrollarea)
+
+def handle_confirm_cancel(ctx: CommandContext):
+    ctx.board.receive_response(ctx.command['text'])
+    
+def handle_none(ctx: CommandContext):
+    if ctx.command.get('text') == None:
+        math_ent = ctx.main_target
+
+        if math_ent:
+            ctx.board.maybe_add_ent(math_ent)
+        else:
+            print('No Command')                        
+    else:
+        print('in handle_non, when command is not None')
+        
+def handle_setup(ctx: CommandContext):
+    # targets, target_types = get_args_setup(ctx.targets, ctx.target_types, ctx.exp_eq_list)
+    
+    # print('TARGETS:', targets, target_types)
+    # eq = get_first_eq(targets, target_types)
+    # expr = get_first_expr(targets, target_types)
+    # print('eq:', eq, 'exp:', expr)
+
+    #removes '_setup' so command['text'] can be used directly for modify_math_ent 
+    ctx.command['text'] = ctx.command['text'].removeprefix('setup').removeprefix('_') 
+    
+    if ctx.main_target:    
+        ctx.board.add_math_ent(ctx.main_target)
+    else:
+        print('Can be Ignored. CANNOT DO. EXPECTS AN EQ OR EXPRE')
+
+    if ctx.command['text']: # if ctx.command['text'] is not blank, then it is for integ/deriv
+        if ctx.command['text'] == 'differentiate':
+            handle_differentiate(ctx)
+        elif ctx.command['text'] == 'integrate':
+            handle_integrate(ctx)
+
+
+def handle_differentiate(ctx: CommandContext):
+    try:
+        math_ent = ctx.board.board_data.math_ent_list[ctx.board.board_data.current_math_ent_index].math_ent
+    except TypeError | UnboundLocalError:
+        print('Define an equation/expression first')
+        Toast('Define an equation/expression first', 2000, ctx.board.scrollarea)
+    
+    ## MESSAGE TO RAIU... COMMENT THIS IF YOU WANT TO REQUIRE 'EXECUTE'
+    # if 'execute' in ctx.audio_text:
+    #     ctx.board.modify_math_ent(['execute_differentiate'])
+    # else:
+    #     expr = get_first_expr(ctx.targets, ctx.target_types)
+    #     if expr:
+    #         print('done diff/integ with expr')
+    #         ctx.board.modify_math_ent(['differentiate', expr])
+    #     else:
+    #         print('done diff/integ without expr')
+    #         ctx.board.modify_math_ent(['differentiate'])
+        
+    ## MESSAGE TO RAIU... UNCOMMENT THIS IF YOU WANT THE PREV BEHAVIOUR
+    if math_ent.in_derivation:
+            ctx.board.modify_math_ent(['execute_differentiate'])
+    else: 
+        if ctx.respect_target:
+            ctx.board.modify_math_ent(['differentiate', ctx.respect_target])
+        else:
+            ctx.board.modify_math_ent(['differentiate'])
+
+
+def handle_integrate(ctx: CommandContext):
+    try:
+        math_ent = ctx.board.board_data.math_ent_list[ctx.board.board_data.current_math_ent_index].math_ent
+        print('math ent:', math_ent, 'is in integrate:', math_ent.in_integration)
+    except TypeError | UnboundLocalError:
+        print('Define an equation/expression first')
+        Toast('Define an equation/expression first', 2000, ctx.board.scrollarea)
+        return
+    
+    ## MESSAGE TO RAIU... COMMENT THIS IF YOU WANT TO REQUIRE 'EXECUTE'
+    # if 'execute' in ctx.audio_text:
+    #     ctx.board.modify_math_ent(['integrate_with_steps'])
+    # else:
+    #     expr = get_first_expr(ctx.targets, ctx.target_types)
+    #     ctx.board.modify_math_ent(['integrate', expr])
+
+    ## MESSAGE TO RAIU... UNCOMMENT THIS IF YOU WANT THE PREV BEHAVIOUR
+    
+    if math_ent.in_integration:
+        ctx.board.modify_math_ent(['integrate_with_steps'])
+    else:
+        if ctx.respect_target:
+            ctx.board.modify_math_ent(['integrate', ctx.respect_target])
+        else:
+            ctx.board.modify_math_ent(['integrate'])
+            
+        if math_ent.in_integration:
+            ctx.board.modify_math_ent(['integrate_with_steps'])        
+
+def handle_simplify(ctx: CommandContext):
+    try:
+        direction = ctx.direction
+        if 'left' in direction:
+            direction = 'lhs'
+        elif 'right' in direction:
+            direction = 'rhs'
+        else:
+            direction = None
+    except Exception as e:
+        print('No direction', e)
+        direction = None
+        
+    if direction:
+        ctx.board.modify_math_ent(['simplify', direction])
+    else:
+        ctx.board.modify_math_ent(['simplify'])
+    
+def handle_graph(ctx: CommandContext):
+    ctx.board.add_graph()
+
+def handle_transpose(ctx: CommandContext):
+    if not ctx.direction:
+        ctx.direction = '' # so that it defaults when modify_math_ent() is called
+        
+    expr = ctx.main_target if ctx.main_type == 'expression' else None
+
+    # falls back to '_term' if expr is present
+    # can be changed if you think '_all' takes precedence
+    ctx.command['text'] = 'transpose_term' if expr else ctx.command['text']
+    if ctx.command['text'] == 'transpose_term':
+        if expr:
+            ctx.board.modify_math_ent(['transpose_term', expr])
+        else:
+            print('Missing expression to transpose')
+            Toast('No Expression to transpose', 2000, ctx.board.scrollarea)
+    elif ctx.command['text'] == 'transpose_all':
+        ctx.board.modify_math_ent(['transpose_all', ctx.direction])
+
+# Absolutely no other args except the command
+def handle_no_args(ctx: CommandContext):
+    ctx.board.modify_math_ent([ctx.command['text']])
+
+def handle_undo_redo(ctx: CommandContext):
+    print('in undo redo', ctx.command['text'])
+    if ctx.command['text'] == 'undo':
+        ctx.board.undo()
+    if ctx.command['text'] == 'redo':
+        ctx.board.redo()
+    
+COMMAND_HANDLERS = {
+    'switch': handle_switch,
+
+    'next_integration_step': handle_no_args,
+    'all_integration_steps': handle_no_args,
+    
+    'undo': handle_undo_redo,
+    'redo': handle_undo_redo,
+    
+
+    'graph': handle_graph,
+    
+    'differentiate': handle_setup,
+    'integrate': handle_setup,
+    'setup': handle_setup,
+    'setup_integrate': handle_setup,
+    'setup_differentiate': handle_setup,
+    
+    'square': handle_0_ctx,
+    'cube': handle_0_ctx,
+    'squareroot': handle_0_ctx,
+    'cuberoot': handle_0_ctx,
+    'product_rule': handle_0_ctx,
+    'quotient_rule': handle_0_ctx,
+    'power_rule': handle_0_ctx,
+    'exponential_rule': handle_0_ctx,
+    'chain_rule': handle_0_ctx,
+    'distribute': handle_0_ctx,
+    
+    'execute_differentiation': handle_0_ctx,
+    'execute_integration': handle_0_ctx,
+    
+    'integrate_with_steps': handle_0_ctx,
+        
+    'add': handle_1_expr,
+    'sub': handle_1_expr,
+    'mult': handle_1_expr,
+    'div': handle_1_expr,
+    'raise_to': handle_1_expr,
+    'factor_out': handle_1_expr,
+    
+    'simplify': handle_simplify,
+
+    'transpose_term': handle_transpose,
+    'transpose_all': handle_transpose,
+    
+    None: handle_none,
+    'confirm': handle_confirm_cancel,
+    'cancel': handle_confirm_cancel,
+}
+
+def get_first_eq(targets: list[str], target_types: list[str]):
+    for x, type in enumerate(target_types):
+        if type == 'equation':
+            return targets[x]
+    return None
+
+def get_first_expr(targets: list[str], target_types: list[str]):
+    for x, type in enumerate(target_types):
+        if type == 'expression':
+            return targets[x]
+    return None
+
+def get_second_expr(targets: list[str], target_types: list[str]):
+    got = False
+    for x, type in enumerate(target_types):
+        if type == 'expression':
+            if not got:
+                got = True
+                continue
+            return targets[x]
+    return None
+    
+def get_args_setup(targets: list[str], target_types: list[str], exp_eq_list):
+    # Prevents mutation of args
+    targets = targets.copy()
+    target_types = target_types.copy()
+    
+    math_expr = next((x['text'] for x in exp_eq_list if x['type'] == 'expression'), None)
+    if math_expr:
+        # we only want a term here
+        math_expr = math_expr if len(math_expr) == 1 else None
+    
+    math_eq = next((x['text'] for x in exp_eq_list if x['type'] == 'equation'), None)
+
+    # supplies eq and exp if get_targets didnt yield results
+    if len(targets) == 0:
+        if math_expr:
+            targets.append(math_expr)
+            target_types.append('expression')
+        if math_eq:
+            targets.append(math_eq)
+            target_types.append('equation')
+    elif len(targets) == 1:
+        if target_types[0] == 'expression' and math_eq:
+            targets.append(math_eq)
+            target_types.append('equation')
+        elif target_types[0] == 'equation' and math_expr:
+            targets.append(math_expr)
+            target_types.append('expression')
+    
+    if len(targets) >= 2:
+        if target_types[0] == 'equation' and target_types[1] == 'expression':
+            targets[0], targets[1] = targets[1], targets[0]
+            target_types[0], target_types[1] = target_types[1], target_types[0]
+    return targets, target_types    

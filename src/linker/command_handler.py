@@ -57,31 +57,23 @@ def handle_confirm_cancel(ctx: CommandContext):
     
 def handle_none(ctx: CommandContext):
     if ctx.command.get('text') == None:
-        expr = next((x['text'] for x in ctx.exp_eq_list if x['type'] == 'expression'), None)
-        eq = next((x['text'] for x in ctx.exp_eq_list if x['type'] == 'equation'), None)
+        math_ent = ctx.main_target
 
-        if eq:
-            ctx.board.maybe_add_ent(eq)
-        elif expr:
-            ctx.board.maybe_add_ent(expr)
+        if math_ent:
+            ctx.board.maybe_add_ent(math_ent)
         else:
             print('No Command')                        
-            
+    else:
+        print('in handle_none, when command is not None')
+        
 def handle_setup(ctx: CommandContext):
-    # targets, target_types = get_args_setup(ctx.targets, ctx.target_types, ctx.exp_eq_list)
-    
-    # print('TARGETS:', targets, target_types)
-    # eq = get_first_eq(targets, target_types)
-    # expr = get_first_expr(targets, target_types)
-    # print('eq:', eq, 'exp:', expr)
-
     #removes '_setup' so command['text'] can be used directly for modify_math_ent 
     ctx.command['text'] = ctx.command['text'].removeprefix('setup').removeprefix('_') 
     
     if ctx.main_target:    
         ctx.board.add_math_ent(ctx.main_target)
     else:
-        print('Can be Ignored. CANNOT DO. EXPECTS AN EQ OR EXPRE')
+        print('(Can be Ignored) CANNOT DO. EXPECTS AN EQ OR EXP')
 
     if ctx.command['text']: # if ctx.command['text'] is not blank, then it is for integ/deriv
         if ctx.command['text'] == 'differentiate':
@@ -97,19 +89,6 @@ def handle_differentiate(ctx: CommandContext):
         print('Define an equation/expression first')
         Toast('Define an equation/expression first', 2000, ctx.board.scrollarea)
     
-    ## MESSAGE TO RAIU... COMMENT THIS IF YOU WANT TO REQUIRE 'EXECUTE'
-    # if 'execute' in ctx.audio_text:
-    #     ctx.board.modify_math_ent(['execute_differentiate'])
-    # else:
-    #     expr = get_first_expr(ctx.targets, ctx.target_types)
-    #     if expr:
-    #         print('done diff/integ with expr')
-    #         ctx.board.modify_math_ent(['differentiate', expr])
-    #     else:
-    #         print('done diff/integ without expr')
-    #         ctx.board.modify_math_ent(['differentiate'])
-        
-    ## MESSAGE TO RAIU... UNCOMMENT THIS IF YOU WANT THE PREV BEHAVIOUR
     if math_ent.in_derivation:
             ctx.board.modify_math_ent(['execute_differentiate'])
     else: 
@@ -118,24 +97,13 @@ def handle_differentiate(ctx: CommandContext):
         else:
             ctx.board.modify_math_ent(['differentiate'])
 
-
 def handle_integrate(ctx: CommandContext):
     try:
         math_ent = ctx.board.board_data.math_ent_list[ctx.board.board_data.current_math_ent_index].math_ent
-        print('math ent:', math_ent, 'is in integrate:', math_ent.in_integration)
     except TypeError | UnboundLocalError:
         print('Define an equation/expression first')
         Toast('Define an equation/expression first', 2000, ctx.board.scrollarea)
         return
-    
-    ## MESSAGE TO RAIU... COMMENT THIS IF YOU WANT TO REQUIRE 'EXECUTE'
-    # if 'execute' in ctx.audio_text:
-    #     ctx.board.modify_math_ent(['integrate_with_steps'])
-    # else:
-    #     expr = get_first_expr(ctx.targets, ctx.target_types)
-    #     ctx.board.modify_math_ent(['integrate', expr])
-
-    ## MESSAGE TO RAIU... UNCOMMENT THIS IF YOU WANT THE PREV BEHAVIOUR
     
     if math_ent.in_integration:
         ctx.board.modify_math_ent(['integrate_with_steps'])
@@ -144,7 +112,9 @@ def handle_integrate(ctx: CommandContext):
             ctx.board.modify_math_ent(['integrate', ctx.respect_target])
         else:
             ctx.board.modify_math_ent(['integrate'])
-            
+        
+        # ensures it can be integrated
+        # remove this if you want auto-integrate disabled
         if math_ent.in_integration:
             ctx.board.modify_math_ent(['integrate_with_steps'])        
 
@@ -175,10 +145,9 @@ def handle_transpose(ctx: CommandContext):
         
     expr = ctx.main_target if ctx.main_type == 'expression' else None
 
-    # falls back to '_term' if expr is present
-    # can be changed if you think '_all' takes precedence
-    ctx.command['text'] = 'transpose_term' if expr else ctx.command['text']
-    if ctx.command['text'] == 'transpose_term':
+    # falls back to 'transpose_term' if expr is present
+    # can be changed if you think '_all' takes precedence]
+    if ctx.command['text'] == 'transpose_term' or expr:
         if expr:
             ctx.board.modify_math_ent(['transpose_term', expr])
         else:
@@ -192,10 +161,9 @@ def handle_no_args(ctx: CommandContext):
     ctx.board.modify_math_ent([ctx.command['text']])
 
 def handle_undo_redo(ctx: CommandContext):
-    print('in undo redo', ctx.command['text'])
     if ctx.command['text'] == 'undo':
         ctx.board.undo()
-    if ctx.command['text'] == 'redo':
+    elif ctx.command['text'] == 'redo':
         ctx.board.redo()
     
 COMMAND_HANDLERS = {
@@ -206,7 +174,6 @@ COMMAND_HANDLERS = {
     
     'undo': handle_undo_redo,
     'redo': handle_undo_redo,
-    
 
     'graph': handle_graph,
     
@@ -248,59 +215,3 @@ COMMAND_HANDLERS = {
     'confirm': handle_confirm_cancel,
     'cancel': handle_confirm_cancel,
 }
-
-def get_first_eq(targets: list[str], target_types: list[str]):
-    for x, type in enumerate(target_types):
-        if type == 'equation':
-            return targets[x]
-    return None
-
-def get_first_expr(targets: list[str], target_types: list[str]):
-    for x, type in enumerate(target_types):
-        if type == 'expression':
-            return targets[x]
-    return None
-
-def get_second_expr(targets: list[str], target_types: list[str]):
-    got = False
-    for x, type in enumerate(target_types):
-        if type == 'expression':
-            if not got:
-                got = True
-                continue
-            return targets[x]
-    return None
-    
-def get_args_setup(targets: list[str], target_types: list[str], exp_eq_list):
-    # Prevents mutation of args
-    targets = targets.copy()
-    target_types = target_types.copy()
-    
-    math_expr = next((x['text'] for x in exp_eq_list if x['type'] == 'expression'), None)
-    if math_expr:
-        # we only want a term here
-        math_expr = math_expr if len(math_expr) == 1 else None
-    
-    math_eq = next((x['text'] for x in exp_eq_list if x['type'] == 'equation'), None)
-
-    # supplies eq and exp if get_targets didnt yield results
-    if len(targets) == 0:
-        if math_expr:
-            targets.append(math_expr)
-            target_types.append('expression')
-        if math_eq:
-            targets.append(math_eq)
-            target_types.append('equation')
-    elif len(targets) == 1:
-        if target_types[0] == 'expression' and math_eq:
-            targets.append(math_eq)
-            target_types.append('equation')
-        elif target_types[0] == 'equation' and math_expr:
-            targets.append(math_expr)
-            target_types.append('expression')
-    
-    if len(targets) >= 2:
-        if target_types[0] == 'equation' and target_types[1] == 'expression':
-            targets[0], targets[1] = targets[1], targets[0]
-            target_types[0], target_types[1] = target_types[1], target_types[0]
-    return targets, target_types    
