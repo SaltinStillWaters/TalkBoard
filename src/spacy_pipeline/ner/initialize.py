@@ -107,6 +107,7 @@ def _add_ner_to_pipeline(progress_manager, nlp_pipeline, ner_model_path):
             return doc
         return hf_ner_component
     nlp_pipeline.add_pipe("hf_ner_component", last=True)
+
     
 # nlp = spacy.blank('en')
 # init_NER(nlp)

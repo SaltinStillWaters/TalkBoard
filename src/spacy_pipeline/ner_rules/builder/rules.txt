@@ -1,0 +1,40 @@
+### Sets the patterns for the rules-based ner
+### Lines starting with `#` will be ignored
+>>>
+command
+    'apply_no_method': ['apply', 'use'],
+    'setup_no_method': ['let', 'lets'],
+    'setup': ['say', 'have', 'define', 'write', 'set'],
+    'graph': ['graph', 'draw', 'plot', 'illustrate', 'redraw'],
+
+    'add': ['add', 'sum', 'plus'],
+    'sub': ['subtract', 'minus', 'difference'],
+    'mult': ['times', 'multiply'],
+    'div': ['divide', 'over'],
+    'raise_to': ['raise'],
+    'square': ['square'],
+    'cube': ['cube'],
+    'squareroot': ['square root'],
+    'cuberoot': ['cube root'],
+    'transpose': ['transpose'],
+    'factor_out': ['factor out'],
+
+    'simplify_no_method': ['simplify'],
+    'differentiate_no_method': ['derive', 'differentiate', 'derivative', 'differentiation'],
+    'integrate_no_method': ['integral', 'integrate', 'integration'],
+
+    'switch': ['switch'],
+    'next_integration_step': ['proceed', 'step'],
+    'all_integration_steps': ['display all', 'skip'],
+    'undo': ['undo'],
+    'redo': ['redo'],
+    'confirm': ['confirm', 'yes'],
+    'cancel': ['cancel', 'no'],
+    'distribute': ['distribute'],
+>>>
+method
+    'product_rule': ['product', 'product rule'],
+    'quotient_rule': ['quotient', 'quotient rule'],
+    'power_rule': ['power', 'power rule'],
+    'chain_rule': ['chain', 'chain rule'],
+    'exponential_rule': ['exponential', 'exponent', 'exponential rule', 'exponent rule'],
