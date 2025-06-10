@@ -82,24 +82,26 @@ def get_command(doc, doc_ents: tuple, text: str):
     result = {}
     
     for cmd_ent in packed_ents.get('command', []):
-        print(f':{cmd_ent}:')
         result['ent'] = cmd_ent
         result['text'] = _reverse_pattern.get(cmd_ent.text)
         
-        if result.get('text') and not result['text'].endswith('no_method'): #allow no_method to be overwritten
+        text = result.get('text')
+        if text and not text.endswith('no_method'): #allow no_method to be overwritten
             break
-            
-    if not result or result['text'].endswith('no_method'):
+    
+    text = result.get('text')
+    if not text or text.endswith('no_method'):
         for method_ent in packed_ents.get('method', []):
-            print(method_ent)
             result['ent'] = method_ent
             result['text'] = _reverse_pattern.get(method_ent.text)
-        
-            if result.get('text') and not result['text'].endswith('no_method'):
+
+            #used to short circuit if bellow (otherwise it doesnt short circuit)
+            text = result.get('text') 
+            if text and not text.endswith('no_method'):
                 break
     
     # Early return, since no command found
-    if not result:
+    if not result.get('text'):
         print('no ents found in get_command')
         return result, packed_ents
     
