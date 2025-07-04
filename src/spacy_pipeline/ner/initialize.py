@@ -6,8 +6,6 @@ import sys
 from spacy.language import Language
 from pathlib import Path
 from transformers import AutoTokenizer, AutoModelForTokenClassification, pipeline
-from torch.cuda import is_available
-_device = 0 if is_available() else -1
 
 # Only allows init_VOSK() to be exported outside this module
 __all__ = ['init_NER']
@@ -86,7 +84,7 @@ def _add_ner_to_pipeline(progress_manager, nlp_pipeline, ner_model_path):
     tokenizer = AutoTokenizer.from_pretrained(model_path)
     model = AutoModelForTokenClassification.from_pretrained(model_path)
     # Create the NER pipeline
-    hf_ner = pipeline("ner", model=model, tokenizer=tokenizer, aggregation_strategy="simple", device=_device)
+    hf_ner = pipeline("ner", model=model, tokenizer=tokenizer, aggregation_strategy="simple")
     @Language.factory("hf_ner_component")
     def create_hf_ner_component(nlp, name):
         def hf_ner_component(doc):
