@@ -1,12 +1,12 @@
-import os
 from rapidfuzz import process
-from PyQt5.QtWidgets import QMainWindow, QFrame, QWidget, QLabel, QLineEdit, QVBoxLayout, QHBoxLayout, QSizePolicy, QScrollArea, QMessageBox
+from PyQt5.QtWidgets import QMainWindow, QFrame, QWidget, QLabel, QLineEdit, QVBoxLayout, QHBoxLayout, QSizePolicy, QScrollArea
 from PyQt5.QtCore import Qt
 from res import get_pixmap
 from logic import read_json_files_from, restore_all_json_files, delete_all_json_files
 from logic.json_functions import update_json_file
 from gui.styles import load_stylesheet, add_frameShadow
 from gui.windows.widgets import BoardInstance, FlowLayout, ExpandingButton, SortButton, HoverButton, CustomMessageDialog, CreateButton
+from gui.windows.win_help import HelpWindow
 
 
 class UI_SectionWindow(QMainWindow):
@@ -16,6 +16,7 @@ class UI_SectionWindow(QMainWindow):
         # Initializing global arguments
         self.section = section
         self.window_manager = window_manager
+        self.help_center = None
 
         if (self.section == 'Dashboard'):
             window_name = 'TalkBoard'
@@ -147,7 +148,8 @@ class UI_SectionWindow(QMainWindow):
         self.lyt_nav_buttons.setSpacing(5)  # Space between widgets
 
         # Help Button
-        # self.btn_help = ExpandingButton("btn_help", "help2.png", "Help")
+        self.btn_help = ExpandingButton("btn_help", "help2.png", "Help")
+        self.btn_help.clicked.connect(self.show_help_window)
         
         # Home Button - For Switching section
         if (self.section == 'Dashboard'):
@@ -160,6 +162,7 @@ class UI_SectionWindow(QMainWindow):
         
         # Adding the elements to lyt_navButtons
         # self.lyt_nav_buttons.addWidget(self.btn_help)
+        self.lyt_nav_buttons.addWidget(self.btn_help)
         self.lyt_nav_buttons.addWidget(self.btn_switch_window)
         self.nav_buttons.setLayout(self.lyt_nav_buttons)
 
@@ -467,3 +470,15 @@ class UI_SectionWindow(QMainWindow):
             result = [files[match[2]] for match in matches[:3]]
         
         return result
+    
+    def show_help_window(self):
+        if self.help_center is None:
+            self.help_center = HelpWindow(self)
+            self.help_center.show()
+    
+    def remove_help_window(self):
+        if self.help_center is not None:
+            self.help_center.close()
+            self.help_center.setParent(None)
+            self.help_center.deleteLater()
+            self.help_center = None
