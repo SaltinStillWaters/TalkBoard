@@ -3,7 +3,7 @@ models/
 C/
 boards/
 preferences.json
-
+salt/
 #---------------------------
 # Recommended files to ignore; recommended by github itself
 
