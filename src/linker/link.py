@@ -50,6 +50,17 @@ def linker(board, audio_text: str, exp_eq_list: list[dict]):
     main_target, main_type, respect_target, respect_type = getTargetsAndTypes(command.get('ent'), packed_ents.get('exp_eq'), exp_eq_list, doc)
     direction = get_direction(command.get('ent'), packed_ents.get('command_attribute', []))
 
+    html = displacy.render(doc, style="ent", page=True)  # page=True adds full HTML structure
+
+    # Save to an HTML file
+    with open("entities.html", "w", encoding="utf-8") as f:
+        f.write(html)
+
+    html = displacy.render(doc, style="dep", page=True)  # page=True adds full HTML structure
+
+    # Save to an HTML file
+    with open("dep.html", "w", encoding="utf-8") as f:
+        f.write(html)
 
     ctx = CommandContext(
         board=board,
