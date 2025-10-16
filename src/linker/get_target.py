@@ -131,7 +131,7 @@ def get_target(command_ent, exp_eq_ents, doc):
             result['target_index'] = index
             result['target_type'] = ent_type
 
-    print(result)
+    print('\nTARGET:', result)
     return result
 
 def _is_connected(span, command_root):

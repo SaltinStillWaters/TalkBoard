@@ -77,7 +77,7 @@ _cmd2op = _build_cmd2op(_raw_patterns)
 _reverse_pattern = _build_reverse_patterns(_raw_patterns)
 
 def get_command(doc, doc_ents: tuple, text: str):
-    print(doc_ents)
+    print('\nINITIAL ENTS:', doc_ents)
     packed_ents = _pack_ents(doc_ents)
     result = {}
     
@@ -121,7 +121,7 @@ def get_command(doc, doc_ents: tuple, text: str):
     if result['text'].endswith('_no_method'):
             result['text'] = result['text'].removesuffix('_no_method')
             
-    print('command:', result, 'packed ents:', packed_ents)
+    # print('command:', result, 'packed ents:', packed_ents)
     return result, packed_ents
 
 def expand_ent_with_previous(ent):

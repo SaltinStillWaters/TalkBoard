@@ -180,7 +180,8 @@ def result_catcher(raw_input):
     Catch the result of the caller to convert keywords to their respective math vals and tag equations and expressions.
     """
     text = raw_input.strip().lower()
-    print('\n\n> RAW:', text)
+    print('\n\n', '=' * 50)
+    print('RAW INPUT:', text)
     
     for phrase, func in function_phrases.items():
         text = re.sub(r'(^|\s+)' + re.escape(phrase) + r'($|\s+)', ' ' + func + ' ', text)
@@ -231,7 +232,7 @@ def result_catcher(raw_input):
     tagged_sentence = re.sub(r'/', ' divide it ', tagged_sentence)
     tagged_sentence = re.sub(r'\s+', ' ', tagged_sentence)
 
-    print('PROCESSED:', tagged_sentence)
+    print('\nPROCESSED:', tagged_sentence)
     return {
         'sentence': tagged_sentence,
         'entities': entities
@@ -268,7 +269,7 @@ def tag_math_entities(text):
     result += text[last_index:]
     
     text = result
-    print('PARENTHESIS FIXED', text)
+    print('\nPARENTHESIS FIXED:', text)
 
     # Find equations first (to differentiate them from expressions)
     for match in re.finditer(pattern_eq, text):

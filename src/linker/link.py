@@ -77,12 +77,13 @@ def linker(board, audio_text: str, exp_eq_list: list[dict]):
     
     try:
         print(
-            "command:", command,
-            "| direction:", direction,
-            "| main_target:", main_target,
-            "| respect_target:", respect_target,
-            "| packed_ents:", packed_ents,
-            "| exp_eq_list:", exp_eq_list,
+            "\nPOST PROCESSING:"
+            "\ncommand:\n\t", command,
+            "\ndirection:\n\t", direction,
+            "\nmain_target:\n\t", main_target,
+            "\nrespect_target:\n\t", respect_target,
+            "\npacked_ents:\n\t", packed_ents,
+            "\nexp_eq_list:\n\t", exp_eq_list,
         )
 
         handler_fn = COMMAND_HANDLERS.get(command.get('text'))
