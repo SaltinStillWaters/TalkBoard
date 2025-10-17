@@ -57,7 +57,11 @@ def handle_confirm_cancel(ctx: CommandContext):
     
 def handle_none(ctx: CommandContext):
     if ctx.command.get('text') == None:
-        math_ent = ctx.main_target
+        math_ent = None
+        if ctx.main_target:
+            math_ent = ctx.main_target
+        elif ctx.exp_eq_list and ctx.exp_eq_list[0].get('text'):
+            math_ent = ctx.exp_eq_list[0]['text']
 
         if math_ent:
             ctx.board.maybe_add_ent(math_ent)
