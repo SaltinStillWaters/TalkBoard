@@ -1,4 +1,5 @@
 # Additional files we want to ignore
+z_out/
 models/
 C/
 boards/
