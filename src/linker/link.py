@@ -90,7 +90,7 @@ def linker(board, audio_text: str, exp_eq_list: list[dict]):
         if handler_fn:
             handler_fn(ctx)
         else:
-            print(f'No handlers for command: {command.get('text')}')
+            print(f"No handlers for command: {command.get('text')}")
     except Exception as e:
         print(e)
         traceback.print_exc()
