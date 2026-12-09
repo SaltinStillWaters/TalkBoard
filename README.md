@@ -36,3 +36,13 @@ If a problem occurs due to imports, try updating your VENV using:
   'pip install requirements.txt'
               or
   'pip install -r {path\to\requirements.txt}'
+## Running on Linux
+`requirements.txt` is UTF-16 encoded (Windows `pip freeze`); `requirements-linux.txt` is the same list in UTF-8.
+Use Python 3.12 (newer versions lack wheels for the pinned packages):
+```bash
+python3.12 -m venv .venv
+.venv/bin/pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-linux.txt
+cd src && ../.venv/bin/python main.py
+```
+On first launch it downloads the VOSK speech model (~130 MB) and the NER model (~245 MB).
+Voice input needs PortAudio (`sudo dnf install portaudio` on Fedora).
