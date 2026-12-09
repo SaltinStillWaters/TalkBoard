@@ -1,5 +1,8 @@
 # TalkBoardGUI
 
+Voice-controlled math whiteboard (Python, PyQt5, Vosk speech recognition).
+Quick start: see **Running on Linux** below, or the Windows venv steps that follow.
+
 ## Setting up Virtual Environment
 Environments will be ignored by git.
 
